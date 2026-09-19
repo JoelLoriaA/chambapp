@@ -65,23 +65,41 @@ Para propietarios e inquilinos de vivienda, y pequeñas empresas en Costa Rica, 
 
 ## 2. Modelado del problema con BPMN 2.0
 
-Los tres diagramas modelan el proceso **tal como se ejecuta hoy**
-(AS-IS), antes de que exista ningún sistema. Cada archivo `.bpmn` es
-compatible con [bpmn.io](https://demo.bpmn.io).
+Los tres diagramas modelan la situación actual ("como es hoy", AS-IS),
+incluyendo los pasos manuales, los reprocesos y los puntos donde se
+pierde información. Ningún diagrama incluye al sistema propuesto como
+participante. Cada archivo `.bpmn` es compatible con
+[bpmn.io](https://demo.bpmn.io) y los tres procesos convergen en un
+único evento de fin, siguiendo la buena práctica indicada en clase.
 
-Los diagramas deben modelar la situación "como es hoy" (AS-IS), reflejando los procesos manuales, la pérdida de información y los puntos de dolor actuales. Ningún diagrama debe incluir al sistema propuesto como participante.
+**Proceso 1 — Contratación de limpieza de tanque séptico**
+Participantes: Cliente (lane superior), Prestador de Servicio Séptico
+(lane inferior). El flujo modela la búsqueda informal por contactos
+previos, la negociación verbal de tarifa sin referencia de mercado, y
+la posibilidad de que el proceso termine sin servicio si el prestador
+no acepta el precio o no responde.
 
-**Proceso 1:** Contratación de limpieza de tanque séptico — archivo [proceso_septico.bpmn](bpmn/proceso_septico.bpmn) (ya elaborado, adjunto). Participantes: Cliente, Prestador de servicio séptico.
+**Proceso 2 — Contratación de flete con cajón**
+Participantes: Cliente (lane superior), Fletero (lane inferior). El
+flujo modela la publicación informal en grupos de WhatsApp, la
+cotización empírica, y la posibilidad de cancelación por no-show del
+fletero sin ningún registro de la ausencia.
 
-**Proceso 2:** Contratación de flete con cajón — archivo [proceso_fletes.bpmn](bpmn/proceso_fletes.bpmn) (ya elaborado, adjunto). Participantes: Cliente, Fletero.
-
-**Proceso 3:** Contratación de reparación de urgencia — archivo [proceso_emergencias.bpmn](bpmn/proceso_emergencias.bpmn) (ya elaborado, adjunto). Participantes: Cliente, Arrendador, Prestador de reparación de urgencia.
+**Proceso 3 — Contratación de reparación de urgencia**
+Participantes: Cliente (lane superior), Arrendador (lane intermedio),
+Prestador de reparación de urgencia (lane inferior). Es el único
+proceso de los tres con tres participantes, porque modela
+explícitamente la dependencia del intermediario (arrendador) descrita
+en el Problema 3. El flujo contempla tanto el camino donde el
+arrendador gestiona como el camino donde el cliente busca por cuenta
+propia, convergiendo ambos antes de la decisión final de si se consigue
+técnico disponible.
 
 | Proceso | Archivo BPMN | Imagen |
 |---------|-------------|--------|
-| Contratación de limpieza de tanque séptico | [proceso_septico.bpmn](bpmn/proceso_septico.bpmn) | ⚠️ Pendiente (Jorge Paolo): exportar imagen desde bpmn.io y subir a bpmn/proceso_septico.png |
-| Contratación de flete con cajón | [proceso_fletes.bpmn](bpmn/proceso_fletes.bpmn) | ⚠️ Pendiente (Jorge Paolo): exportar imagen desde bpmn.io y subir a bpmn/proceso_fletes.png |
-| Contratación de reparación de urgencia | [proceso_emergencias.bpmn](bpmn/proceso_emergencias.bpmn) | ⚠️ Pendiente (Jorge Paolo): exportar imagen desde bpmn.io y subir a bpmn/proceso_emergencias.png |
+| Contratación de limpieza de tanque séptico | [proceso_septico.bpmn](bpmn/proceso_septico.bpmn) | ![Proceso séptico](bpmn/proceso_septico.png) |
+| Contratación de flete con cajón | [proceso_fletes.bpmn](bpmn/proceso_fletes.bpmn) | ![Proceso fletes](bpmn/proceso_fletes.png) |
+| Contratación de reparación de urgencia | [proceso_emergencias.bpmn](bpmn/proceso_emergencias.bpmn) | ![Proceso emergencias](bpmn/proceso_emergencias.png) |
 
 ### Tabla de trazabilidad BPMN → Requerimientos Funcionales
 
