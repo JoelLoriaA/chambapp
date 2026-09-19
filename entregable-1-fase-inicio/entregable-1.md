@@ -192,7 +192,6 @@ del caso de uso correspondiente, usando sintaxis Gherkin.
 
 ## Pendientes antes de la entrega final
 
-- [ ] Subir imágenes exportadas desde bpmn.io (`bpmn/*.png`)
 - [ ] Confirmar número de grupo
 - [ ] Agregar `casos-de-uso/actores.md` (Fase 3 — Emanuel)
 - [ ] Agregar `casos-de-uso/CU-01.md` a `CU-07.md` (Fase 3 — Emanuel)
