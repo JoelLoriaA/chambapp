@@ -4,7 +4,7 @@
 **Curso:** IF-6100 — Análisis y Diseño de Software  
 **Profesor:** MSc. Leonardo Camacho Navarro  
 **Ciclo:** II Ciclo 2026  
-**Grupo:** [por confirmar]  
+**Grupo:** Joel-Emanuel-Paolo 
 **Integrantes:**
 
 - Joel Loría Arcia
