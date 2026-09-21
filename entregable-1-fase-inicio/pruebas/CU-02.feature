@@ -10,7 +10,7 @@ Feature: CU-02 — Registrar perfil de prestador
     And el sistema muestra un mensaje de confirmación con la categoría "Reparación de urgencia", la zona "Cartago, Paraíso y Oreamuno" y la disponibilidad "lunes a sábado, de 6:00 a. m. a 8:00 p. m."
     And Jorge Brenes Campos aparece en el catálogo de prestadores de "Reparación de urgencia" para la zona de Cartago
 
-  Scenario: FA-01 — Falta la categoría al confirmar el registro
+  Scenario: FA-01a — Falta la categoría al confirmar el registro
     Given Jorge Brenes Campos es un Prestador de Servicio sin perfil registrado
     And indicó la zona de cobertura "Cartago, Paraíso y Oreamuno" y la disponibilidad "lunes a sábado, de 6:00 a. m. a 8:00 p. m."
     And no seleccionó ninguna categoría
@@ -19,7 +19,7 @@ Feature: CU-02 — Registrar perfil de prestador
     And el sistema informa que falta definir la categoría
     And Jorge Brenes Campos no aparece en el catálogo de prestadores
 
-  Scenario: FA-01 — Falta la zona de cobertura al confirmar el registro
+  Scenario: FA-01b — Falta la zona de cobertura al confirmar el registro
     Given Jorge Brenes Campos es un Prestador de Servicio sin perfil registrado
     And seleccionó la categoría "Reparación de urgencia" e indicó la disponibilidad "lunes a sábado, de 6:00 a. m. a 8:00 p. m."
     And no indicó ninguna zona de cobertura

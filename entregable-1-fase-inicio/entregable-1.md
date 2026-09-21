@@ -191,7 +191,7 @@ del caso de uso correspondiente, usando sintaxis Gherkin.
 | CU-02 | RF-02 | [pruebas/CU-02.feature](pruebas/CU-02.feature) | Principal, FA-01, FA-02, FA-03 |
 | CU-03 | RF-03, RF-04 | [pruebas/CU-03.feature](pruebas/CU-03.feature) | Principal, FA-01, FA-02, FA-03, FA-04 |
 | CU-04 | RF-05 | [pruebas/CU-04.feature](pruebas/CU-04.feature) | Principal, FA-01, FA-02, FA-03, FA-04 |
-| CU-05 | RF-06 | [pruebas/CU-05.feature](pruebas/CU-05.feature) | Principal, FA-01, FA-02, FA-03 |
+| CU-05 | RF-06 | [pruebas/CU-05.feature](pruebas/CU-05.feature) | Principal (tres cambios de estado), FA-01, FA-02, FA-03 |
 | CU-06 | RF-07 | [pruebas/CU-06.feature](pruebas/CU-06.feature) | Principal, FA-01, FA-02, FA-03, FA-04 |
 | CU-07 | RF-08 | [pruebas/CU-07.feature](pruebas/CU-07.feature) | Principal, FA-01, FA-02, FA-03, FA-04 |
 
