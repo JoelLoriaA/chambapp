@@ -199,15 +199,9 @@ del caso de uso correspondiente, usando sintaxis Gherkin.
 
 ## Pendientes antes de la entrega final
 
-- [ ] Confirmar número de grupo
-- [x] Agregar `casos-de-uso/actores.md` (Fase 3 — Emanuel)
-- [x] Agregar `casos-de-uso/diagrama-cu.png` (Fase 3 — Emanuel)
-- [x] Agregar `casos-de-uso/CU-01.md` a `CU-07.md` (Fase 3 — Emanuel)
-- [x] Agregar `pruebas/CU-01.feature` a `CU-07.feature` (Fase 3 — Emanuel)
-- [ ] Verificar que todos los enlaces del documento funcionan
 - [ ] Revisar trazabilidad completa: BPMN → RF → CU → prueba
 
 ---
 
 **Fecha de entrega:** lunes 21 de setiembre de 2026, 5:00 p. m.  
-**Asunto del correo:** `IF-6100 · PC1 · Grupo [por confirmar] · ChambApp`
+**Asunto del correo:** `IF-6100 · PC1 · Grupo Joel-Emanuel-Paolo · ChambApp`
