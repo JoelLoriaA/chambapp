@@ -1,13 +1,22 @@
 Feature: CU-05 — Seguir estado del servicio
 
-  Scenario: Flujo Principal — Prestador avanza el estado y el Cliente lo sigue
-    Given el servicio SRV-0217 entre el Cliente Andrea Chaves Rojas y el Prestador de Servicio Jorge Brenes Campos, con tarifa final acordada de ₡25 000, está en estado "Confirmado"
+  Scenario: Flujo Principal (1 de 3) — Prestador registra "En camino" y el Cliente lo sigue
+    Given el servicio SRV-0217 entre el Cliente Andrea Chaves Rojas y el Prestador de Servicio Jorge Brenes Campos está en estado "Confirmado"
     When Jorge registra el estado "En camino"
-    And luego registra el estado "En ejecución"
-    And luego registra el estado "Completado"
-    Then después de cada registro, en menos de 5 segundos, Jorge y Andrea ven el servicio SRV-0217 en el estado registrado
-    And Andrea recibió una notificación por cada cambio: "En camino", "En ejecución" y "Completado"
-    And el servicio SRV-0217 queda en estado "Completado"
+    Then en menos de 5 segundos Jorge y Andrea ven el servicio SRV-0217 en estado "En camino"
+    And Andrea recibe una notificación que informa el cambio a "En camino"
+
+  Scenario: Flujo Principal (2 de 3) — Prestador registra "En ejecución" y el Cliente lo sigue
+    Given el servicio SRV-0217 entre el Cliente Andrea Chaves Rojas y el Prestador de Servicio Jorge Brenes Campos está en estado "En camino"
+    When Jorge registra el estado "En ejecución"
+    Then en menos de 5 segundos Jorge y Andrea ven el servicio SRV-0217 en estado "En ejecución"
+    And Andrea recibe una notificación que informa el cambio a "En ejecución"
+
+  Scenario: Flujo Principal (3 de 3) — Prestador registra "Completado" y el Cliente lo sigue
+    Given el servicio SRV-0217 entre el Cliente Andrea Chaves Rojas y el Prestador de Servicio Jorge Brenes Campos, con tarifa final acordada de ₡25 000, está en estado "En ejecución"
+    When Jorge registra el estado "Completado"
+    Then en menos de 5 segundos Jorge y Andrea ven el servicio SRV-0217 en estado "Completado"
+    And Andrea recibe una notificación que informa el cambio a "Completado"
     And el comprobante de SRV-0217 está disponible en menos de 5 segundos después del cambio a "Completado"
 
   Scenario: FA-01 — Cliente cancela el servicio

@@ -14,7 +14,7 @@ Feature: CU-01 — Publicar solicitud de servicio
     And la solicitud SOL-0217 es visible para Jorge Brenes Campos en menos de 30 segundos después de confirmarse
     And Jorge ve la zona "Cartago" pero no la ubicación exacta de la solicitud
 
-  Scenario: FA-01 — Falta la categoría al confirmar la publicación
+  Scenario: FA-01a — Falta la categoría al confirmar la publicación
     Given Andrea Chaves Rojas es una Cliente con el formulario de solicitud abierto
     And indicó la ubicación "Turrialba centro" y la descripción "Traslado de un sofá y una refrigeradora"
     And no seleccionó ninguna categoría
@@ -23,7 +23,7 @@ Feature: CU-01 — Publicar solicitud de servicio
     And el sistema informa que falta definir la categoría
     And no se registra ninguna solicitud
 
-  Scenario: FA-01 — Falta la ubicación al confirmar la publicación
+  Scenario: FA-01b — Falta la ubicación al confirmar la publicación
     Given Andrea Chaves Rojas es una Cliente con el formulario de solicitud abierto
     And seleccionó la categoría "Flete" y describió "Traslado de un sofá y una refrigeradora"
     And no indicó ninguna ubicación

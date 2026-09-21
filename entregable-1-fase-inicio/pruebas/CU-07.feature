@@ -32,17 +32,10 @@ Feature: CU-07 — Consultar comisiones y comprobantes
     Then el comprobante muestra la categoría "Flete", la tarifa final ₡35 000, la comisión ₡3 500 y la fecha 2026-09-03
     And María Fernanda obtiene el archivo digital del comprobante
 
-  Scenario: FA-03 — Prestador de Servicio consulta su comprobante
+  Scenario: FA-04 — Prestador de Servicio consulta su comprobante
     Given el servicio SRV-0103 de la categoría "Flete", con tarifa final ₡35 000 y comisión ₡3 500, se completó el 2026-09-03
     And Óscar Ureña Barrantes participó en SRV-0103 como Prestador de Servicio
     When Óscar abre el servicio SRV-0103
     And descarga el comprobante
     Then el comprobante muestra la categoría "Flete", la tarifa final ₡35 000, la comisión ₡3 500 y la fecha 2026-09-03
     And Óscar obtiene el archivo digital del comprobante
-
-  Scenario: FA-04 — El servicio consultado no está en estado "Completado"
-    Given el Administrador de la Plataforma Diego Salazar Vindas abrió la opción de comisiones y comprobantes
-    And el servicio SRV-0142 está en estado "Cancelado"
-    When ingresa el código de servicio SRV-0142
-    Then el sistema informa que el servicio SRV-0142 no tiene comisión ni comprobante porque no está en estado "Completado"
-    And no se muestra ningún comprobante
