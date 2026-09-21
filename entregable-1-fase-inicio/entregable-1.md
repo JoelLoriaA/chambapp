@@ -145,11 +145,12 @@ involucrados y el problema que resuelve.
 
 ## 5. Diagrama de casos de uso
 
-[casos-de-uso/diagrama-cu.png](casos-de-uso/diagrama-cu.png)
+![Diagrama de casos de uso de ChambApp](casos-de-uso/diagrama-cu.png)
 
-El diagrama muestra la frontera del sistema, los tres actores y los
-siete casos de uso, con las relaciones `«include»` y `«extend»`
-donde corresponde.
+El diagrama muestra la frontera del sistema (ChambApp), los tres actores y los
+siete casos de uso. La línea continua indica actor primario y la línea
+punteada actor secundario. No se usan relaciones `«include»` ni `«extend»`
+porque ningún caso de uso reutiliza ni extiende el comportamiento de otro.
 
 ---
 
@@ -157,19 +158,25 @@ donde corresponde.
 
 [casos-de-uso/actores.md](casos-de-uso/actores.md)
 
+| Actor | Casos de uso como primario | Casos de uso como secundario |
+|-------|----------------------------|------------------------------|
+| Cliente | CU-01, CU-04, CU-05, CU-06 | CU-03, CU-07 |
+| Prestador de Servicio | CU-02, CU-03, CU-05 | CU-04, CU-07 |
+| Administrador de la Plataforma | CU-07 | — |
+
 ---
 
 ## 7. Detalle de casos de uso
 
-| Código | Nombre | Actor principal | RF que atiende |
-|--------|--------|-----------------|----------------|
-| [CU-01](casos-de-uso/CU-01.md) | Publicar solicitud de servicio | Cliente | RF-01 |
-| [CU-02](casos-de-uso/CU-02.md) | Registrar perfil de prestador | Prestador de Servicio | RF-02 |
-| [CU-03](casos-de-uso/CU-03.md) | Responder a solicitud disponible | Prestador de Servicio | RF-03, RF-04 |
-| [CU-04](casos-de-uso/CU-04.md) | Seleccionar y confirmar prestador | Cliente | RF-05 |
-| [CU-05](casos-de-uso/CU-05.md) | Seguir estado del servicio | Cliente, Prestador | RF-06 |
-| [CU-06](casos-de-uso/CU-06.md) | Calificar servicio recibido | Cliente | RF-07 |
-| [CU-07](casos-de-uso/CU-07.md) | Consultar comisiones y comprobantes | Administrador | RF-08 |
+| Código | Nombre | Actor principal | Actores secundarios | RF que atiende |
+|--------|--------|-----------------|---------------------|----------------|
+| [CU-01](casos-de-uso/CU-01.md) | Publicar solicitud de servicio | Cliente | — | RF-01, RF-04 |
+| [CU-02](casos-de-uso/CU-02.md) | Registrar perfil de prestador | Prestador de Servicio | — | RF-02 |
+| [CU-03](casos-de-uso/CU-03.md) | Responder a solicitud disponible | Prestador de Servicio | Cliente | RF-03, RF-04 |
+| [CU-04](casos-de-uso/CU-04.md) | Seleccionar y confirmar prestador | Cliente | Prestador de Servicio | RF-05 |
+| [CU-05](casos-de-uso/CU-05.md) | Seguir estado del servicio | Cliente, Prestador de Servicio | — | RF-06 |
+| [CU-06](casos-de-uso/CU-06.md) | Calificar servicio recibido | Cliente | — | RF-07 |
+| [CU-07](casos-de-uso/CU-07.md) | Consultar comisiones y comprobantes | Administrador de la Plataforma | Cliente, Prestador de Servicio | RF-08 |
 
 ---
 
@@ -178,24 +185,25 @@ donde corresponde.
 Cada archivo cubre el flujo principal y todos los flujos alternativos
 del caso de uso correspondiente, usando sintaxis Gherkin.
 
-| Caso de uso | Archivo |
-|-------------|---------|
-| CU-01 | [pruebas/CU-01.feature](pruebas/CU-01.feature) |
-| CU-02 | [pruebas/CU-02.feature](pruebas/CU-02.feature) |
-| CU-03 | [pruebas/CU-03.feature](pruebas/CU-03.feature) |
-| CU-04 | [pruebas/CU-04.feature](pruebas/CU-04.feature) |
-| CU-05 | [pruebas/CU-05.feature](pruebas/CU-05.feature) |
-| CU-06 | [pruebas/CU-06.feature](pruebas/CU-06.feature) |
-| CU-07 | [pruebas/CU-07.feature](pruebas/CU-07.feature) |
+| Caso de uso | RF que atiende | Archivo | Flujos cubiertos |
+|-------------|----------------|---------|------------------|
+| CU-01 | RF-01, RF-04 | [pruebas/CU-01.feature](pruebas/CU-01.feature) | Principal, FA-01, FA-02, FA-03 |
+| CU-02 | RF-02 | [pruebas/CU-02.feature](pruebas/CU-02.feature) | Principal, FA-01, FA-02, FA-03 |
+| CU-03 | RF-03, RF-04 | [pruebas/CU-03.feature](pruebas/CU-03.feature) | Principal, FA-01, FA-02, FA-03, FA-04 |
+| CU-04 | RF-05 | [pruebas/CU-04.feature](pruebas/CU-04.feature) | Principal, FA-01, FA-02, FA-03, FA-04 |
+| CU-05 | RF-06 | [pruebas/CU-05.feature](pruebas/CU-05.feature) | Principal, FA-01, FA-02, FA-03 |
+| CU-06 | RF-07 | [pruebas/CU-06.feature](pruebas/CU-06.feature) | Principal, FA-01, FA-02, FA-03, FA-04 |
+| CU-07 | RF-08 | [pruebas/CU-07.feature](pruebas/CU-07.feature) | Principal, FA-01, FA-02, FA-03, FA-04 |
 
 ---
 
 ## Pendientes antes de la entrega final
 
 - [ ] Confirmar número de grupo
-- [ ] Agregar `casos-de-uso/actores.md` (Fase 3 — Emanuel)
-- [ ] Agregar `casos-de-uso/CU-01.md` a `CU-07.md` (Fase 3 — Emanuel)
-- [ ] Agregar `pruebas/CU-01.feature` a `CU-07.feature` (Fase 3 — Emanuel)
+- [x] Agregar `casos-de-uso/actores.md` (Fase 3 — Emanuel)
+- [x] Agregar `casos-de-uso/diagrama-cu.png` (Fase 3 — Emanuel)
+- [x] Agregar `casos-de-uso/CU-01.md` a `CU-07.md` (Fase 3 — Emanuel)
+- [x] Agregar `pruebas/CU-01.feature` a `CU-07.feature` (Fase 3 — Emanuel)
 - [ ] Verificar que todos los enlaces del documento funcionan
 - [ ] Revisar trazabilidad completa: BPMN → RF → CU → prueba
 
