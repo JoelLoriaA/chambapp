@@ -57,7 +57,7 @@ Atiende el requerimiento funcional RF-02 (Registrar perfil de prestador, Problem
 
 ## Prototipos
 Pantallas del prototipo de baja fidelidad:
-![Prototipo](../prototipos/CU-02.png)
+![Prototipo](prototipos/CU-02.png)
 
 
 ## Requerimientos Especiales
@@ -65,7 +65,7 @@ Pantallas del prototipo de baja fidelidad:
 - El Prestador de Servicio puede editar su disponibilidad en cualquier momento después del registro inicial (criterio de aceptación de RF-02).
 
 ## Escenarios de Prueba
-Detalle Gherkin en [`../pruebas/CU-02.feature`](../pruebas/CU-02.feature).
+Detalle Gherkin en [`../04-pruebas/CU-02-registrar-perfil-de-prestador.feature`](../04-pruebas/CU-02-registrar-perfil-de-prestador.feature).
 
 | Entrada | Salida Esperada |
 |---------|-----------------|

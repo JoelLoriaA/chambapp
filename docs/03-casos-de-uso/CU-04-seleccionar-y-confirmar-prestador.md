@@ -67,7 +67,7 @@ Atiende el requerimiento funcional RF-05 (Seleccionar y confirmar prestador, Pro
 
 ## Prototipos
 Pantallas del prototipo de baja fidelidad:
-![Prototipo](../prototipos/CU-04.png)
+![Prototipo](prototipos/CU-04.png)
 
 ## Requerimientos Especiales
 - El sistema impide que el Cliente confirme más de un prestador para la misma solicitud (criterio de aceptación de RF-05).
@@ -75,7 +75,7 @@ Pantallas del prototipo de baja fidelidad:
 - RS-02: el teléfono y la ubicación exacta del Cliente y del Prestador de Servicio permanecen enmascarados hasta que el servicio cambie a estado "Confirmado".
 
 ## Escenarios de Prueba
-Detalle Gherkin en [`../pruebas/CU-04.feature`](../pruebas/CU-04.feature).
+Detalle Gherkin en [`../04-pruebas/CU-04-seleccionar-y-confirmar-prestador.feature`](../04-pruebas/CU-04-seleccionar-y-confirmar-prestador.feature).
 
 | Entrada | Salida Esperada |
 |---------|-----------------|

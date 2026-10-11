@@ -54,7 +54,7 @@ Atiende el requerimiento funcional RF-08 (Calcular comisión y generar comproban
 4. El caso de uso termina.
 ## Prototipos
 Pantallas del prototipo de baja fidelidad:
-![Prototipo](../prototipos/CU-07.png)
+![Prototipo](prototipos/CU-07.png)
 
  
 ## Requerimientos Especiales
@@ -63,7 +63,7 @@ Pantallas del prototipo de baja fidelidad:
 - El comprobante es accesible para el Cliente, el Prestador de Servicio y el Administrador de la Plataforma, y es descargable en formato digital (RF-08).
 - Los montos se expresan en colones (₡).
 ## Escenarios de Prueba
-Detalle Gherkin en [`../pruebas/CU-07.feature`](../pruebas/CU-07.feature).
+Detalle Gherkin en [`../04-pruebas/CU-07-consultar-comisiones-y-comprobantes.feature`](../04-pruebas/CU-07-consultar-comisiones-y-comprobantes.feature).
  
 | Entrada | Salida Esperada |
 |---------|-----------------|

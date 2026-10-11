@@ -52,7 +52,7 @@ Atiende los requerimientos funcionales RF-03 (Notificar solicitudes a prestadore
 3. El caso de uso termina.
 ## Prototipos
 Pantallas del prototipo de baja fidelidad:
-![Prototipo](../prototipos/CU-03.png)
+![Prototipo](prototipos/CU-03.png)
  
 
  
@@ -63,7 +63,7 @@ Pantallas del prototipo de baja fidelidad:
 - RS-02: el Prestador de Servicio ve solo la zona aproximada de la solicitud; la ubicación exacta y el teléfono del Cliente permanecen enmascarados hasta que el servicio cambie a estado "Confirmado" (CU-04).
 - RS-01: la plataforma mantiene un tiempo de actividad mínimo del 99.0 % entre las 6:00 a. m. y las 10:00 p. m., hora de Costa Rica.
 ## Escenarios de Prueba
-Detalle Gherkin en [`../pruebas/CU-03.feature`](../pruebas/CU-03.feature).
+Detalle Gherkin en [`../04-pruebas/CU-03-responder-a-solicitud-disponible.feature`](../04-pruebas/CU-03-responder-a-solicitud-disponible.feature).
  
 | Entrada | Salida Esperada |
 |---------|-----------------|

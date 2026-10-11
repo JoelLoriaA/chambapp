@@ -61,7 +61,7 @@ Atiende el requerimiento funcional RF-07 (Calificar al prestador, Problema 1).
 
 ## Prototipos
 Pantallas del prototipo de baja fidelidad:
-![Prototipo](../prototipos/CU-06.png)
+![Prototipo](prototipos/CU-06.png)
 
 
 ## Requerimientos Especiales
@@ -71,7 +71,7 @@ Pantallas del prototipo de baja fidelidad:
 - Cada servicio admite una única calificación del Cliente.
 
 ## Escenarios de Prueba
-Detalle Gherkin en [`../pruebas/CU-06.feature`](../pruebas/CU-06.feature).
+Detalle Gherkin en [`../04-pruebas/CU-06-calificar-servicio-recibido.feature`](../04-pruebas/CU-06-calificar-servicio-recibido.feature).
 
 | Entrada | Salida Esperada |
 |---------|-----------------|

@@ -1,0 +1,76 @@
+# Documentación de ChambApp
+
+Índice de toda la documentación del proyecto. La cadena de trazabilidad que
+conecta los artefactos es:
+
+> proceso actual (BPMN) → problema → requerimiento funcional → caso de uso →
+> escenario de prueba → issue → código
+
+Los cambios hechos a los artefactos del PC1 a partir de las observaciones
+recibidas están en [cambios-pc1-pc2.md](cambios-pc1-pc2.md).
+
+## 01. Inicio
+
+- [Descripción del problema y visión del sistema](01-inicio/problema-y-vision.md)
+- [Modelado BPMN y trazabilidad BPMN → RF](01-inicio/bpmn/trazabilidad-bpmn-rf.md)
+
+| Proceso | Fuente | Imagen |
+|---------|--------|--------|
+| Contratación de limpieza de tanque séptico | [proceso_septico.bpmn](01-inicio/bpmn/proceso_septico.bpmn) | [proceso_septico.png](01-inicio/bpmn/proceso_septico.png) |
+| Contratación de flete con cajón | [proceso_fletes.bpmn](01-inicio/bpmn/proceso_fletes.bpmn) | [proceso_fletes.png](01-inicio/bpmn/proceso_fletes.png) |
+| Contratación de reparación de urgencia | [proceso_emergencias.bpmn](01-inicio/bpmn/proceso_emergencias.bpmn) | [proceso_emergencias.png](01-inicio/bpmn/proceso_emergencias.png) |
+
+## 02. Requerimientos
+
+- [Trazabilidad RF → CU → escenario de prueba](02-requerimientos/trazabilidad-rf-cu.md)
+
+### Funcionales
+
+| Código | Título |
+|--------|--------|
+| [RF-01](02-requerimientos/funcionales/RF-01-publicar-solicitud-de-servicio.md) | Publicar solicitud de servicio |
+| [RF-02](02-requerimientos/funcionales/RF-02-registrar-perfil-de-prestador.md) | Registrar perfil de prestador |
+| [RF-03](02-requerimientos/funcionales/RF-03-notificar-solicitudes-a-prestadores-disponibles.md) | Notificar solicitudes a prestadores disponibles |
+| [RF-04](02-requerimientos/funcionales/RF-04-mostrar-tarifa-estimada.md) | Mostrar tarifa estimada |
+| [RF-05](02-requerimientos/funcionales/RF-05-seleccionar-y-confirmar-prestador.md) | Seleccionar y confirmar prestador |
+| [RF-06](02-requerimientos/funcionales/RF-06-registrar-y-mostrar-estado-del-servicio.md) | Registrar y mostrar estado del servicio |
+| [RF-07](02-requerimientos/funcionales/RF-07-calificar-al-prestador.md) | Calificar al prestador |
+| [RF-08](02-requerimientos/funcionales/RF-08-calcular-comision-y-generar-comprobante.md) | Calcular comisión y generar comprobante |
+
+### Suplementarios
+
+| Código | Título | Categoría FURPS+ |
+|--------|--------|------------------|
+| [RS-01](02-requerimientos/suplementarios/RS-01-disponibilidad-operativa-de-la-plataforma.md) | Disponibilidad operativa de la plataforma | Fiabilidad, disponibilidad |
+| [RS-02](02-requerimientos/suplementarios/RS-02-privacidad-y-retencion-de-contacto-hasta-confirmacion.md) | Privacidad y retención de contacto hasta confirmación | Fiabilidad, seguridad |
+
+## 03. Casos de uso
+
+- [Actores](03-casos-de-uso/actores.md)
+- [Diagrama de casos de uso](03-casos-de-uso/diagrama-casos-de-uso.png)
+
+| Código | Nombre | Actor principal |
+|--------|--------|-----------------|
+| [CU-01](03-casos-de-uso/CU-01-publicar-solicitud-de-servicio.md) | Publicar solicitud de servicio | Cliente |
+| [CU-02](03-casos-de-uso/CU-02-registrar-perfil-de-prestador.md) | Registrar perfil de prestador | Prestador de Servicio |
+| [CU-03](03-casos-de-uso/CU-03-responder-a-solicitud-disponible.md) | Responder a solicitud disponible | Prestador de Servicio |
+| [CU-04](03-casos-de-uso/CU-04-seleccionar-y-confirmar-prestador.md) | Seleccionar y confirmar prestador | Cliente |
+| [CU-05](03-casos-de-uso/CU-05-seguir-estado-del-servicio.md) | Seguir estado del servicio | Cliente, Prestador de Servicio |
+| [CU-06](03-casos-de-uso/CU-06-calificar-servicio-recibido.md) | Calificar servicio recibido | Cliente |
+| [CU-07](03-casos-de-uso/CU-07-consultar-comisiones-y-comprobantes.md) | Consultar comisiones y comprobantes | Administrador de la Plataforma |
+
+Los prototipos de cada caso de uso están en
+[03-casos-de-uso/prototipos/](03-casos-de-uso/prototipos/) y se muestran dentro
+de su documento.
+
+## 04. Pruebas
+
+| Caso de uso | Escenarios |
+|-------------|------------|
+| CU-01 | [CU-01-publicar-solicitud-de-servicio.feature](04-pruebas/CU-01-publicar-solicitud-de-servicio.feature) |
+| CU-02 | [CU-02-registrar-perfil-de-prestador.feature](04-pruebas/CU-02-registrar-perfil-de-prestador.feature) |
+| CU-03 | [CU-03-responder-a-solicitud-disponible.feature](04-pruebas/CU-03-responder-a-solicitud-disponible.feature) |
+| CU-04 | [CU-04-seleccionar-y-confirmar-prestador.feature](04-pruebas/CU-04-seleccionar-y-confirmar-prestador.feature) |
+| CU-05 | [CU-05-seguir-estado-del-servicio.feature](04-pruebas/CU-05-seguir-estado-del-servicio.feature) |
+| CU-06 | [CU-06-calificar-servicio-recibido.feature](04-pruebas/CU-06-calificar-servicio-recibido.feature) |
+| CU-07 | [CU-07-consultar-comisiones-y-comprobantes.feature](04-pruebas/CU-07-consultar-comisiones-y-comprobantes.feature) |

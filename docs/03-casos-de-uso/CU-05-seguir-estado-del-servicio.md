@@ -59,7 +59,7 @@ Atiende el requerimiento funcional RF-06 (Registrar y mostrar estado del servici
 
 ## Prototipos
 Pantallas del prototipo de baja fidelidad:
-![Prototipo](../prototipos/CU-05.png)
+![Prototipo](prototipos/CU-05.png)
 
 ## Requerimientos Especiales
 - El sistema registra y muestra cada cambio de estado al Cliente y al Prestador de Servicio en un plazo no mayor a 5 segundos (RF-06).
@@ -67,7 +67,7 @@ Pantallas del prototipo de baja fidelidad:
 - Toda cancelación, sin importar quién la origine, queda registrada con marca de tiempo (criterio de aceptación de RF-06).
 - RS-01: la plataforma mantiene un tiempo de actividad mínimo del 99.0 % entre las 6:00 a. m. y las 10:00 p. m., hora de Costa Rica.
 ## Escenarios de Prueba
-Detalle Gherkin en [`../pruebas/CU-05.feature`](../pruebas/CU-05.feature).
+Detalle Gherkin en [`../04-pruebas/CU-05-seguir-estado-del-servicio.feature`](../04-pruebas/CU-05-seguir-estado-del-servicio.feature).
  
 | Entrada | Salida Esperada |
 |---------|-----------------|

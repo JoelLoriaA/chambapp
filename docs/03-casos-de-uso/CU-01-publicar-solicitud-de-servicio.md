@@ -54,7 +54,7 @@ Atiende los requerimientos funcionales RF-01 (Publicar solicitud de servicio, Pr
 
 ## Prototipos
 Pantallas del prototipo de baja fidelidad:
-![Prototipo](../prototipos/CU-01.png)
+![Prototipo](prototipos/CU-01.png)
 
 ## Requerimientos Especiales
 - El sistema no permite confirmar la solicitud si la categoría o la ubicación no están definidas (criterio de aceptación de RF-01).
@@ -65,7 +65,7 @@ Pantallas del prototipo de baja fidelidad:
 - RS-01: la plataforma mantiene un tiempo de actividad mínimo del 99.0 % entre las 6:00 a. m. y las 10:00 p. m., hora de Costa Rica.
 
 ## Escenarios de Prueba
-Detalle Gherkin en [`../pruebas/CU-01.feature`](../pruebas/CU-01.feature).
+Detalle Gherkin en [`../04-pruebas/CU-01-publicar-solicitud-de-servicio.feature`](../04-pruebas/CU-01-publicar-solicitud-de-servicio.feature).
 
 | Entrada | Salida Esperada |
 |---------|-----------------|

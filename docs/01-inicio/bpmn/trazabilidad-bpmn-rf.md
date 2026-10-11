@@ -1,0 +1,52 @@
+# Modelado del problema con BPMN 2.0 y trazabilidad BPMN → RF
+
+## Procesos modelados
+
+Los tres diagramas modelan la situación actual ("como es hoy", AS-IS),
+incluyendo los pasos manuales, los reprocesos y los puntos donde se
+pierde información. Ningún diagrama incluye al sistema propuesto como
+participante. Cada archivo `.bpmn` es compatible con
+[bpmn.io](https://demo.bpmn.io) y los tres procesos convergen en un
+único evento de fin, siguiendo la buena práctica indicada en clase.
+
+**Proceso 1 — Contratación de limpieza de tanque séptico**
+Participantes: Cliente (lane superior), Prestador de Servicio Séptico
+(lane inferior). El flujo modela la búsqueda informal por contactos
+previos, la negociación verbal de tarifa sin referencia de mercado, y
+la posibilidad de que el proceso termine sin servicio si el prestador
+no acepta el precio o no responde.
+
+**Proceso 2 — Contratación de flete con cajón**
+Participantes: Cliente (lane superior), Fletero (lane inferior). El
+flujo modela la publicación informal en grupos de WhatsApp, la
+cotización empírica, y la posibilidad de cancelación por no-show del
+fletero sin ningún registro de la ausencia.
+
+**Proceso 3 — Contratación de reparación de urgencia**
+Participantes: Cliente (lane superior), Arrendador (lane intermedio),
+Prestador de reparación de urgencia (lane inferior). Es el único
+proceso de los tres con tres participantes, porque modela
+explícitamente la dependencia del intermediario (arrendador) descrita
+en el Problema 3. El flujo contempla tanto el camino donde el
+arrendador gestiona como el camino donde el cliente busca por cuenta
+propia, convergiendo ambos antes de la decisión final de si se consigue
+técnico disponible.
+
+| Proceso | Archivo BPMN | Imagen |
+|---------|-------------|--------|
+| Contratación de limpieza de tanque séptico | [proceso_septico.bpmn](proceso_septico.bpmn) | ![Proceso séptico](proceso_septico.png) |
+| Contratación de flete con cajón | [proceso_fletes.bpmn](proceso_fletes.bpmn) | ![Proceso fletes](proceso_fletes.png) |
+| Contratación de reparación de urgencia | [proceso_emergencias.bpmn](proceso_emergencias.bpmn) | ![Proceso emergencias](proceso_emergencias.png) |
+
+## Tabla de trazabilidad BPMN → Requerimientos Funcionales
+
+| **RF** | **Elemento del diagrama BPMN** | **Proceso(s)** | **Problema que atiende** |
+|--------|-------------------------------|----------------|--------------------------|
+| [RF-01](../../02-requerimientos/funcionales/RF-01-publicar-solicitud-de-servicio.md) | Eventos de inicio "Rebalse u olor detectado", "Necesidad de transporte", "Fuga o avería urgente"; actividades "Buscar números de contactos previos" / "Buscar número en WhatsApp o redes" | Los tres procesos | Problema 1 |
+| [RF-02](../../02-requerimientos/funcionales/RF-02-registrar-perfil-de-prestador.md) | Actividades "Buscar recomendado por cuenta propia" / "Buscar fontanero barato en contactos" (el prestador solo aparece si el cliente ya lo conoce) | Los tres procesos | Problema 1 |
+| [RF-03](../../02-requerimientos/funcionales/RF-03-notificar-solicitudes-a-prestadores-disponibles.md) | Actividades "Llamar por teléfono a prestador", "Enviar detalles de carga por mensaje", "Buscar recomendado por cuenta propia" | Los tres procesos | Problema 1 |
+| [RF-04](../../02-requerimientos/funcionales/RF-04-mostrar-tarifa-estimada.md) | Actividades "Calcular tarifa verbal empírica", "Estimar tarifa empíricamente", "Dar cotización de reparación" | Los tres procesos | Problema 2 |
+| [RF-05](../../02-requerimientos/funcionales/RF-05-seleccionar-y-confirmar-prestador.md) | Actividades "Notificar avería al arrendador", "Esperar respuesta del arrendador"; compuerta "¿Arrendador gestiona pronto?" | Emergencias | Problema 3 |
+| [RF-06](../../02-requerimientos/funcionales/RF-06-registrar-y-mostrar-estado-del-servicio.md) | Compuertas "¿Responde llamada?", "¿Acepta precio y fecha?", "¿Llegan a acuerdo?", "¿Fletero llega a tiempo?", "¿Consigue técnico disponible?" (cada una puede desviar el proceso hacia la compuerta de cierre final sin aviso previo al cliente) | Los tres procesos | Problema 2 |
+| [RF-07](../../02-requerimientos/funcionales/RF-07-calificar-al-prestador.md) | Actividades "Recibir pago sin entregar comprobante", "Recibir pago sin entregar garantía" | Séptico, Emergencias | Problema 1 |
+| [RF-08](../../02-requerimientos/funcionales/RF-08-calcular-comision-y-generar-comprobante.md) | Actividades "Pagar en efectivo o SINPE Móvil", "Pagar tarifa al fletero", "Pagar en efectivo al terminar", "Recibir pago sin entregar comprobante/garantía" | Los tres procesos | Problema 2 |
