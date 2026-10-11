@@ -9,7 +9,7 @@
 
 ## Descripción
 
-El sistema debe permitir al Cliente calificar al Prestador con una puntuación de 1 a 5 y un comentario opcional, una vez que el servicio esté en estado "Completado".
+El sistema debe permitir al Cliente calificar al Prestador de Servicio con una puntuación de 1 a 5 y un comentario opcional, una vez que el servicio esté en estado "Completado".
 
 ## Actores
 
@@ -25,12 +25,12 @@ Las actividades "Recibir pago sin entregar comprobante" y "Recibir pago sin entr
 
 ## Solución Propuesta
 
-Un formulario de calificación posterior al servicio, cuyo promedio se refleja en el perfil público del prestador.
+Una calificación posterior al servicio, cuyo promedio se refleja en el perfil del Prestador de Servicio y es el que ven los clientes al comparar prestadores (RF-05).
 
 ## Documentos de Referencia
 
-- proceso_septico.bpmn
-- proceso_emergencias.bpmn
+- [proceso_septico.bpmn](../../01-inicio/bpmn/proceso_septico.bpmn)
+- [proceso_emergencias.bpmn](../../01-inicio/bpmn/proceso_emergencias.bpmn)
 
 ## Casos de Uso Relacionados
 
@@ -39,11 +39,11 @@ Un formulario de calificación posterior al servicio, cuyo promedio se refleja e
 ## Criterios de Aceptación
 
 - La opción de calificar solo está disponible cuando el estado del servicio es "Completado".
-- El promedio de calificación del prestador se recalcula inmediatamente después de cada calificación nueva.
+- El promedio de calificación del Prestador de Servicio queda actualizado en un plazo no mayor a 5 segundos después de registrarse cada calificación nueva.
 
 ## Referencias
 
-Documento de Descripción del Problema (Fase 0), Problema 1.
+[Descripción del problema](../../01-inicio/problema-y-vision.md), Problema 1.
 
 ---
 

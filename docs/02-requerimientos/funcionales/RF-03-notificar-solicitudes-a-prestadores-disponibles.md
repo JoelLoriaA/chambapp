@@ -25,13 +25,13 @@ Las actividades "Llamar por teléfono a prestador", "Enviar detalles de carga po
 
 ## Solución Propuesta
 
-Un motor de notificaciones que compare categoría y ubicación de cada solicitud contra el perfil de los prestadores activos y les notifique en un plazo no mayor a 30 segundos.
+Una notificación automática a los prestadores con perfil en estado "Activo" cuya categoría y zona de cobertura coincidan con las de la solicitud, enviada en un plazo no mayor a 30 segundos.
 
 ## Documentos de Referencia
 
-- proceso_septico.bpmn
-- proceso_fletes.bpmn
-- proceso_emergencias.bpmn
+- [proceso_septico.bpmn](../../01-inicio/bpmn/proceso_septico.bpmn)
+- [proceso_fletes.bpmn](../../01-inicio/bpmn/proceso_fletes.bpmn)
+- [proceso_emergencias.bpmn](../../01-inicio/bpmn/proceso_emergencias.bpmn)
 
 ## Casos de Uso Relacionados
 
@@ -39,12 +39,13 @@ Un motor de notificaciones que compare categoría y ubicación de cada solicitud
 
 ## Criterios de Aceptación
 
-- La notificación llega a todos los prestadores activos que cumplan categoría y radio de cobertura en menos de 30 segundos tras la publicación.
+- La notificación llega a todos los prestadores con perfil en estado "Activo" que cumplan categoría y zona de cobertura en menos de 30 segundos tras la publicación.
+- Un prestador con perfil en estado "Pendiente de verificación" o "Rechazado" no recibe la notificación.
 - Un prestador fuera de la zona de cobertura de la solicitud no recibe la notificación.
 
 ## Referencias
 
-Documento de Descripción del Problema (Fase 0), Problema 1.
+[Descripción del problema](../../01-inicio/problema-y-vision.md), Problema 1.
 
 ---
 

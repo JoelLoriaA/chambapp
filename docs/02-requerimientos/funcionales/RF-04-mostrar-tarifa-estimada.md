@@ -9,11 +9,11 @@
 
 ## Descripción
 
-El sistema debe calcular y mostrar al Cliente un rango de tarifa estimada, basado en la categoría del servicio y la distancia, antes de que confirme la publicación de la solicitud.
+El sistema debe mostrar al Cliente el rango de tarifa estimada de la categoría que eligió, formado por la tarifa mínima y la tarifa máxima de esa categoría, antes de que confirme la publicación de la solicitud. El mismo rango se muestra al Prestador de Servicio cuando revisa la solicitud.
 
 ## Actores
 
-Cliente (primario).
+Cliente (primario); Prestador de Servicio (secundario).
 
 ## Necesidad
 
@@ -25,13 +25,13 @@ Las actividades "Calcular tarifa verbal empírica", "Estimar tarifa empíricamen
 
 ## Solución Propuesta
 
-Un cálculo automático de tarifa estimada, basado en una tarifa base por categoría más un costo variable por distancia, mostrado antes de confirmar la solicitud.
+Una referencia de precio por categoría, tomada de las categorías de servicio que mantiene el Administrador de la Plataforma (RF-12), mostrada al Cliente antes de confirmar la solicitud y al Prestador de Servicio antes de proponer su tarifa. El Prestador de Servicio propone su tarifa conociendo la zona del trabajo, con el traslado incluido, y el Cliente compara cada propuesta contra el rango.
 
 ## Documentos de Referencia
 
-- proceso_septico.bpmn
-- proceso_fletes.bpmn
-- proceso_emergencias.bpmn
+- [proceso_septico.bpmn](../../01-inicio/bpmn/proceso_septico.bpmn)
+- [proceso_fletes.bpmn](../../01-inicio/bpmn/proceso_fletes.bpmn)
+- [proceso_emergencias.bpmn](../../01-inicio/bpmn/proceso_emergencias.bpmn)
 
 ## Casos de Uso Relacionados
 
@@ -40,12 +40,14 @@ Un cálculo automático de tarifa estimada, basado en una tarifa base por catego
 
 ## Criterios de Aceptación
 
-- El rango de tarifa estimada se muestra en pantalla en menos de 3 segundos después de ingresar la ubicación.
-- El rango mostrado no difiere en más de un 15% respecto a la tarifa final acordada, medido sobre una muestra de servicios completados.
+- El rango de tarifa estimada se muestra en menos de 3 segundos después de que el Cliente elige la categoría.
+- El rango mostrado coincide con la tarifa mínima y la tarifa máxima vigentes de la categoría.
+- El Prestador de Servicio ve el mismo rango que vio el Cliente al revisar la solicitud.
+- Cuando el Cliente revisa las respuestas a su solicitud, el sistema muestra el rango de tarifa estimada junto a la tarifa propuesta por cada prestador.
 
 ## Referencias
 
-Documento de Descripción del Problema (Fase 0), Problema 2.
+[Descripción del problema](../../01-inicio/problema-y-vision.md), Problema 2.
 
 ---
 

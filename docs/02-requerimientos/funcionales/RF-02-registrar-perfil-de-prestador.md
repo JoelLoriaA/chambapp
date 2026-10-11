@@ -9,7 +9,7 @@
 
 ## Descripción
 
-El sistema debe permitir al Prestador de Servicio registrar un perfil indicando la(s) categoría(s) que ofrece, su zona de cobertura geográfica y su disponibilidad horaria.
+El sistema debe permitir que una persona registre un perfil de Prestador de Servicio indicando su nombre completo, su número de identificación, su teléfono, su correo electrónico, una contraseña, una fotografía de su documento de identidad, una fotografía de perfil, las categorías de servicio que ofrece, su zona de cobertura geográfica y su disponibilidad horaria.
 
 ## Actores
 
@@ -17,7 +17,7 @@ Prestador de Servicio (primario).
 
 ## Necesidad
 
-Resuelve el Problema 1 (Descubrimiento y confianza). Ningún prestador cuenta hoy con un registro visible para nuevos clientes; su alcance depende exclusivamente de contactos previos.
+Resuelve el Problema 1 (Descubrimiento y confianza). Ningún prestador cuenta hoy con un registro visible para nuevos clientes; su alcance depende exclusivamente de contactos previos. Además, para que el cliente pueda confiar en un prestador que no conoce, el registro debe dejar constancia de quién es.
 
 ## Proceso Actual
 
@@ -25,26 +25,29 @@ En ninguno de los tres procesos existe un registro del prestador. El cliente acc
 
 ## Solución Propuesta
 
-Un formulario de registro que capture categoría, zona de cobertura y disponibilidad, y active el perfil en el catálogo de prestadores del sistema.
+Un registro de perfil que capture los datos de identidad, las categorías, la zona de cobertura y la disponibilidad, y deje el perfil en estado "Pendiente de verificación" hasta que el Administrador de la Plataforma lo apruebe (RF-11). Las categorías que se ofrecen son las que mantiene el Administrador de la Plataforma (RF-12).
 
 ## Documentos de Referencia
 
-- proceso_septico.bpmn
-- proceso_fletes.bpmn
-- proceso_emergencias.bpmn
+- [proceso_septico.bpmn](../../01-inicio/bpmn/proceso_septico.bpmn)
+- [proceso_fletes.bpmn](../../01-inicio/bpmn/proceso_fletes.bpmn)
+- [proceso_emergencias.bpmn](../../01-inicio/bpmn/proceso_emergencias.bpmn)
 
 ## Casos de Uso Relacionados
 
 - CU-02: Registrar perfil de prestador
+- CU-14: Editar disponibilidad
 
 ## Criterios de Aceptación
 
-- El sistema no activa el perfil si falta la categoría o la zona de cobertura.
-- El prestador puede editar su disponibilidad en cualquier momento después del registro inicial.
+- El sistema no registra el perfil si falta el nombre completo, el número de identificación, el teléfono, el correo electrónico, la contraseña, la fotografía del documento de identidad, la fotografía de perfil, la categoría o la zona de cobertura.
+- El sistema no registra el perfil si el correo electrónico o el número de identificación ya pertenecen a otro perfil.
+- El perfil registrado queda en estado "Pendiente de verificación".
+- El Prestador de Servicio con perfil en estado "Activo" puede modificar su disponibilidad horaria.
 
 ## Referencias
 
-Documento de Descripción del Problema (Fase 0), Problema 1.
+[Descripción del problema](../../01-inicio/problema-y-vision.md), Problema 1 y visión del sistema.
 
 ---
 

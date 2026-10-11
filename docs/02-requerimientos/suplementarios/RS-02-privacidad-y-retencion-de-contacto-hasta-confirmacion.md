@@ -21,7 +21,7 @@ El sistema deberá enmascarar el número de teléfono y la ubicación exacta del
 
 ## Justificación
 
-Categoría FURPS+: Fiabilidad — seguridad de la información. Sin este control, la plataforma no puede sostener su modelo de comisión por intermediación.
+Categoría FURPS+: Funcionalidad — seguridad de la información. Sin este control, la plataforma no puede sostener su modelo de comisión por intermediación.
 
 ## Implicaciones
 
@@ -37,13 +37,13 @@ Se acepta enmascarar los datos de contacto hasta la confirmación del servicio (
 
 ## Requerimientos funcionales implicados
 
-- RF-01: Publicar solicitud de servicio
-- RF-03: Notificar solicitudes a prestadores disponibles
-- RF-05: Seleccionar y confirmar prestador
+- RF-01: Publicar solicitud de servicio (CU-01)
+- RF-03: Notificar solicitudes a prestadores disponibles (CU-03)
+- RF-05: Contratar prestador (CU-04)
 
 ## Referencias
 
-Documento de Descripción del Problema (Fase 0), Problema 3; ISO/IEC 25010:2023 (SQuaRE).
+[Descripción del problema](../../01-inicio/problema-y-vision.md), Problema 3; ISO/IEC 25010:2023 (SQuaRE).
 
 ---
 

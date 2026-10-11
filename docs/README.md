@@ -32,17 +32,24 @@ recibidas están en [cambios-pc1-pc2.md](cambios-pc1-pc2.md).
 | [RF-02](02-requerimientos/funcionales/RF-02-registrar-perfil-de-prestador.md) | Registrar perfil de prestador |
 | [RF-03](02-requerimientos/funcionales/RF-03-notificar-solicitudes-a-prestadores-disponibles.md) | Notificar solicitudes a prestadores disponibles |
 | [RF-04](02-requerimientos/funcionales/RF-04-mostrar-tarifa-estimada.md) | Mostrar tarifa estimada |
-| [RF-05](02-requerimientos/funcionales/RF-05-seleccionar-y-confirmar-prestador.md) | Seleccionar y confirmar prestador |
+| [RF-05](02-requerimientos/funcionales/RF-05-contratar-prestador.md) | Contratar prestador |
 | [RF-06](02-requerimientos/funcionales/RF-06-registrar-y-mostrar-estado-del-servicio.md) | Registrar y mostrar estado del servicio |
 | [RF-07](02-requerimientos/funcionales/RF-07-calificar-al-prestador.md) | Calificar al prestador |
 | [RF-08](02-requerimientos/funcionales/RF-08-calcular-comision-y-generar-comprobante.md) | Calcular comisión y generar comprobante |
+| [RF-09](02-requerimientos/funcionales/RF-09-registrar-cuenta-de-cliente.md) | Registrar cuenta de cliente |
+| [RF-10](02-requerimientos/funcionales/RF-10-iniciar-sesion.md) | Iniciar sesión |
+| [RF-11](02-requerimientos/funcionales/RF-11-verificar-prestador.md) | Verificar prestador |
+| [RF-12](02-requerimientos/funcionales/RF-12-mantener-categorias-de-servicio.md) | Mantener categorías de servicio |
+| [RF-13](02-requerimientos/funcionales/RF-13-consultar-historial-de-servicios.md) | Consultar historial de servicios |
+| [RF-15](02-requerimientos/funcionales/RF-15-responder-a-solicitud-de-servicio.md) | Responder a solicitud de servicio |
 
 ### Suplementarios
 
-| Código | Título | Categoría FURPS+ |
-|--------|--------|------------------|
-| [RS-01](02-requerimientos/suplementarios/RS-01-disponibilidad-operativa-de-la-plataforma.md) | Disponibilidad operativa de la plataforma | Fiabilidad, disponibilidad |
-| [RS-02](02-requerimientos/suplementarios/RS-02-privacidad-y-retencion-de-contacto-hasta-confirmacion.md) | Privacidad y retención de contacto hasta confirmación | Fiabilidad, seguridad |
+| Código | Título | Categoría FURPS+ | Estatus |
+|--------|--------|------------------|---------|
+| [RS-01](02-requerimientos/suplementarios/RS-01-disponibilidad-operativa-de-la-plataforma.md) | Disponibilidad operativa de la plataforma | Fiabilidad, disponibilidad | Deprecado |
+| [RS-02](02-requerimientos/suplementarios/RS-02-privacidad-y-retencion-de-contacto-hasta-confirmacion.md) | Privacidad y retención de contacto hasta confirmación | Funcionalidad, seguridad | Aceptado |
+| [RS-03](02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md) | Identificación y autenticación de clientes y prestadores | Funcionalidad, seguridad | Propuesto |
 
 ## 03. Casos de uso
 

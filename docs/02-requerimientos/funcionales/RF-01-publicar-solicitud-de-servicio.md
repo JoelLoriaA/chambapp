@@ -9,7 +9,7 @@
 
 ## Descripción
 
-El sistema debe permitir al Cliente publicar una solicitud de servicio indicando la categoría (limpieza de tanque séptico, flete, o reparación de urgencia), la ubicación del trabajo y una descripción del problema o la carga a transportar.
+El sistema debe permitir al Cliente con sesión iniciada publicar una solicitud de servicio indicando la categoría, elegida entre las categorías de servicio activas, la ubicación del trabajo y una descripción del problema o la carga a transportar.
 
 ## Actores
 
@@ -25,13 +25,13 @@ En los tres procesos modelados, el cliente detecta la necesidad en los eventos d
 
 ## Solución Propuesta
 
-Un formulario de solicitud en la aplicación que capture categoría, ubicación y descripción, y la registre en la base de solicitudes activas del sistema con estado "Pendiente".
+Una publicación de solicitud que capture categoría, ubicación y descripción, la asocie a la cuenta del Cliente (RF-09) y la registre con estado "Pendiente". Las categorías que se ofrecen son las que mantiene el Administrador de la Plataforma (RF-12).
 
 ## Documentos de Referencia
 
-- proceso_septico.bpmn
-- proceso_fletes.bpmn
-- proceso_emergencias.bpmn
+- [proceso_septico.bpmn](../../01-inicio/bpmn/proceso_septico.bpmn)
+- [proceso_fletes.bpmn](../../01-inicio/bpmn/proceso_fletes.bpmn)
+- [proceso_emergencias.bpmn](../../01-inicio/bpmn/proceso_emergencias.bpmn)
 
 ## Casos de Uso Relacionados
 
@@ -39,12 +39,14 @@ Un formulario de solicitud en la aplicación que capture categoría, ubicación 
 
 ## Criterios de Aceptación
 
+- El sistema no permite publicar una solicitud a una persona sin sesión iniciada como Cliente.
 - El sistema no permite confirmar la solicitud si la categoría o la ubicación no están definidas.
+- La solicitud publicada queda asociada a la cuenta del Cliente que la publicó.
 - La solicitud queda visible para los prestadores en un plazo no mayor a 30 segundos después de confirmarse.
 
 ## Referencias
 
-Documento de Descripción del Problema (Fase 0), Problema 1.
+[Descripción del problema](../../01-inicio/problema-y-vision.md), Problema 1.
 
 ---
 

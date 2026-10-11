@@ -9,7 +9,7 @@
 
 ## Estatus
 
-Propuesto
+Deprecado. Lo reemplaza [RS-03](RS-03-identificacion-y-autenticacion.md). La disponibilidad pedida se alcanza con facilidad en esta etapa del proyecto y no condiciona el diseño, mientras que la identificación y autenticación de clientes y prestadores sí lo hace.
 
 ## Contexto
 
@@ -43,7 +43,7 @@ Se acepta el requerimiento con el umbral del 99.0% en el horario de mayor demand
 
 ## Referencias
 
-Documento de Descripción del Problema (Fase 0); ISO/IEC 25010:2023 (SQuaRE).
+[Descripción del problema](../../01-inicio/problema-y-vision.md); ISO/IEC 25010:2023 (SQuaRE).
 
 ---
 
