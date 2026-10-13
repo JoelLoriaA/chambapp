@@ -9,7 +9,7 @@
 
 ## Descripción
 
-El sistema debe permitir al Cliente con sesión iniciada publicar una solicitud de servicio indicando la categoría, elegida entre las categorías de servicio activas, la ubicación del trabajo y una descripción del problema o la carga a transportar.
+El sistema debe permitir al Cliente con sesión iniciada publicar una solicitud de servicio indicando la categoría, elegida entre las categorías de servicio activas, la ubicación del trabajo, una descripción del problema o la carga a transportar, y el método de pago.
 
 ## Actores
 
@@ -42,6 +42,7 @@ Una publicación de solicitud que capture categoría, ubicación y descripción,
 - El sistema no permite publicar una solicitud a una persona sin sesión iniciada como Cliente.
 - El sistema no permite confirmar la solicitud si la categoría o la ubicación no están definidas.
 - La solicitud publicada queda asociada a la cuenta del Cliente que la publicó.
+- El sistema no permite confirmar la solicitud sin un método de pago elegido: una tarjeta registrada o efectivo (RF-16).
 - La solicitud queda visible para los prestadores en un plazo no mayor a 30 segundos después de confirmarse.
 
 ## Referencias

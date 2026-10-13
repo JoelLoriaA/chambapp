@@ -35,13 +35,16 @@ recibidas están en [cambios-pc1-pc2.md](cambios-pc1-pc2.md).
 | [RF-05](02-requerimientos/funcionales/RF-05-contratar-prestador.md) | Contratar prestador |
 | [RF-06](02-requerimientos/funcionales/RF-06-registrar-y-mostrar-estado-del-servicio.md) | Registrar y mostrar estado del servicio |
 | [RF-07](02-requerimientos/funcionales/RF-07-calificar-al-prestador.md) | Calificar al prestador |
-| [RF-08](02-requerimientos/funcionales/RF-08-calcular-comision-y-generar-comprobante.md) | Calcular comisión y generar comprobante |
+| [RF-08](02-requerimientos/funcionales/RF-08-generar-comprobante-del-servicio.md) | Generar comprobante del servicio |
 | [RF-09](02-requerimientos/funcionales/RF-09-registrar-cuenta-de-cliente.md) | Registrar cuenta de cliente |
 | [RF-10](02-requerimientos/funcionales/RF-10-iniciar-sesion.md) | Iniciar sesión |
 | [RF-11](02-requerimientos/funcionales/RF-11-verificar-prestador.md) | Verificar prestador |
 | [RF-12](02-requerimientos/funcionales/RF-12-mantener-categorias-de-servicio.md) | Mantener categorías de servicio |
 | [RF-13](02-requerimientos/funcionales/RF-13-consultar-historial-de-servicios.md) | Consultar historial de servicios |
+| [RF-14](02-requerimientos/funcionales/RF-14-calcular-comision-de-la-plataforma.md) | Calcular comisión de la plataforma |
 | [RF-15](02-requerimientos/funcionales/RF-15-responder-a-solicitud-de-servicio.md) | Responder a solicitud de servicio |
+| [RF-16](02-requerimientos/funcionales/RF-16-pagar-servicio.md) | Pagar servicio |
+| [RF-17](02-requerimientos/funcionales/RF-17-liquidar-ganancias-al-prestador.md) | Liquidar ganancias al prestador |
 
 ### Suplementarios
 

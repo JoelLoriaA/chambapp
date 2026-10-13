@@ -42,6 +42,7 @@ Una notificación automática a los prestadores con perfil en estado "Activo" cu
 - La notificación llega a todos los prestadores con perfil en estado "Activo" que cumplan categoría y zona de cobertura en menos de 30 segundos tras la publicación.
 - Un prestador con perfil en estado "Pendiente de verificación" o "Rechazado" no recibe la notificación.
 - Un prestador fuera de la zona de cobertura de la solicitud no recibe la notificación.
+- Un prestador cuyo saldo pendiente supera el límite definido por la plataforma no recibe notificaciones de solicitudes con pago en efectivo, hasta que su saldo baje de ese límite (RF-14).
 
 ## Referencias
 

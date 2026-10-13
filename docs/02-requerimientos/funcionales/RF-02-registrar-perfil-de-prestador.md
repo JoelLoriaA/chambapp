@@ -9,7 +9,7 @@
 
 ## Descripción
 
-El sistema debe permitir que una persona registre un perfil de Prestador de Servicio indicando su nombre completo, su número de identificación, su teléfono, su correo electrónico, una contraseña, una fotografía de su documento de identidad, una fotografía de perfil, las categorías de servicio que ofrece, su zona de cobertura geográfica y su disponibilidad horaria.
+El sistema debe permitir que una persona registre un perfil de Prestador de Servicio indicando su nombre completo, su número de identificación, su teléfono, su correo electrónico, una contraseña, una fotografía de su documento de identidad, una fotografía de perfil, la cuenta bancaria en la que recibirá sus liquidaciones, las categorías de servicio que ofrece, su zona de cobertura geográfica y su disponibilidad horaria.
 
 ## Actores
 
@@ -40,7 +40,7 @@ Un registro de perfil que capture los datos de identidad, las categorías, la zo
 
 ## Criterios de Aceptación
 
-- El sistema no registra el perfil si falta el nombre completo, el número de identificación, el teléfono, el correo electrónico, la contraseña, la fotografía del documento de identidad, la fotografía de perfil, la categoría o la zona de cobertura.
+- El sistema no registra el perfil si falta el nombre completo, el número de identificación, el teléfono, el correo electrónico, la contraseña, la fotografía del documento de identidad, la fotografía de perfil, la cuenta bancaria, la categoría o la zona de cobertura.
 - El sistema no registra el perfil si el correo electrónico o el número de identificación ya pertenecen a otro perfil.
 - El perfil registrado queda en estado "Pendiente de verificación".
 - El Prestador de Servicio con perfil en estado "Activo" puede modificar su disponibilidad horaria.
