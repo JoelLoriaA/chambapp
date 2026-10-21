@@ -22,19 +22,15 @@ Atiende el requerimiento funcional [RF-12](../02-requerimientos/funcionales/RF-1
 **Éxito (flujo principal):**
 - La nueva categoría queda registrada en estado activo con su nombre, su tarifa mínima, su tarifa máxima y su porcentaje de comisión.
 - La categoría queda disponible para publicar solicitudes y para registrar perfiles.
-- Se despliega un banner de éxito (*toast* verde) confirmando la creación de la categoría.
 
 **Modificación (FA-01):**
 - La categoría conserva los nuevos valores, que se aplican solo a las solicitudes publicadas después del cambio.
-- Se muestra una nota informativa o etiqueta azul advirtiendo que el cambio no afectará las solicitudes ya vigentes (independencia temporal).
-- Se despliega una ventana de confirmación explícita (diálogo modal de doble paso) antes de aplicar cambios tarifarios de alto impacto, y un banner de éxito al finalizar.
 
 **Desactivación (FA-02):**
 - La categoría deja de ofrecerse al publicar solicitudes y al registrar perfiles, y las solicitudes ya publicadas la conservan.
-- Se muestra un aviso contextual de prevención que advierte sobre clics accidentales si la categoría posee solicitudes en curso.
 
-**Falla o cancelación (FA-03 al FA-05):**
-- Las categorías se mantienen sin cambios y se despliegan mensajes de error de validación claros.
+**Falla o cancelación (FA-03 a FA-05):**
+- Las categorías se mantienen sin cambios.
 
 ## Flujo Principal
 1. El **Administrador de la Plataforma** selecciona la opción de mantener categorías de servicio.
@@ -43,38 +39,36 @@ Atiende el requerimiento funcional [RF-12](../02-requerimientos/funcionales/RF-1
 4. El **Administrador de la Plataforma** indica el nombre, la tarifa mínima, la tarifa máxima y el porcentaje de comisión.
 5. El **Administrador de la Plataforma** confirma la creación.
 6. El sistema valida que los cuatro datos estén completos, que la tarifa mínima sea mayor que ₡0, que la tarifa máxima no sea menor que la mínima, que el porcentaje de comisión esté entre 0 % y 100 % y que el nombre no pertenezca a otra categoría.
-7. El sistema registra la categoría en estado activo, la muestra en la lista y despliega una confirmación visual de éxito (*toast* verde).
+7. El sistema registra la categoría en estado activo y la muestra en la lista.
 
 ## Flujos Alternativos
 ### FA-01: El Administrador de la Plataforma modifica una categoría
 1. El **Administrador de la Plataforma** selecciona una categoría existente y la opción de modificarla (paso 3 del flujo principal).
-2. El sistema muestra los valores actuales de la categoría junto con una nota o etiqueta azul visible que advierte: *"Nota: Los cambios en las tarifas o comisiones se aplicarán únicamente a las solicitudes a partir de este momento"*.
-3. El **Administrador de la Plataforma** cambia uno o varios de los valores y solicita guardar.
-4. El sistema despliega un **diálogo modal de confirmación explícita de doble paso** para prevenir modificaciones tarifarias accidentales de alto impacto.
-5. El **Administrador de la Plataforma** confirma explícitamente en el diálogo modal.
-6. El caso de uso continúa en el paso 5 del flujo principal, y en el paso 7 el sistema guarda los nuevos valores, muestra un banner de éxito y aplica la regla de independencia temporal.
+2. El sistema muestra los valores actuales de la categoría e informa que los cambios se aplicarán solo a las solicitudes publicadas a partir de ese momento.
+3. El **Administrador de la Plataforma** cambia uno o varios de los valores.
+4. El caso de uso continúa en el paso 5 del flujo principal, y en el paso 7 el sistema guarda los nuevos valores y los aplica solo a las solicitudes publicadas a partir de ese momento.
 
 ### FA-02: El Administrador de la Plataforma desactiva una categoría
 1. El **Administrador de la Plataforma** selecciona una categoría activa y la opción de desactivarla (paso 3 del flujo principal).
-2. El sistema despliega un aviso contextual de prevención que advierte si la categoría cuenta con solicitudes en curso para evitar clics accidentales.
-3. El **Administrador de la Plataforma** confirma la desactivación en el aviso.
+2. El sistema solicita la confirmación de la desactivación e informa cuántas solicitudes en curso tienen esa categoría.
+3. El **Administrador de la Plataforma** confirma la desactivación.
 4. El sistema marca la categoría como inactiva, deja de ofrecerla al publicar solicitudes y al registrar perfiles, y mantiene la categoría en las solicitudes ya publicadas.
 5. El caso de uso termina.
 
 ### FA-03: Faltan datos o los valores no son válidos
 1. El sistema detecta en el paso 6 del flujo principal que falta alguno de los cuatro datos, que la tarifa mínima es menor o igual a ₡0, que la tarifa máxima es menor que la mínima o que el porcentaje de comisión está fuera del rango de 0 % a 100 %.
-2. El sistema no guarda la categoría, resalta los campos afectados e informa con mensajes de error de validación específicos cuál de los datos es incorrecto.
+2. El sistema no guarda la categoría e informa cuál de los datos es incorrecto.
 3. El **Administrador de la Plataforma** corrige el dato.
 4. El caso de uso continúa en el paso 5 del flujo principal.
 
 ### FA-04: El nombre ya pertenece a otra categoría
 1. El sistema detecta en el paso 6 del flujo principal que existe otra categoría con el mismo nombre.
-2. El sistema no guarda la categoría, marca el campo con un error e informa mediante un mensaje de validación que el nombre ya está en uso.
+2. El sistema no guarda la categoría e informa que el nombre ya está en uso.
 3. El **Administrador de la Plataforma** indica otro nombre.
 4. El caso de uso continúa en el paso 5 del flujo principal.
 
 ### FA-05: El Administrador de la Plataforma cancela la operación
-1. El **Administrador de la Plataforma** cancela la creación, la modificación o la desactivación antes de confirmarla (ya sea desde el formulario o desde el modal de confirmación).
+1. El **Administrador de la Plataforma** cancela la creación, la modificación o la desactivación antes de confirmarla.
 2. El sistema descarta los cambios.
 3. El caso de uso continúa en el paso 2 del flujo principal.
 
@@ -100,11 +94,11 @@ Valores iniciales de las categorías usados en todos los escenarios de prueba de
 
 | Entrada | Salida Esperada |
 |---------|-----------------|
-| **Flujo Principal:** Laura Castro Mora crea la categoría "Desatoro de cañerías" con tarifa mínima ₡15 000, máxima ₡35 000 y comisión 12 %. | La categoría queda activa, se muestra el banner de éxito (*toast* verde) y queda disponible para publicar y registrar perfiles. |
-| **FA-01:** Laura cambia la tarifa máxima de "Flete" de ₡50 000 a ₡55 000, visualiza la nota azul de independencia temporal y aprueba en el modal de doble paso. | Las solicitudes nuevas usan ₡55 000; la solicitud SOL-0230, publicada antes, conserva ₡50 000, mostrando el banner de éxito. |
-| **FA-02:** Laura desactiva "Desatoro de cañerías", que tiene la solicitud SOL-0233 publicada, usando el aviso contextual de prevención. | La categoría ya no se ofrece al publicar ni registrar perfiles, y SOL-0233 la conserva. |
-| **FA-03:** Laura intenta crear una categoría con tarifa mínima ₡40 000 y máxima ₡30 000. | No se guarda, se muestran los mensajes de error de validación indicando que la tarifa máxima no puede ser menor que la mínima. |
-| **FA-04:** Laura intenta crear otra categoría llamada "Flete". | No se guarda, se despliega el mensaje de error informando que el nombre ya está en uso. |
+| **Flujo Principal:** Laura Castro Mora crea la categoría "Desatoro de cañerías" con tarifa mínima ₡15 000, máxima ₡35 000 y comisión 12 %. | La categoría queda activa y disponible para publicar solicitudes y registrar perfiles. |
+| **FA-01:** Laura cambia la tarifa máxima de "Flete" de ₡50 000 a ₡55 000. | Las solicitudes nuevas de flete usan ₡55 000; la solicitud SOL-0230, publicada antes, conserva ₡50 000. |
+| **FA-02:** Laura desactiva "Desatoro de cañerías", que tiene la solicitud SOL-0233 publicada. | La categoría ya no se ofrece al publicar ni al registrar perfiles, y SOL-0233 la conserva. |
+| **FA-03:** Laura intenta crear una categoría con tarifa mínima ₡40 000 y máxima ₡30 000. | No se guarda y se informa que la tarifa máxima no puede ser menor que la mínima. |
+| **FA-04:** Laura intenta crear otra categoría llamada "Flete". | No se guarda y se informa que el nombre ya está en uso. |
 
 ---
 
