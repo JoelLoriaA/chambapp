@@ -36,21 +36,21 @@ Atiende el requerimiento funcional [RF-09](../02-requerimientos/funcionales/RF-0
 ## Flujos Alternativos
 ### FA-01: Falta un dato obligatorio
 1. El sistema detecta en el paso 6 del flujo principal que falta el nombre completo, el teléfono, el correo electrónico o la contraseña.
-2. El sistema no registra la cuenta e informa cuál de los datos falta.
+2. El sistema no registra la cuenta, resalta en rojo el input faltante con un borde de error (`#FF3B30`), despliega un texto de ayuda sutil indicando que el campo es obligatorio y frena el registro.
 3. El **Cliente** completa el dato faltante.
 4. El caso de uso continúa en el paso 5 del flujo principal.
 
 ### FA-02: La contraseña no cumple el formato requerido
 1. El sistema detecta en el paso 6 del flujo principal que la contraseña tiene menos de 8 caracteres o no incluye al menos una letra y un número.
-2. El sistema no registra la cuenta e informa el formato que debe cumplir la contraseña.
-3. El **Cliente** define una nueva contraseña.
+2. El sistema no registra la cuenta, marca el campo de contraseña con un borde rojo y despliega un checklist dinámico que indica visualmente los requisitos incumplidos.
+3. El **Cliente** define una nueva contraseña cumpliendo los parámetros.
 4. El caso de uso continúa en el paso 5 del flujo principal.
 
 ### FA-03: El correo electrónico o el teléfono ya pertenecen a otra cuenta
 1. El sistema detecta en el paso 6 del flujo principal que el correo electrónico o el teléfono ya están asociados a otra cuenta.
-2. El sistema no registra la cuenta, informa cuál de los dos datos ya está en uso y ofrece al **Cliente** la opción de iniciar sesión (CU-09).
-3. El **Cliente** indica un correo electrónico o un teléfono distinto.
-4. El caso de uso continúa en el paso 5 del flujo principal.
+2. El sistema no registra la cuenta, muestra una tarjeta de alerta visual destacada indicando cuál de los dos datos ya está en uso, y presenta de forma contextual el enlace directo para que el **Cliente** pueda ir a iniciar sesión (CU-09) sin perder el flujo.
+3. El **Cliente** indica un correo electrónico o un teléfono distinto (o decide iniciar sesión).
+4. El caso de uso continúa en el paso 5 del flujo principal (o termina si decide iniciar sesión).
 
 ### FA-04: El Cliente cancela el registro
 1. El **Cliente** cancela el registro antes de confirmarlo (en cualquier punto entre los pasos 2 y 4 del flujo principal).
@@ -72,9 +72,9 @@ Detalle Gherkin en [`../04-pruebas/CU-08-registrar-cuenta-de-cliente.feature`](.
 | Entrada | Salida Esperada |
 |---------|-----------------|
 | **Flujo Principal:** Andrea Chaves Rojas indica el teléfono 8000-0002, el correo andrea.chaves@correo.cr y la contraseña "Chamba2026", y confirma el registro. | La cuenta queda registrada con los cuatro datos y Andrea ve la confirmación de su creación. |
-| **FA-01:** Andrea indica nombre, correo y contraseña, pero confirma sin indicar el teléfono. | No se registra la cuenta y se informa que falta el teléfono. |
-| **FA-02:** Andrea completa todos los datos con la contraseña "chamba". | No se registra la cuenta y se informa que la contraseña debe tener al menos 8 caracteres, una letra y un número. |
-| **FA-03:** Andrea intenta registrarse con el correo andrea.chaves@correo.cr, que ya pertenece a una cuenta. | No se registra la cuenta, se informa que el correo ya está en uso y se ofrece iniciar sesión. |
+| **FA-01:** Andrea indica nombre, correo y contraseña, pero confirma sin indicar el teléfono. | El sistema resalta el campo de teléfono en rojo, muestra el mensaje de campo obligatorio y frena el registro sin crear la cuenta. |
+| **FA-02:** Andrea completa todos los datos con la contraseña "chamba". | El sistema marca el campo de contraseña en rojo, despliega el checklist del formato requerido y no registra la cuenta. |
+| **FA-03:** Andrea intenta registrarse con el correo andrea.chaves@correo.cr, que ya pertenece a una cuenta. | El sistema muestra el banner de alerta de duplicidad con el enlace interactivo directo para iniciar sesión (CU-09) y no registra la cuenta. |
 | **FA-04:** Andrea completa nombre y correo y cancela antes de confirmar. | No se registra ninguna cuenta y los datos se descartan. |
 
 ---
