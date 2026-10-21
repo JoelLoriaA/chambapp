@@ -25,7 +25,7 @@ Hoy el prestador recibe el pago completo en el momento ("Pagar en efectivo o SIN
 
 ## Solución Propuesta
 
-Una liquidación semanal por prestador, que cubre los servicios completados de lunes a domingo. El sistema suma lo cobrado con tarjeta, resta las comisiones retenidas y el saldo pendiente por servicios en efectivo (RF-14), y solicita al procesador de pagos la transferencia del resultado a la cuenta bancaria registrada en el perfil (RF-02). El Prestador de Servicio consulta sus liquidaciones.
+Una liquidación semanal por prestador, con cierre cada lunes a las 4:00 a. m., que cubre los servicios completados desde el cierre anterior. El sistema suma lo cobrado con tarjeta, resta las comisiones retenidas y el saldo pendiente por servicios en efectivo (RF-14), y solicita al procesador de pagos la transferencia del resultado a la cuenta bancaria registrada en el perfil (RF-02). El Prestador de Servicio consulta sus liquidaciones.
 
 ## Documentos de Referencia
 
@@ -35,11 +35,11 @@ Una liquidación semanal por prestador, que cubre los servicios completados de l
 
 ## Casos de Uso Relacionados
 
-- CU-17: Consultar liquidaciones
+- CU-17: Liquidar ganancias al prestador
 
 ## Criterios de Aceptación
 
-- La liquidación se calcula cada lunes y cubre los servicios completados entre el lunes y el domingo anteriores.
+- La liquidación se calcula cada lunes a las 4:00 a. m., hora de Costa Rica, y cubre los servicios completados desde el lunes anterior a la misma hora.
 - El monto de la liquidación es lo cobrado con tarjeta, menos las comisiones retenidas, menos el saldo pendiente.
 - Cuando el monto es positivo, el sistema solicita la transferencia a la cuenta bancaria del Prestador de Servicio y su saldo pendiente queda en ₡0.
 - Cuando el monto es negativo, no se hace ninguna transferencia y la diferencia queda como saldo pendiente para la siguiente liquidación.

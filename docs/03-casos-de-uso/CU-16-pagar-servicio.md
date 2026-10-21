@@ -12,7 +12,7 @@ Atiende el requerimiento funcional [RF-16](../02-requerimientos/funcionales/RF-1
 
 ## Actores
 - **Primarios**: Cliente
-- **Secundarios**: Procesador de pagos (sistema externo)
+- **Secundarios**: Procesador de pagos (sistema externo), Prestador de Servicio (recibe el pago en efectivo)
 
 ## Precondiciones
 - El Cliente tiene una sesión iniciada (CU-09).

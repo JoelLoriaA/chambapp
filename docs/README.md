@@ -68,6 +68,13 @@ recibidas están en [cambios-pc1-pc2.md](cambios-pc1-pc2.md).
 | [CU-05](03-casos-de-uso/CU-05-seguir-estado-del-servicio.md) | Seguir estado del servicio | Cliente, Prestador de Servicio |
 | [CU-06](03-casos-de-uso/CU-06-calificar-servicio-recibido.md) | Calificar servicio recibido | Cliente |
 | [CU-07](03-casos-de-uso/CU-07-consultar-comisiones-y-comprobantes.md) | Consultar comisiones y comprobantes | Administrador de la Plataforma |
+| [CU-08](03-casos-de-uso/CU-08-registrar-cuenta-de-cliente.md) | Registrar cuenta de cliente | Cliente |
+| [CU-09](03-casos-de-uso/CU-09-iniciar-sesion.md) | Iniciar sesión | Cliente, Prestador de Servicio, Administrador de la Plataforma |
+| [CU-10](03-casos-de-uso/CU-10-verificar-prestador.md) | Verificar prestador | Administrador de la Plataforma |
+| [CU-11](03-casos-de-uso/CU-11-mantener-categorias-de-servicio.md) | Mantener categorías de servicio | Administrador de la Plataforma |
+| [CU-12](03-casos-de-uso/CU-12-consultar-historial-de-servicios.md) | Consultar historial de servicios | Cliente, Prestador de Servicio |
+| [CU-16](03-casos-de-uso/CU-16-pagar-servicio.md) | Pagar servicio | Cliente |
+| [CU-17](03-casos-de-uso/CU-17-liquidar-ganancias-al-prestador.md) | Liquidar ganancias al prestador | Tiempo |
 
 Los prototipos de cada caso de uso están en
 [03-casos-de-uso/prototipos/](03-casos-de-uso/prototipos/) y se muestran dentro
@@ -84,3 +91,10 @@ de su documento.
 | CU-05 | [CU-05-seguir-estado-del-servicio.feature](04-pruebas/CU-05-seguir-estado-del-servicio.feature) |
 | CU-06 | [CU-06-calificar-servicio-recibido.feature](04-pruebas/CU-06-calificar-servicio-recibido.feature) |
 | CU-07 | [CU-07-consultar-comisiones-y-comprobantes.feature](04-pruebas/CU-07-consultar-comisiones-y-comprobantes.feature) |
+| CU-08 | [CU-08-registrar-cuenta-de-cliente.feature](04-pruebas/CU-08-registrar-cuenta-de-cliente.feature) |
+| CU-09 | [CU-09-iniciar-sesion.feature](04-pruebas/CU-09-iniciar-sesion.feature) |
+| CU-10 | [CU-10-verificar-prestador.feature](04-pruebas/CU-10-verificar-prestador.feature) |
+| CU-11 | [CU-11-mantener-categorias-de-servicio.feature](04-pruebas/CU-11-mantener-categorias-de-servicio.feature) |
+| CU-12 | [CU-12-consultar-historial-de-servicios.feature](04-pruebas/CU-12-consultar-historial-de-servicios.feature) |
+| CU-16 | [CU-16-pagar-servicio.feature](04-pruebas/CU-16-pagar-servicio.feature) |
+| CU-17 | [CU-17-liquidar-ganancias-al-prestador.feature](04-pruebas/CU-17-liquidar-ganancias-al-prestador.feature) |
