@@ -1,0 +1,36 @@
+flowchart LR
+    ACC([Acceso<br/>CA 0 · CE 2 · CT 2])
+    RCL([Registro de clientes<br/>CA 1 · CE 0 · CT 1])
+    PER([Perfiles de prestador<br/>CA 4 · CE 1 · CT 5])
+    VER([Verificación de prestadores<br/>CA 0 · CE 1 · CT 1])
+    CAT([Catálogo de categorías<br/>CA 4 · CE 0 · CT 4])
+    PUB([Publicación de solicitudes<br/>CA 2 · CE 2 · CT 4])
+    RES([Respuesta a solicitudes<br/>CA 1 · CE 3 · CT 4])
+    CON([Contratación<br/>CA 1 · CE 2 · CT 3])
+    SEG([Seguimiento del servicio<br/>CA 4 · CE 1 · CT 5])
+    CAL([Calificación<br/>CA 0 · CE 1 · CT 1])
+    HIS([Historial y comprobantes<br/>CA 0 · CE 1 · CT 1])
+    PAG([Pagos<br/>CA 2 · CE 1 · CT 3])
+    COM([Comisiones<br/>CA 1 · CE 2 · CT 3])
+    LIQ([Liquidación semanal<br/>CA 0 · CE 3 · CT 3])
+
+    ACC --> RCL
+    ACC --> PER
+    PER --> CAT
+    VER --> PER
+    PUB --> CAT
+    PUB --> PAG
+    RES --> PUB
+    RES --> CAT
+    RES --> PER
+    CON --> PUB
+    CON --> RES
+    SEG --> CON
+    CAL --> SEG
+    HIS --> SEG
+    PAG -. "servicio completado" .-> SEG
+    COM -. "servicio completado" .-> SEG
+    COM --> CAT
+    LIQ --> COM
+    LIQ --> PAG
+    LIQ --> PER

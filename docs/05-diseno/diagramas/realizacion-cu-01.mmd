@@ -1,0 +1,27 @@
+sequenceDiagram
+    autonumber
+    actor C as Cliente
+    participant V as Vista Publicar solicitud<br/>«boundary»
+    participant PC as PublicarSolicitudController<br/>«boundary»
+    participant H as PublicarSolicitudHandlerImpl<br/>«control»
+    participant CR as CategoriaServicioRepository
+    participant PP as ProcesadorDePagosProvider<br/>«boundary»
+    participant S as SolicitudEntity<br/>«entity»
+    participant SR as SolicitudRepository
+
+    C->>V: Indica categoría, ubicación, descripción y método de pago
+    V->>PC: POST /api/private/cliente/solicitudes (JWT)
+    PC->>PC: Arma el Command con el cliente de la sesión
+    PC->>H: handle(Command)
+    H->>CR: findByIdAndActivaTrue(categoriaId)
+    CR-->>H: CategoriaServicioEntity
+    alt Pago con tarjeta
+        H->>PP: reservar(Reserva)
+        PP-->>H: Reserva aprobada
+    end
+    H->>S: new SolicitudEntity(cliente, categoría, ubicación, descripción, pago)
+    H->>SR: save(solicitud)
+    SR-->>H: SolicitudEntity guardada
+    H-->>PC: Result.Publicada
+    PC-->>V: 200 OK con SolicitudResponse
+    V-->>C: Confirmación con estado "Pendiente" y rango de tarifa
