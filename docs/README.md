@@ -98,3 +98,12 @@ de su documento.
 | CU-12 | [CU-12-consultar-historial-de-servicios.feature](04-pruebas/CU-12-consultar-historial-de-servicios.feature) |
 | CU-16 | [CU-16-pagar-servicio.feature](04-pruebas/CU-16-pagar-servicio.feature) |
 | CU-17 | [CU-17-liquidar-ganancias-al-prestador.feature](04-pruebas/CU-17-liquidar-ganancias-al-prestador.feature) |
+
+## 05. Diseño
+
+- [Arquitectura: objetivos de diseño, estilo, componentes lógicos, vista física y realización del CU-01](05-diseno/arquitectura.md)
+- [Lineamientos del backend](05-diseno/lineamientos-backend.md)
+
+## 06. Configuración
+
+- [Ambiente de desarrollo](06-configuracion/ambiente-de-desarrollo.md)

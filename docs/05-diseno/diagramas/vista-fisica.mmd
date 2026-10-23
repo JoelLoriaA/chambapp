@@ -1,0 +1,16 @@
+flowchart LR
+    subgraph N[Navegador del usuario]
+        FE[Frontend<br/>aplicación de una sola página]
+    end
+    subgraph S[Servidor de aplicación]
+        BE["Backend Spring Boot<br/>un único JAR, un proceso<br/>todos los componentes lógicos"]
+        PP["Procesador de pagos simulado<br/>implementación del provider, PC3"]
+        BE --- PP
+    end
+    subgraph D[Contenedor Docker]
+        DB[(PostgreSQL 16<br/>una sola base de datos)]
+    end
+    T((Tiempo<br/>lunes 4:00 a. m.))
+    FE -- "HTTPS, REST/JSON<br/>/api/public/** y /api/private/** con JWT" --> BE
+    BE -- "JDBC, esquema versionado con Liquibase" --> DB
+    T -. "tarea programada" .-> BE

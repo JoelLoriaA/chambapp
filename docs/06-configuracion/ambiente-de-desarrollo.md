@@ -1,0 +1,181 @@
+# Guía de configuración
+
+## Introducción
+
+### Propósito
+
+Este documento detalla los pasos necesarios para clonar ChambApp y levantar en una computadora de desarrollo la base de datos, el backend y el frontend, y para verificar que los tres están integrados.
+
+### Alcance
+
+La guía abarca el entorno completo en local:
+
+| Parte | Tecnología | Carpeta |
+|-------|------------|---------|
+| Base de datos | PostgreSQL 16, con migraciones de Liquibase | `docker-compose.yml` y `backend/src/main/resources/db/changelog/` |
+| Backend | Spring Boot 4.1 con Java 26 y Gradle 9.8 | `backend/` |
+| Frontend | Ver [lineamientos del frontend](../05-diseno/lineamientos-frontend.md) | `frontend/` |
+
+La base de datos se puede levantar de dos formas, con los mismos datos de conexión: con Docker (opción A, recomendada) o con PostgreSQL instalado en la computadora (opción B, para equipos donde no se puede usar Docker, como los laboratorios de la universidad).
+
+### Requisitos Previos
+
+| Herramienta | Versión | Para qué |
+|-------------|---------|----------|
+| Git | 2.40 o superior | Clonar el repositorio |
+| JDK | 26 | Compilar y ejecutar el backend |
+| IntelliJ IDEA | 2026.1 o superior (Community o Ultimate), con soporte para Java 26 | Abrir y ejecutar el backend |
+| Docker Desktop | 4.30 o superior, con WSL 2 en Windows | Opción A de base de datos |
+| PostgreSQL | 16 | Opción B de base de datos, solo si no se usa Docker |
+| Node.js | 20 LTS o superior | Frontend |
+
+No hace falta instalar Gradle: el repositorio incluye el *wrapper* (`gradlew` y `gradlew.bat`), que descarga la versión correcta la primera vez. Si `JAVA_HOME` apunta a otra versión de Java, Gradle usa igual el JDK 26 que encuentre instalado, porque el proyecto lo declara como *toolchain*.
+
+Los comandos de esta guía están escritos para PowerShell en Windows. En macOS o Linux son iguales, salvo que se usa `./gradlew` en lugar de `.\gradlew.bat` y `cp` en lugar de `copy`.
+
+## Configuración
+
+### Paso 1: Clonar el proyecto
+
+```powershell
+git clone https://github.com/<usuario>/chambapp-if6100.git
+cd chambapp-if6100
+```
+
+### Paso 2: Crear el archivo de variables de ambiente
+
+Todas las credenciales se leen de variables de ambiente. El repositorio solo incluye el ejemplo `.env.example`; el archivo real `.env` está en `.gitignore` y nunca se sube.
+
+```powershell
+copy .env.example .env
+```
+
+Abra `.env` y complete dos valores:
+
+1. Cambie `DB_PASSWORD` por una contraseña propia.
+2. Genere el secreto con el que el backend firma los JWT y péguelo en `JWT_SECRET`. Debe ser una cadena Base64 de al menos 64 bytes:
+
+   ```powershell
+   [Convert]::ToBase64String([byte[]](1..64 | ForEach-Object { Get-Random -Maximum 256 }))
+   ```
+
+   En Git Bash, macOS o Linux: `openssl rand -base64 64 | tr -d '\n'`.
+
+El resto de valores puede quedar igual:
+
+| Variable | Valor por defecto | Uso |
+|----------|-------------------|-----|
+| `DB_HOST` | `localhost` | Servidor de PostgreSQL |
+| `DB_PORT` | `5432` | Puerto de PostgreSQL en la computadora |
+| `DB_NAME` | `chambapp` | Nombre de la base de datos |
+| `DB_USER` | `chambapp` | Usuario de la base de datos |
+| `DB_PASSWORD` | `cambie-esta-clave` | Contraseña del usuario |
+| `JWT_SECRET` | (vacío) | Secreto para firmar los JWT de las rutas `/api/private/**` |
+| `BACKEND_PORT` | `8080` | Puerto del backend |
+| `FRONTEND_URL` | `http://localhost:5173` | Origen del frontend que el backend acepta (CORS) |
+
+El mismo `.env` lo leen Docker Compose y el backend, así que los datos de conexión se definen en un solo lugar.
+
+### Paso 3, opción A: Levantar la base de datos con Docker
+
+1. Abra Docker Desktop y espere a que indique que está en ejecución.
+2. Desde la raíz del repositorio, ejecute:
+
+   ```powershell
+   docker compose up -d
+   ```
+
+   La primera vez descarga la imagen oficial `postgres:16`. El contenedor se llama `chambapp-db` y guarda los datos en el volumen `chambapp-datos`, por lo que no se pierden al detenerlo.
+
+3. Verifique que el contenedor quedó en estado `healthy`:
+
+   ```powershell
+   docker compose ps
+   ```
+
+Para detener la base de datos se usa `docker compose stop`, y para volver a levantarla, `docker compose up -d`.
+
+### Paso 3, opción B: Usar PostgreSQL instalado localmente
+
+1. Descargue e instale PostgreSQL 16 desde [postgresql.org/download](https://www.postgresql.org/download/). Durante la instalación, anote la contraseña del usuario `postgres` y deje el puerto 5432.
+2. Abra **SQL Shell (psql)** o una terminal con `psql`, conéctese como `postgres` y cree el usuario y la base de datos con los valores de su `.env`:
+
+   ```sql
+   CREATE USER chambapp WITH PASSWORD 'cambie-esta-clave';
+   CREATE DATABASE chambapp OWNER chambapp;
+   ```
+
+No se crean tablas a mano: las crea Liquibase cuando arranca el backend.
+
+### Paso 4: Levantar el backend
+
+El backend aplica los *changesets* de Liquibase al arrancar. La primera vez crea la tabla `categoria_servicio` con las tres categorías iniciales.
+
+**Desde IntelliJ IDEA:**
+
+1. Seleccione `File` > `Open` y abra la carpeta `backend/`.
+2. Espere a que IntelliJ importe el proyecto Gradle y descargue las dependencias.
+3. Verifique en `File` > `Project Structure` > `Project` que el SDK sea Java 26.
+4. Abra `src/main/java/cr/ac/ucr/chambapp/ChambAppApplication.java` y haga clic en el botón de ejecución.
+
+**Desde la terminal:**
+
+```powershell
+cd backend
+.\gradlew.bat bootRun
+```
+
+En ambos casos el backend toma los valores del `.env` de la raíz del repositorio. En la consola deben aparecer los dos *changesets* de Liquibase ejecutados y, al final, `Started ChambAppApplication`.
+
+### Paso 5: Verificar el backend
+
+Abra en el navegador [http://localhost:8080/api/public/salud](http://localhost:8080/api/public/salud). La respuesta debe ser:
+
+```json
+{
+  "estado": "OK",
+  "categoriasActivas": 3,
+  "fecha": "2026-10-21T08:00:00.000-06:00"
+}
+```
+
+`categoriasActivas` en 3 confirma que el backend llegó a la base de datos y que la migración inicial se aplicó.
+
+Para comprobar que las rutas privadas están protegidas, abra [http://localhost:8080/api/private/prueba](http://localhost:8080/api/private/prueba). Sin un JWT, la respuesta debe ser `401` con el mensaje "No autorizado".
+
+Para revisar la base de datos directamente con la opción A:
+
+```powershell
+docker exec -it chambapp-db psql -U chambapp -d chambapp -c "SELECT nombre, tarifa_minima, tarifa_maxima, porcentaje_comision FROM categoria_servicio;"
+docker exec -it chambapp-db psql -U chambapp -d chambapp -c "SELECT id, author, filename FROM databasechangelog;"
+```
+
+Con la opción B, se ejecuta la misma consulta desde `psql` o pgAdmin.
+
+### Paso 6: Levantar el frontend
+
+<!-- Pendiente: pasos para instalar dependencias, levantar el frontend y verificar que muestra la respuesta de /api/public/salud. -->
+
+### Paso 7: Verificar el backend completo
+
+```powershell
+cd backend
+.\gradlew.bat build
+```
+
+Este comando corre Checkstyle, las pruebas unitarias de los *handlers* y las pruebas de arquitectura con ArchUnit. Debe terminar con `BUILD SUCCESSFUL`, y es la condición para fusionar cualquier PR.
+
+## Problemas frecuentes
+
+| Síntoma | Causa | Solución |
+|---------|-------|----------|
+| `docker compose up` falla con `port is already allocated` o el backend se conecta a otra base de datos | Hay un PostgreSQL instalado localmente usando el puerto 5432 | Cambie `DB_PORT=5433` en `.env` y ejecute de nuevo `docker compose up -d` |
+| Docker Desktop no inicia en Windows | WSL 2 o la virtualización no están habilitados | Ejecute `wsl --install` como administrador y verifique que la virtualización esté activa en la BIOS. Si no es posible, use la opción B |
+| `password authentication failed for user "chambapp"` | Se cambió `DB_PASSWORD` después de crear el volumen; PostgreSQL conserva la contraseña con que se creó | Ejecute `docker compose down -v` para borrar el volumen y luego `docker compose up -d`. Se pierden los datos locales |
+| `Could not resolve placeholder 'DB_PASSWORD'` o `'JWT_SECRET'` | El backend no encontró el `.env` o falta esa variable | Verifique que `.env` exista en la raíz del repositorio, que tenga la variable y que el backend se ejecute desde la carpeta `backend/` |
+| `JWT_SECRET debe tener al menos 64 bytes codificados en Base64` o `Illegal base64 character` | El secreto no es Base64 o es muy corto | Genérelo de nuevo con el comando del paso 2 |
+| `gradlew build` falla con mensajes de Checkstyle | El código no cumple las convenciones de los [lineamientos del backend](../05-diseno/lineamientos-backend.md) | Corrija la línea indicada; las violaciones no se suprimen |
+| `Validation Failed: 1 changesets check sum` | Se modificó un *changeset* que ya estaba aplicado | Nunca se editan *changesets* aplicados: se crea uno nuevo en `db.changelog-master.xml`. En local, se puede reiniciar con `docker compose down -v` |
+| `Cannot find a Java installation matching languageVersion=26` | No hay un JDK 26 instalado | Instale el JDK 26 (por ejemplo, desde `File` > `Project Structure` > `SDKs` > `Download JDK` en IntelliJ) y configúrelo en `Project Structure` |
+| `Failed to clean up stale outputs` o `Unable to delete directory ...\build` | La carpeta del repositorio está dentro de OneDrive, que bloquea los archivos de `build/` mientras se sincronizan | Ejecute `.\gradlew.bat --stop`, borre `backend/build/` y vuelva a compilar. La solución definitiva es clonar el repositorio fuera de OneDrive, por ejemplo en `C:\dev\` |
+| El navegador muestra un error de CORS al llamar al backend desde el frontend | El frontend corre en un origen distinto de `FRONTEND_URL` | Ajuste `FRONTEND_URL` en `.env` al origen exacto del frontend y reinicie el backend |
