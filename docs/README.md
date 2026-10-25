@@ -57,7 +57,7 @@ recibidas están en [cambios-pc1-pc2.md](cambios-pc1-pc2.md).
 ## 03. Casos de uso
 
 - [Actores](03-casos-de-uso/actores.md)
-- [Diagrama de casos de uso](03-casos-de-uso/diagrama-casos-de-uso.png)
+- [Diagrama de casos de uso](03-casos-de-uso/diagrama-casos-de-uso.png) (fuente: [diagrama-casos-de-uso.puml](03-casos-de-uso/diagrama-casos-de-uso.puml))
 
 | Código | Nombre | Actor principal |
 |--------|--------|-----------------|
@@ -73,6 +73,9 @@ recibidas están en [cambios-pc1-pc2.md](cambios-pc1-pc2.md).
 | [CU-10](03-casos-de-uso/CU-10-verificar-prestador.md) | Verificar prestador | Administrador de la Plataforma |
 | [CU-11](03-casos-de-uso/CU-11-mantener-categorias-de-servicio.md) | Mantener categorías de servicio | Administrador de la Plataforma |
 | [CU-12](03-casos-de-uso/CU-12-consultar-historial-de-servicios.md) | Consultar historial de servicios | Cliente, Prestador de Servicio |
+| [CU-13](03-casos-de-uso/CU-13-consultar-comprobante-del-servicio.md) | Consultar comprobante del servicio | Cliente, Prestador de Servicio |
+| [CU-14](03-casos-de-uso/CU-14-editar-disponibilidad.md) | Editar disponibilidad | Prestador de Servicio |
+| [CU-15](03-casos-de-uso/CU-15-cancelar-servicio.md) | Cancelar servicio | Cliente, Prestador de Servicio |
 | [CU-16](03-casos-de-uso/CU-16-pagar-servicio.md) | Pagar servicio | Cliente |
 | [CU-17](03-casos-de-uso/CU-17-liquidar-ganancias-al-prestador.md) | Liquidar ganancias al prestador | Tiempo |
 
@@ -96,6 +99,9 @@ de su documento.
 | CU-10 | [CU-10-verificar-prestador.feature](04-pruebas/CU-10-verificar-prestador.feature) |
 | CU-11 | [CU-11-mantener-categorias-de-servicio.feature](04-pruebas/CU-11-mantener-categorias-de-servicio.feature) |
 | CU-12 | [CU-12-consultar-historial-de-servicios.feature](04-pruebas/CU-12-consultar-historial-de-servicios.feature) |
+| CU-13 | [CU-13-consultar-comprobante-del-servicio.feature](04-pruebas/CU-13-consultar-comprobante-del-servicio.feature) |
+| CU-14 | [CU-14-editar-disponibilidad.feature](04-pruebas/CU-14-editar-disponibilidad.feature) |
+| CU-15 | [CU-15-cancelar-servicio.feature](04-pruebas/CU-15-cancelar-servicio.feature) |
 | CU-16 | [CU-16-pagar-servicio.feature](04-pruebas/CU-16-pagar-servicio.feature) |
 | CU-17 | [CU-17-liquidar-ganancias-al-prestador.feature](04-pruebas/CU-17-liquidar-ganancias-al-prestador.feature) |
 
