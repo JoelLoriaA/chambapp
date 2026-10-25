@@ -31,7 +31,7 @@ La base de datos se puede levantar de dos formas, con los mismos datos de conexi
 
 No hace falta instalar Gradle: el repositorio incluye el *wrapper* (`gradlew` y `gradlew.bat`), que descarga la versión correcta la primera vez. Si `JAVA_HOME` apunta a otra versión de Java, Gradle usa igual el JDK 26 que encuentre instalado, porque el proyecto lo declara como *toolchain*.
 
-Los comandos de esta guía están escritos para PowerShell en Windows. En macOS o Linux son iguales, salvo que se usa `./gradlew` en lugar de `.\gradlew.bat` y `cp` en lugar de `copy`.
+Los comandos de esta guía están escritos para PowerShell en Windows. Cuando un comando cambia en Git Bash, macOS o Linux, se indica debajo. La diferencia principal es que ahí se usa `./gradlew` en lugar de `.\gradlew.bat` y `cp` en lugar de `copy`.
 
 ## Configuración
 
@@ -50,6 +50,12 @@ Todas las credenciales se leen de variables de ambiente. El repositorio solo inc
 copy .env.example .env
 ```
 
+En Git Bash, macOS o Linux:
+
+```bash
+cp .env.example .env
+```
+
 Abra `.env` y complete dos valores:
 
 1. Cambie `DB_PASSWORD` por una contraseña propia.
@@ -59,7 +65,13 @@ Abra `.env` y complete dos valores:
    [Convert]::ToBase64String([byte[]](1..64 | ForEach-Object { Get-Random -Maximum 256 }))
    ```
 
-   En Git Bash, macOS o Linux: `openssl rand -base64 64 | tr -d '\n'`.
+   En Git Bash, macOS o Linux:
+
+   ```bash
+   openssl rand -base64 64 | tr -d '\n'; echo
+   ```
+
+   Copie la línea completa (unos 88 caracteres) y péguela después de `JWT_SECRET=`, sin comillas, sin espacios y en una sola línea. No escriba el secreto a mano: si no es Base64 válido, el backend no arranca.
 
 El resto de valores puede quedar igual:
 
@@ -125,6 +137,13 @@ cd backend
 .\gradlew.bat bootRun
 ```
 
+En Git Bash, macOS o Linux:
+
+```bash
+cd backend
+./gradlew bootRun
+```
+
 En ambos casos el backend toma los valores del `.env` de la raíz del repositorio. En la consola deben aparecer los dos *changesets* de Liquibase ejecutados y, al final, `Started ChambAppApplication`.
 
 ### Paso 5: Verificar el backend
@@ -163,6 +182,13 @@ cd backend
 .\gradlew.bat build
 ```
 
+En Git Bash, macOS o Linux:
+
+```bash
+cd backend
+./gradlew build
+```
+
 Este comando corre Checkstyle, las pruebas unitarias de los *handlers* y las pruebas de arquitectura con ArchUnit. Debe terminar con `BUILD SUCCESSFUL`, y es la condición para fusionar cualquier PR.
 
 ## Problemas frecuentes
@@ -170,10 +196,12 @@ Este comando corre Checkstyle, las pruebas unitarias de los *handlers* y las pru
 | Síntoma | Causa | Solución |
 |---------|-------|----------|
 | `docker compose up` falla con `port is already allocated` o el backend se conecta a otra base de datos | Hay un PostgreSQL instalado localmente usando el puerto 5432 | Cambie `DB_PORT=5433` en `.env` y ejecute de nuevo `docker compose up -d` |
+| El instalador de Docker Desktop dice que falta *Virtual Machine Platform* | Esa función de Windows no está activa y la instalación por usuario no la puede activar | Abra PowerShell como administrador, ejecute `wsl --install`, reinicie la computadora y vuelva a ejecutar el instalador |
 | Docker Desktop no inicia en Windows | WSL 2 o la virtualización no están habilitados | Ejecute `wsl --install` como administrador y verifique que la virtualización esté activa en la BIOS. Si no es posible, use la opción B |
 | `password authentication failed for user "chambapp"` | Se cambió `DB_PASSWORD` después de crear el volumen; PostgreSQL conserva la contraseña con que se creó | Ejecute `docker compose down -v` para borrar el volumen y luego `docker compose up -d`. Se pierden los datos locales |
 | `Could not resolve placeholder 'DB_PASSWORD'` o `'JWT_SECRET'` | El backend no encontró el `.env` o falta esa variable | Verifique que `.env` exista en la raíz del repositorio, que tenga la variable y que el backend se ejecute desde la carpeta `backend/` |
-| `JWT_SECRET debe tener al menos 64 bytes codificados en Base64` o `Illegal base64 character` | El secreto no es Base64 o es muy corto | Genérelo de nuevo con el comando del paso 2 |
+| `Illegal base64 character` o `Input byte array has incorrect ending byte` al arrancar el backend | `JWT_SECRET` no es Base64 válido: se escribió a mano, quedó cortado o tiene comillas o espacios | Genérelo de nuevo con el comando del paso 2 y péguelo completo en una sola línea |
+| `copy: command not found` | Se está usando Git Bash, donde el comando es otro | Use `cp .env.example .env` y `./gradlew` en lugar de `.\gradlew.bat` |
 | `gradlew build` falla con mensajes de Checkstyle | El código no cumple las convenciones de los [lineamientos del backend](../05-diseno/lineamientos-backend.md) | Corrija la línea indicada; las violaciones no se suprimen |
 | `Validation Failed: 1 changesets check sum` | Se modificó un *changeset* que ya estaba aplicado | Nunca se editan *changesets* aplicados: se crea uno nuevo en `db.changelog-master.xml`. En local, se puede reiniciar con `docker compose down -v` |
 | `Cannot find a Java installation matching languageVersion=26` | No hay un JDK 26 instalado | Instale el JDK 26 (por ejemplo, desde `File` > `Project Structure` > `SDKs` > `Download JDK` en IntelliJ) y configúrelo en `Project Structure` |
