@@ -6,25 +6,33 @@ Los tres diagramas modelan la situación actual ("como es hoy", AS-IS),
 incluyendo los pasos manuales, los reprocesos y los puntos donde se
 pierde información. Ningún diagrama incluye al sistema propuesto como
 participante. Cada archivo `.bpmn` es compatible con
-[bpmn.io](https://demo.bpmn.io) y los tres procesos convergen en un
-único evento de fin, siguiendo la buena práctica indicada en clase.
+[bpmn.io](https://demo.bpmn.io).
+
+Cada participante es una piscina independiente, porque son personas
+distintas que no comparten un mismo proceso: lo que pasa de uno a otro
+(una llamada, una cotización, el pago) se modela con flujos de mensaje,
+y cada piscina tiene sus propios eventos de inicio y de fin. Las
+compuertas que dependen de la respuesta del otro participante se
+modelan con un evento intermedio de mensaje, y el prestador espera la
+confirmación del cliente con una compuerta basada en eventos, porque en
+el proceso actual el cliente a veces simplemente no vuelve a responder.
 
 **Proceso 1 — Contratación de limpieza de tanque séptico**
-Participantes: Cliente (lane superior), Prestador de Servicio Séptico
-(lane inferior). El flujo modela la búsqueda informal por contactos
+Participantes: Cliente (piscina superior) y Prestador de Servicio
+Séptico (piscina inferior). El flujo modela la búsqueda informal por contactos
 previos, la negociación verbal de tarifa sin referencia de mercado, y
 la posibilidad de que el proceso termine sin servicio si el prestador
 no acepta el precio o no responde.
 
 **Proceso 2 — Contratación de flete con cajón**
-Participantes: Cliente (lane superior), Fletero (lane inferior). El
+Participantes: Cliente (piscina superior) y Fletero (piscina inferior). El
 flujo modela la publicación informal en grupos de WhatsApp, la
 cotización empírica, y la posibilidad de cancelación por no-show del
 fletero sin ningún registro de la ausencia.
 
 **Proceso 3 — Contratación de reparación de urgencia**
-Participantes: Cliente (lane superior), Arrendador (lane intermedio),
-Prestador de reparación de urgencia (lane inferior). Es el único
+Participantes: Cliente (piscina superior), Arrendador (piscina
+intermedia) y Prestador de reparación de urgencia (piscina inferior). Es el único
 proceso de los tres con tres participantes, porque modela
 explícitamente la dependencia del intermediario (arrendador) descrita
 en el Problema 3. El flujo contempla tanto el camino donde el

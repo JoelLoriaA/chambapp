@@ -1,271 +1,119 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" targetNamespace="" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.28.0" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd">
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_Fletes" targetNamespace="http://bpmn.io/schema/bpmn">
   <collaboration id="Collaboration_Fletes">
-    <participant id="Participant_Fletes" name="Contratación de Flete con Cajón (AS-IS)" processRef="Process_Fletes" />
+    <participant id="Participant_Cliente" name="Cliente" processRef="Process_Participant_Cliente" />
+    <participant id="Participant_Fletero" name="Fletero" processRef="Process_Participant_Fletero" />
+    <messageFlow id="Msg_Detalles" name="Detalles de la carga" sourceRef="Task_EnviarDetalles" targetRef="Start_Fletero" />
+    <messageFlow id="Msg_Cotizacion" name="Cotización verbal" sourceRef="Task_ResponderCotizacion" targetRef="Catch_Cotizacion" />
+    <messageFlow id="Msg_Acuerdo" name="Hora y lugar de recogida" sourceRef="Task_AcordarPunto" targetRef="Catch_Acuerdo" />
+    <messageFlow id="Msg_Carga" name="Carga en el camión" sourceRef="Task_CargarVehiculo" targetRef="Task_TransportarCarga" />
+    <messageFlow id="Msg_Cobro" name="Monto a pagar" sourceRef="Task_SolicitarPago" targetRef="Task_PagarViaje" />
   </collaboration>
-  <process id="Process_Fletes" isExecutable="false">
-    <laneSet id="LaneSet_Fletes">
-      <lane id="Lane_Fletero" name="Fletero">
-        <flowNodeRef>Task_EstimarTarifa</flowNodeRef>
-        <flowNodeRef>Task_ResponderCotizacion</flowNodeRef>
-        <flowNodeRef>Task_AnotarDireccion</flowNodeRef>
-        <flowNodeRef>Task_TransportarCarga</flowNodeRef>
-        <flowNodeRef>Task_SolicitarPago</flowNodeRef>
-      </lane>
-      <lane id="Lane_ClienteFlete" name="Cliente">
-        <flowNodeRef>Start_Flete</flowNodeRef>
-        <flowNodeRef>Task_PublicarGrupos</flowNodeRef>
-        <flowNodeRef>Task_EnviarDetalles</flowNodeRef>
-        <flowNodeRef>Gateway_AceptaFletero</flowNodeRef>
-        <flowNodeRef>Task_AcordarPunto</flowNodeRef>
-        <flowNodeRef>Task_EsperarFletero</flowNodeRef>
-        <flowNodeRef>Gateway_LlegaTiempo</flowNodeRef>
-        <flowNodeRef>Task_CargarVehiculo</flowNodeRef>
-        <flowNodeRef>Task_PagarViaje</flowNodeRef>
-        <flowNodeRef>Gateway_CierreProceso</flowNodeRef>
-        <flowNodeRef>End_Proceso</flowNodeRef>
-      </lane>
-    </laneSet>
-    <startEvent id="Start_Flete" name="Necesidad de transporte">
-      <outgoing>F_Fl_1</outgoing>
-    </startEvent>
-    <manualTask id="Task_PublicarGrupos" name="Buscar número en WhatsApp o redes">
-      <incoming>F_Fl_1</incoming>
-      <incoming>F_Fl_NoAcepta</incoming>
-      <outgoing>F_Fl_2</outgoing>
-    </manualTask>
-    <manualTask id="Task_EnviarDetalles" name="Enviar detalles de carga por mensaje">
-      <incoming>F_Fl_2</incoming>
-      <outgoing>F_Fl_3</outgoing>
-    </manualTask>
-    <manualTask id="Task_EstimarTarifa" name="Estimar tarifa empíricamente">
-      <incoming>F_Fl_3</incoming>
-      <outgoing>F_Fl_4</outgoing>
-    </manualTask>
-    <manualTask id="Task_ResponderCotizacion" name="Enviar cotización verbal">
-      <incoming>F_Fl_4</incoming>
-      <outgoing>F_Fl_5</outgoing>
-    </manualTask>
-    <exclusiveGateway id="Gateway_AceptaFletero" name="¿Llegan a acuerdo?">
-      <incoming>F_Fl_5</incoming>
-      <outgoing>F_Fl_SiAcepta</outgoing>
-      <outgoing>F_Fl_NoAcepta</outgoing>
-    </exclusiveGateway>
-    <manualTask id="Task_AcordarPunto" name="Acordar hora y lugar de recogida">
-      <incoming>F_Fl_SiAcepta</incoming>
-      <outgoing>F_Fl_6</outgoing>
-    </manualTask>
-    <manualTask id="Task_AnotarDireccion" name="Anotar dirección informalmente">
-      <incoming>F_Fl_6</incoming>
-      <outgoing>F_Fl_7</outgoing>
-    </manualTask>
-    <manualTask id="Task_EsperarFletero" name="Esperar en el sitio acordado">
-      <incoming>F_Fl_7</incoming>
-      <outgoing>F_Fl_8</outgoing>
-    </manualTask>
-    <exclusiveGateway id="Gateway_LlegaTiempo" name="¿Fletero llega a tiempo?">
-      <incoming>F_Fl_8</incoming>
-      <outgoing>F_Fl_SiLlega</outgoing>
-      <outgoing>F_Fl_NoLlega</outgoing>
-    </exclusiveGateway>
-    <manualTask id="Task_CargarVehiculo" name="Cargar mercadería en camión">
-      <incoming>F_Fl_SiLlega</incoming>
-      <outgoing>F_Fl_9</outgoing>
-    </manualTask>
-    <manualTask id="Task_TransportarCarga" name="Transportar carga hasta destino">
-      <incoming>F_Fl_9</incoming>
-      <outgoing>F_Fl_10</outgoing>
-    </manualTask>
-    <manualTask id="Task_SolicitarPago" name="Solicitar pago e imprevistos">
-      <incoming>F_Fl_10</incoming>
-      <outgoing>F_Fl_11</outgoing>
-    </manualTask>
-    <manualTask id="Task_PagarViaje" name="Pagar tarifa al fletero">
-      <incoming>F_Fl_11</incoming>
-      <outgoing>F_Fl_12</outgoing>
-    </manualTask>
-    <exclusiveGateway id="Gateway_CierreProceso">
-      <incoming>F_Fl_12</incoming>
-      <incoming>F_Fl_NoLlega</incoming>
-      <outgoing>F_Fl_Final</outgoing>
-    </exclusiveGateway>
-    <endEvent id="End_Proceso" name="Proceso de contratación de flete finalizado">
-      <incoming>F_Fl_Final</incoming>
-    </endEvent>
+  <process id="Process_Participant_Cliente" isExecutable="false">
+    <startEvent id="Start_Flete" name="Necesidad de transporte"><outgoing>F_Fl_1</outgoing></startEvent>
+    <manualTask id="Task_PublicarGrupos" name="Buscar número en WhatsApp o redes"><incoming>F_Fl_1</incoming><incoming>F_Fl_NoAcepta</incoming><outgoing>F_Fl_2</outgoing></manualTask>
+    <manualTask id="Task_EnviarDetalles" name="Enviar detalles de carga por mensaje"><incoming>F_Fl_2</incoming><outgoing>F_Fl_3</outgoing></manualTask>
+    <intermediateCatchEvent id="Catch_Cotizacion" name="Cotización recibida"><incoming>F_Fl_3</incoming><outgoing>F_Fl_5</outgoing><messageEventDefinition id="Catch_Cotizacion_def" /></intermediateCatchEvent>
+    <exclusiveGateway id="Gateway_AceptaFletero" name="¿Llegan a acuerdo?"><incoming>F_Fl_5</incoming><outgoing>F_Fl_SiAcepta</outgoing><outgoing>F_Fl_NoAcepta</outgoing></exclusiveGateway>
+    <manualTask id="Task_AcordarPunto" name="Acordar hora y lugar de recogida"><incoming>F_Fl_SiAcepta</incoming><outgoing>F_Fl_6</outgoing></manualTask>
+    <manualTask id="Task_EsperarFletero" name="Esperar en el sitio acordado"><incoming>F_Fl_6</incoming><outgoing>F_Fl_8</outgoing></manualTask>
+    <exclusiveGateway id="Gateway_LlegaTiempo" name="¿Fletero llega a tiempo?"><incoming>F_Fl_8</incoming><outgoing>F_Fl_SiLlega</outgoing><outgoing>F_Fl_NoLlega</outgoing></exclusiveGateway>
+    <manualTask id="Task_CargarVehiculo" name="Cargar mercadería en camión"><incoming>F_Fl_SiLlega</incoming><outgoing>F_Fl_9</outgoing></manualTask>
+    <manualTask id="Task_PagarViaje" name="Pagar tarifa al fletero"><incoming>F_Fl_9</incoming><outgoing>F_Fl_12</outgoing></manualTask>
+    <exclusiveGateway id="Gateway_CierreProceso"><incoming>F_Fl_NoLlega</incoming><incoming>F_Fl_12</incoming><outgoing>F_Fl_Final</outgoing></exclusiveGateway>
+    <endEvent id="End_Proceso" name="Proceso de contratación de flete finalizado"><incoming>F_Fl_Final</incoming></endEvent>
     <sequenceFlow id="F_Fl_1" sourceRef="Start_Flete" targetRef="Task_PublicarGrupos" />
-    <sequenceFlow id="F_Fl_NoAcepta" name="No" sourceRef="Gateway_AceptaFletero" targetRef="Task_PublicarGrupos" />
     <sequenceFlow id="F_Fl_2" sourceRef="Task_PublicarGrupos" targetRef="Task_EnviarDetalles" />
-    <sequenceFlow id="F_Fl_3" sourceRef="Task_EnviarDetalles" targetRef="Task_EstimarTarifa" />
-    <sequenceFlow id="F_Fl_4" sourceRef="Task_EstimarTarifa" targetRef="Task_ResponderCotizacion" />
-    <sequenceFlow id="F_Fl_5" sourceRef="Task_ResponderCotizacion" targetRef="Gateway_AceptaFletero" />
+    <sequenceFlow id="F_Fl_3" sourceRef="Task_EnviarDetalles" targetRef="Catch_Cotizacion" />
+    <sequenceFlow id="F_Fl_5" sourceRef="Catch_Cotizacion" targetRef="Gateway_AceptaFletero" />
     <sequenceFlow id="F_Fl_SiAcepta" name="Sí" sourceRef="Gateway_AceptaFletero" targetRef="Task_AcordarPunto" />
-    <sequenceFlow id="F_Fl_6" sourceRef="Task_AcordarPunto" targetRef="Task_AnotarDireccion" />
-    <sequenceFlow id="F_Fl_7" sourceRef="Task_AnotarDireccion" targetRef="Task_EsperarFletero" />
+    <sequenceFlow id="F_Fl_NoAcepta" name="No" sourceRef="Gateway_AceptaFletero" targetRef="Task_PublicarGrupos" />
+    <sequenceFlow id="F_Fl_6" sourceRef="Task_AcordarPunto" targetRef="Task_EsperarFletero" />
     <sequenceFlow id="F_Fl_8" sourceRef="Task_EsperarFletero" targetRef="Gateway_LlegaTiempo" />
     <sequenceFlow id="F_Fl_SiLlega" name="Sí" sourceRef="Gateway_LlegaTiempo" targetRef="Task_CargarVehiculo" />
     <sequenceFlow id="F_Fl_NoLlega" name="No" sourceRef="Gateway_LlegaTiempo" targetRef="Gateway_CierreProceso" />
-    <sequenceFlow id="F_Fl_9" sourceRef="Task_CargarVehiculo" targetRef="Task_TransportarCarga" />
-    <sequenceFlow id="F_Fl_10" sourceRef="Task_TransportarCarga" targetRef="Task_SolicitarPago" />
-    <sequenceFlow id="F_Fl_11" sourceRef="Task_SolicitarPago" targetRef="Task_PagarViaje" />
+    <sequenceFlow id="F_Fl_9" sourceRef="Task_CargarVehiculo" targetRef="Task_PagarViaje" />
     <sequenceFlow id="F_Fl_12" sourceRef="Task_PagarViaje" targetRef="Gateway_CierreProceso" />
     <sequenceFlow id="F_Fl_Final" sourceRef="Gateway_CierreProceso" targetRef="End_Proceso" />
   </process>
+  <process id="Process_Participant_Fletero" isExecutable="false">
+    <startEvent id="Start_Fletero" name="Detalles de carga recibidos"><outgoing>F_Fl_P1</outgoing><messageEventDefinition id="Start_Fletero_def" /></startEvent>
+    <manualTask id="Task_EstimarTarifa" name="Estimar tarifa empíricamente"><incoming>F_Fl_P1</incoming><outgoing>F_Fl_4</outgoing></manualTask>
+    <manualTask id="Task_ResponderCotizacion" name="Enviar cotización verbal"><incoming>F_Fl_4</incoming><outgoing>F_Fl_P2</outgoing></manualTask>
+    <eventBasedGateway id="Gateway_EsperaRespuesta"><incoming>F_Fl_P2</incoming><outgoing>F_Fl_P3</outgoing><outgoing>F_Fl_P4</outgoing></eventBasedGateway>
+    <intermediateCatchEvent id="Catch_Acuerdo" name="Recogida acordada"><incoming>F_Fl_P3</incoming><outgoing>F_Fl_P6</outgoing><messageEventDefinition id="Catch_Acuerdo_def" /></intermediateCatchEvent>
+    <intermediateCatchEvent id="Timer_SinRespuesta" name="El cliente no responde"><incoming>F_Fl_P4</incoming><outgoing>F_Fl_P5</outgoing><timerEventDefinition id="Timer_SinRespuesta_def"><timeDuration>P1D</timeDuration></timerEventDefinition></intermediateCatchEvent>
+    <endEvent id="End_SinContratacion" name="Cotización no aceptada"><incoming>F_Fl_P5</incoming></endEvent>
+    <manualTask id="Task_AnotarDireccion" name="Anotar dirección informalmente"><incoming>F_Fl_P6</incoming><outgoing>F_Fl_7</outgoing></manualTask>
+    <manualTask id="Task_TransportarCarga" name="Transportar carga hasta destino"><incoming>F_Fl_7</incoming><outgoing>F_Fl_10</outgoing></manualTask>
+    <manualTask id="Task_SolicitarPago" name="Solicitar pago e imprevistos"><incoming>F_Fl_10</incoming><outgoing>F_Fl_11</outgoing></manualTask>
+    <endEvent id="End_Fletero" name="Viaje cobrado"><incoming>F_Fl_11</incoming></endEvent>
+    <sequenceFlow id="F_Fl_P1" sourceRef="Start_Fletero" targetRef="Task_EstimarTarifa" />
+    <sequenceFlow id="F_Fl_4" sourceRef="Task_EstimarTarifa" targetRef="Task_ResponderCotizacion" />
+    <sequenceFlow id="F_Fl_P2" sourceRef="Task_ResponderCotizacion" targetRef="Gateway_EsperaRespuesta" />
+    <sequenceFlow id="F_Fl_P3" sourceRef="Gateway_EsperaRespuesta" targetRef="Catch_Acuerdo" />
+    <sequenceFlow id="F_Fl_P4" sourceRef="Gateway_EsperaRespuesta" targetRef="Timer_SinRespuesta" />
+    <sequenceFlow id="F_Fl_P5" sourceRef="Timer_SinRespuesta" targetRef="End_SinContratacion" />
+    <sequenceFlow id="F_Fl_P6" sourceRef="Catch_Acuerdo" targetRef="Task_AnotarDireccion" />
+    <sequenceFlow id="F_Fl_7" sourceRef="Task_AnotarDireccion" targetRef="Task_TransportarCarga" />
+    <sequenceFlow id="F_Fl_10" sourceRef="Task_TransportarCarga" targetRef="Task_SolicitarPago" />
+    <sequenceFlow id="F_Fl_11" sourceRef="Task_SolicitarPago" targetRef="End_Fletero" />
+  </process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_Fletes">
     <bpmndi:BPMNPlane id="BPMNPlane_Fletes" bpmnElement="Collaboration_Fletes">
-      <bpmndi:BPMNShape id="Participant_Fletes_di" bpmnElement="Participant_Fletes" isHorizontal="true">
-        <omgdc:Bounds x="160" y="80" width="1600" height="450" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Fletero_di" bpmnElement="Lane_Fletero" isHorizontal="true">
-        <omgdc:Bounds x="190" y="330" width="1570" height="200" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_ClienteFlete_di" bpmnElement="Lane_ClienteFlete" isHorizontal="true">
-        <omgdc:Bounds x="190" y="80" width="1570" height="250" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Start_Flete_di" bpmnElement="Start_Flete">
-        <omgdc:Bounds x="232" y="212" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="216" y="248" width="68" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_PublicarGrupos_di" bpmnElement="Task_PublicarGrupos">
-        <omgdc:Bounds x="310" y="190" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_EnviarDetalles_di" bpmnElement="Task_EnviarDetalles">
-        <omgdc:Bounds x="450" y="190" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_EstimarTarifa_di" bpmnElement="Task_EstimarTarifa">
-        <omgdc:Bounds x="450" y="390" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_ResponderCotizacion_di" bpmnElement="Task_ResponderCotizacion">
-        <omgdc:Bounds x="590" y="390" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_AceptaFletero_di" bpmnElement="Gateway_AceptaFletero" isMarkerVisible="true">
-        <omgdc:Bounds x="615" y="205" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="565" y="216" width="49" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_AcordarPunto_di" bpmnElement="Task_AcordarPunto">
-        <omgdc:Bounds x="710" y="190" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_AnotarDireccion_di" bpmnElement="Task_AnotarDireccion">
-        <omgdc:Bounds x="710" y="390" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_EsperarFletero_di" bpmnElement="Task_EsperarFletero">
-        <omgdc:Bounds x="850" y="190" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_LlegaTiempo_di" bpmnElement="Gateway_LlegaTiempo" isMarkerVisible="true">
-        <omgdc:Bounds x="995" y="205" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="982" y="255" width="77" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_CargarVehiculo_di" bpmnElement="Task_CargarVehiculo">
-        <omgdc:Bounds x="1090" y="190" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_TransportarCarga_di" bpmnElement="Task_TransportarCarga">
-        <omgdc:Bounds x="1090" y="390" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_SolicitarPago_di" bpmnElement="Task_SolicitarPago">
-        <omgdc:Bounds x="1230" y="390" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_PagarViaje_di" bpmnElement="Task_PagarViaje">
-        <omgdc:Bounds x="1230" y="190" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_CierreProceso_di" bpmnElement="Gateway_CierreProceso" isMarkerVisible="true">
-        <omgdc:Bounds x="1345" y="205" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="End_Proceso_di" bpmnElement="End_Proceso">
-        <omgdc:Bounds x="1442" y="212" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="1422" y="252" width="76" height="40" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="F_Fl_1_di" bpmnElement="F_Fl_1">
-        <omgdi:waypoint x="268" y="230" />
-        <omgdi:waypoint x="310" y="230" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Fl_2_di" bpmnElement="F_Fl_2">
-        <omgdi:waypoint x="410" y="230" />
-        <omgdi:waypoint x="450" y="230" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Fl_3_di" bpmnElement="F_Fl_3">
-        <omgdi:waypoint x="500" y="270" />
-        <omgdi:waypoint x="500" y="390" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Fl_4_di" bpmnElement="F_Fl_4">
-        <omgdi:waypoint x="550" y="430" />
-        <omgdi:waypoint x="590" y="430" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Fl_5_di" bpmnElement="F_Fl_5">
-        <omgdi:waypoint x="640" y="390" />
-        <omgdi:waypoint x="640" y="255" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Fl_SiAcepta_di" bpmnElement="F_Fl_SiAcepta">
-        <omgdi:waypoint x="665" y="230" />
-        <omgdi:waypoint x="710" y="230" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="682" y="205" width="11" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Fl_NoAcepta_di" bpmnElement="F_Fl_NoAcepta">
-        <omgdi:waypoint x="640" y="205" />
-        <omgdi:waypoint x="640" y="160" />
-        <omgdi:waypoint x="360" y="160" />
-        <omgdi:waypoint x="360" y="190" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="493" y="135" width="15" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Fl_6_di" bpmnElement="F_Fl_6">
-        <omgdi:waypoint x="760" y="270" />
-        <omgdi:waypoint x="760" y="390" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Fl_7_di" bpmnElement="F_Fl_7">
-        <omgdi:waypoint x="810" y="430" />
-        <omgdi:waypoint x="900" y="430" />
-        <omgdi:waypoint x="900" y="270" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Fl_8_di" bpmnElement="F_Fl_8">
-        <omgdi:waypoint x="950" y="230" />
-        <omgdi:waypoint x="995" y="230" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Fl_SiLlega_di" bpmnElement="F_Fl_SiLlega">
-        <omgdi:waypoint x="1045" y="230" />
-        <omgdi:waypoint x="1090" y="230" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="1062" y="205" width="11" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Fl_NoLlega_di" bpmnElement="F_Fl_NoLlega">
-        <omgdi:waypoint x="1020" y="205" />
-        <omgdi:waypoint x="1020" y="150" />
-        <omgdi:waypoint x="1370" y="150" />
-        <omgdi:waypoint x="1370" y="205" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="1188" y="125" width="15" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Fl_9_di" bpmnElement="F_Fl_9">
-        <omgdi:waypoint x="1140" y="270" />
-        <omgdi:waypoint x="1140" y="390" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Fl_10_di" bpmnElement="F_Fl_10">
-        <omgdi:waypoint x="1190" y="430" />
-        <omgdi:waypoint x="1230" y="430" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Fl_11_di" bpmnElement="F_Fl_11">
-        <omgdi:waypoint x="1280" y="390" />
-        <omgdi:waypoint x="1280" y="270" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Fl_12_di" bpmnElement="F_Fl_12">
-        <omgdi:waypoint x="1330" y="230" />
-        <omgdi:waypoint x="1345" y="230" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Fl_Final_di" bpmnElement="F_Fl_Final">
-        <omgdi:waypoint x="1395" y="230" />
-        <omgdi:waypoint x="1442" y="230" />
-      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Cliente_di" bpmnElement="Participant_Cliente" isHorizontal="true"><omgdc:Bounds x="160" y="80" width="2340" height="190" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Flete_di" bpmnElement="Start_Flete"><omgdc:Bounds x="287" y="157" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="250" y="199" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PublicarGrupos_di" bpmnElement="Task_PublicarGrupos"><omgdc:Bounds x="400" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EnviarDetalles_di" bpmnElement="Task_EnviarDetalles"><omgdc:Bounds x="550" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Cotizacion_di" bpmnElement="Catch_Cotizacion"><omgdc:Bounds x="1037" y="157" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="1000" y="199" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AceptaFletero_di" bpmnElement="Gateway_AceptaFletero" isMarkerVisible="true"><omgdc:Bounds x="1180" y="150" width="50" height="50" /><bpmndi:BPMNLabel><omgdc:Bounds x="1150" y="206" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AcordarPunto_di" bpmnElement="Task_AcordarPunto"><omgdc:Bounds x="1300" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EsperarFletero_di" bpmnElement="Task_EsperarFletero"><omgdc:Bounds x="1600" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_LlegaTiempo_di" bpmnElement="Gateway_LlegaTiempo" isMarkerVisible="true"><omgdc:Bounds x="1780" y="150" width="50" height="50" /><bpmndi:BPMNLabel><omgdc:Bounds x="1750" y="206" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CargarVehiculo_di" bpmnElement="Task_CargarVehiculo"><omgdc:Bounds x="1900" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PagarViaje_di" bpmnElement="Task_PagarViaje"><omgdc:Bounds x="2050" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CierreProceso_di" bpmnElement="Gateway_CierreProceso" isMarkerVisible="true"><omgdc:Bounds x="2230" y="150" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Proceso_di" bpmnElement="End_Proceso"><omgdc:Bounds x="2387" y="157" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="2350" y="199" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_Fl_1_di" bpmnElement="F_Fl_1"><omgdi:waypoint x="323" y="175" /><omgdi:waypoint x="400" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_2_di" bpmnElement="F_Fl_2"><omgdi:waypoint x="510" y="175" /><omgdi:waypoint x="550" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_3_di" bpmnElement="F_Fl_3"><omgdi:waypoint x="660" y="175" /><omgdi:waypoint x="1037" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_5_di" bpmnElement="F_Fl_5"><omgdi:waypoint x="1073" y="175" /><omgdi:waypoint x="1180" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_SiAcepta_di" bpmnElement="F_Fl_SiAcepta"><omgdi:waypoint x="1230" y="175" /><omgdi:waypoint x="1300" y="175" /><bpmndi:BPMNLabel><omgdc:Bounds x="1269" y="159" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_NoAcepta_di" bpmnElement="F_Fl_NoAcepta"><omgdi:waypoint x="1205" y="150" /><omgdi:waypoint x="1205" y="113" /><omgdi:waypoint x="455" y="113" /><omgdi:waypoint x="455" y="135" /><bpmndi:BPMNLabel><omgdc:Bounds x="1209" y="116" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_6_di" bpmnElement="F_Fl_6"><omgdi:waypoint x="1410" y="175" /><omgdi:waypoint x="1600" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_8_di" bpmnElement="F_Fl_8"><omgdi:waypoint x="1710" y="175" /><omgdi:waypoint x="1780" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_SiLlega_di" bpmnElement="F_Fl_SiLlega"><omgdi:waypoint x="1830" y="175" /><omgdi:waypoint x="1900" y="175" /><bpmndi:BPMNLabel><omgdc:Bounds x="1869" y="159" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_NoLlega_di" bpmnElement="F_Fl_NoLlega"><omgdi:waypoint x="1805" y="200" /><omgdi:waypoint x="1805" y="230" /><omgdi:waypoint x="2255" y="230" /><omgdi:waypoint x="2255" y="200" /><bpmndi:BPMNLabel><omgdc:Bounds x="1809" y="214" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_9_di" bpmnElement="F_Fl_9"><omgdi:waypoint x="2010" y="175" /><omgdi:waypoint x="2050" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_12_di" bpmnElement="F_Fl_12"><omgdi:waypoint x="2160" y="175" /><omgdi:waypoint x="2230" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_Final_di" bpmnElement="F_Fl_Final"><omgdi:waypoint x="2280" y="175" /><omgdi:waypoint x="2387" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Fletero_di" bpmnElement="Participant_Fletero" isHorizontal="true"><omgdc:Bounds x="160" y="330" width="2340" height="310" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Fletero_di" bpmnElement="Start_Fletero"><omgdc:Bounds x="587" y="407" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="550" y="449" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EstimarTarifa_di" bpmnElement="Task_EstimarTarifa"><omgdc:Bounds x="700" y="385" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ResponderCotizacion_di" bpmnElement="Task_ResponderCotizacion"><omgdc:Bounds x="1000" y="385" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_EsperaRespuesta_di" bpmnElement="Gateway_EsperaRespuesta"><omgdc:Bounds x="1180" y="400" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Acuerdo_di" bpmnElement="Catch_Acuerdo"><omgdc:Bounds x="1337" y="407" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="1300" y="449" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_SinRespuesta_di" bpmnElement="Timer_SinRespuesta"><omgdc:Bounds x="1337" y="527" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="1300" y="569" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_SinContratacion_di" bpmnElement="End_SinContratacion"><omgdc:Bounds x="1487" y="527" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="1450" y="569" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AnotarDireccion_di" bpmnElement="Task_AnotarDireccion"><omgdc:Bounds x="1450" y="385" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_TransportarCarga_di" bpmnElement="Task_TransportarCarga"><omgdc:Bounds x="1900" y="385" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SolicitarPago_di" bpmnElement="Task_SolicitarPago"><omgdc:Bounds x="2050" y="385" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Fletero_di" bpmnElement="End_Fletero"><omgdc:Bounds x="2237" y="407" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="2200" y="449" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_Fl_P1_di" bpmnElement="F_Fl_P1"><omgdi:waypoint x="623" y="425" /><omgdi:waypoint x="700" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_4_di" bpmnElement="F_Fl_4"><omgdi:waypoint x="810" y="425" /><omgdi:waypoint x="1000" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_P2_di" bpmnElement="F_Fl_P2"><omgdi:waypoint x="1110" y="425" /><omgdi:waypoint x="1180" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_P3_di" bpmnElement="F_Fl_P3"><omgdi:waypoint x="1230" y="425" /><omgdi:waypoint x="1337" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_P4_di" bpmnElement="F_Fl_P4"><omgdi:waypoint x="1205" y="450" /><omgdi:waypoint x="1205" y="545" /><omgdi:waypoint x="1337" y="545" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_P5_di" bpmnElement="F_Fl_P5"><omgdi:waypoint x="1373" y="545" /><omgdi:waypoint x="1487" y="545" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_P6_di" bpmnElement="F_Fl_P6"><omgdi:waypoint x="1373" y="425" /><omgdi:waypoint x="1450" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_7_di" bpmnElement="F_Fl_7"><omgdi:waypoint x="1560" y="425" /><omgdi:waypoint x="1900" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_10_di" bpmnElement="F_Fl_10"><omgdi:waypoint x="2010" y="425" /><omgdi:waypoint x="2050" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Fl_11_di" bpmnElement="F_Fl_11"><omgdi:waypoint x="2160" y="425" /><omgdi:waypoint x="2237" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Detalles_di" bpmnElement="Msg_Detalles"><omgdi:waypoint x="605" y="215" /><omgdi:waypoint x="605" y="407" /><bpmndi:BPMNLabel><omgdc:Bounds x="611" y="304" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Cotizacion_di" bpmnElement="Msg_Cotizacion"><omgdi:waypoint x="1055" y="385" /><omgdi:waypoint x="1055" y="193" /><bpmndi:BPMNLabel><omgdc:Bounds x="1061" y="282" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Acuerdo_di" bpmnElement="Msg_Acuerdo"><omgdi:waypoint x="1355" y="215" /><omgdi:waypoint x="1355" y="407" /><bpmndi:BPMNLabel><omgdc:Bounds x="1361" y="304" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Carga_di" bpmnElement="Msg_Carga"><omgdi:waypoint x="1955" y="215" /><omgdi:waypoint x="1955" y="385" /><bpmndi:BPMNLabel><omgdc:Bounds x="1961" y="293" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Cobro_di" bpmnElement="Msg_Cobro"><omgdi:waypoint x="2105" y="385" /><omgdi:waypoint x="2105" y="215" /><bpmndi:BPMNLabel><omgdc:Bounds x="2111" y="293" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </definitions>
