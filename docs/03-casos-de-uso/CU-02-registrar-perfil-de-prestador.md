@@ -1,81 +1,90 @@
-# Plantilla de Caso de Uso
+# Caso de Uso
 
 ## Título del Caso de Uso
 CU-02 — Registrar perfil de prestador
 
 ## Descripción
-Permite al Prestador de Servicio registrar su perfil indicando la(s) categoría(s) que ofrece, su zona de cobertura geográfica y su disponibilidad horaria, para quedar visible en el catálogo de prestadores de ChambApp y poder recibir solicitudes de clientes. Incluye la edición posterior de su disponibilidad.
+Permite a una persona registrar un perfil de Prestador de Servicio con sus datos de identidad (nombre completo, número de identificación, fotografía del documento de identidad y fotografía de perfil), sus datos de contacto y acceso, la cuenta bancaria en la que recibirá sus liquidaciones, las categorías que ofrece, su zona de cobertura y su disponibilidad horaria. El perfil queda en estado "Pendiente de verificación" hasta que el Administrador de la Plataforma lo aprueba ([CU-10](CU-10-verificar-prestador.md)); solo entonces empieza a recibir solicitudes.
 
-Atiende el requerimiento funcional RF-02 (Registrar perfil de prestador, Problema 1).
+Atiende el requerimiento funcional [RF-02](../02-requerimientos/funcionales/RF-02-registrar-perfil-de-prestador.md) (Registrar perfil de prestador, Problema 1).
 
 ## Actores
 - **Primarios**: Prestador de Servicio
 - **Secundarios**: Ninguno
 
 ## Precondiciones
-- El Prestador de Servicio tiene la aplicación instalada y en funcionamiento.
-- El Prestador de Servicio no cuenta con un perfil de prestador activo (aplica al flujo principal; FA-02 parte de un perfil ya activo).
+- La persona no tiene una cuenta registrada.
+- Existe al menos una categoría de servicio activa ([CU-11](CU-11-mantener-categorias-de-servicio.md)).
 
 ## Postcondiciones
 **Éxito (flujo principal):**
-- El perfil del Prestador de Servicio queda activo con al menos una categoría, una zona de cobertura y una disponibilidad horaria registradas.
-- El Prestador de Servicio queda habilitado para recibir notificaciones de solicitudes que coincidan con su categoría y zona de cobertura (CU-03).
+- El perfil queda registrado en estado "Pendiente de verificación" con los datos de identidad, el teléfono, el correo electrónico, la cuenta bancaria, al menos una categoría, la zona de cobertura y la disponibilidad horaria.
+- El perfil aparece entre los pendientes de verificación del Administrador de la Plataforma ([CU-10](CU-10-verificar-prestador.md)).
+- El Prestador de Servicio no recibe solicitudes hasta que el Administrador de la Plataforma apruebe su perfil ([CU-03](CU-03-responder-a-solicitud-disponible.md)).
 
-**Éxito (FA-02):**
-- La disponibilidad del perfil queda actualizada y el perfil sigue activo con la misma categoría y zona de cobertura.
-
-**Falla o cancelación (FA-03):**
-- No se crea ni se activa ningún perfil y los datos ingresados se descartan.
+**Sin registro (FA-01, FA-02, FA-03 y FA-04):**
+- No se registra ningún perfil.
 
 ## Flujo Principal
-1. El Prestador de Servicio selecciona la opción de registrar su perfil de prestador.
-2. El sistema presenta el formulario de registro de perfil.
-3. El Prestador de Servicio selecciona una o más categorías que ofrece: limpieza de tanque séptico, flete o reparación de urgencia.
-4. El Prestador de Servicio indica su zona de cobertura geográfica.
-5. El Prestador de Servicio indica su disponibilidad horaria.
-6. El Prestador de Servicio confirma el registro.
-7. El sistema activa el perfil y muestra al Prestador de Servicio un mensaje de confirmación con la categoría, la zona de cobertura y la disponibilidad registradas.
+1. La persona selecciona la opción de registrar un perfil de **Prestador de Servicio**.
+2. El sistema muestra las categorías de servicio activas.
+3. El **Prestador de Servicio** indica su nombre completo, su número de identificación, su teléfono, su correo electrónico y una contraseña.
+4. El **Prestador de Servicio** adjunta una fotografía de su documento de identidad y una fotografía de perfil.
+5. El **Prestador de Servicio** indica la cuenta bancaria en la que recibirá sus liquidaciones ([CU-17](CU-17-liquidar-ganancias-al-prestador.md)).
+6. El **Prestador de Servicio** elige una o más categorías que ofrece.
+7. El **Prestador de Servicio** indica su zona de cobertura geográfica y su disponibilidad horaria.
+8. El **Prestador de Servicio** confirma el registro.
+9. El sistema valida que los datos obligatorios estén completos, que las dos fotografías se puedan leer y que el número de identificación y el correo electrónico no pertenezcan a otro perfil.
+10. El sistema registra el perfil en estado "Pendiente de verificación" e informa al **Prestador de Servicio** que recibirá solicitudes cuando el Administrador de la Plataforma apruebe su perfil.
 
 ## Flujos Alternativos
-### FA-01: Falta la categoría o la zona de cobertura
-1. El Prestador de Servicio confirma el registro sin haber seleccionado una categoría o sin haber indicado su zona de cobertura (paso 6 del flujo principal).
-2. El sistema no activa el perfil e informa cuál de los datos obligatorios falta.
-3. El Prestador de Servicio completa el dato faltante.
-4. El caso de uso continúa en el paso 6 del flujo principal.
+### FA-01: Falta un dato obligatorio
+1. El sistema detecta en el paso 9 del flujo principal que falta el nombre completo, el número de identificación, el teléfono, el correo electrónico, la contraseña, la cuenta bancaria, la categoría o la zona de cobertura.
+2. El sistema no registra el perfil e informa cuál de los datos falta.
+3. El **Prestador de Servicio** completa el dato faltante.
+4. El caso de uso continúa en el paso 8 del flujo principal.
 
-### FA-02: Edición de la disponibilidad de un perfil activo
-1. El Prestador de Servicio abre su perfil activo.
-2. El Prestador de Servicio selecciona la opción de editar su disponibilidad.
-3. El Prestador de Servicio indica la nueva disponibilidad horaria.
-4. El Prestador de Servicio confirma el cambio.
-5. El sistema muestra la disponibilidad actualizada y mantiene el perfil activo con la misma categoría y zona de cobertura.
+### FA-02: La identificación o el correo ya están registrados
+1. El sistema detecta en el paso 9 del flujo principal que el número de identificación o el correo electrónico ya pertenecen a otro perfil.
+2. El sistema no registra el perfil e informa cuál de los dos datos ya está registrado.
+3. El **Prestador de Servicio** corrige el dato, y el caso de uso continúa en el paso 8 del flujo principal; o abandona el registro, y el caso de uso termina.
 
-### FA-03: Abandono del registro
-1. El Prestador de Servicio cancela el registro antes de confirmarlo (en cualquier punto entre los pasos 2 y 5 del flujo principal).
-2. El sistema descarta los datos ingresados y no crea ningún perfil.
+### FA-03: Fotografía faltante o ilegible
+1. El sistema detecta en el paso 9 del flujo principal que falta la fotografía del documento de identidad o la fotografía de perfil, o que alguna de ellas no se puede leer.
+2. El sistema no registra el perfil e informa cuál de las fotografías debe adjuntar de nuevo.
+3. El **Prestador de Servicio** adjunta la fotografía.
+4. El caso de uso continúa en el paso 8 del flujo principal.
+
+### FA-04: Abandono del registro
+1. El **Prestador de Servicio** cancela el registro antes de confirmarlo (en cualquier punto entre los pasos 2 y 8 del flujo principal).
+2. El sistema descarta los datos indicados y no registra ningún perfil.
 3. El caso de uso termina.
 
 ## Prototipos
 Pantallas del prototipo de baja fidelidad:
 ![Prototipo](prototipos/CU-02.png)
 
-
 ## Requerimientos Especiales
-- El sistema no activa el perfil si falta la categoría o la zona de cobertura (criterio de aceptación de RF-02).
-- El Prestador de Servicio puede editar su disponibilidad en cualquier momento después del registro inicial (criterio de aceptación de RF-02).
+- El sistema no registra el perfil si falta el nombre completo, el número de identificación, el teléfono, el correo electrónico, la contraseña, la fotografía del documento de identidad, la fotografía de perfil, la cuenta bancaria, la categoría o la zona de cobertura (criterio de aceptación de [RF-02](../02-requerimientos/funcionales/RF-02-registrar-perfil-de-prestador.md)).
+- El sistema no registra el perfil si el correo electrónico o el número de identificación ya pertenecen a otro perfil (criterio de aceptación de [RF-02](../02-requerimientos/funcionales/RF-02-registrar-perfil-de-prestador.md)).
+- El perfil registrado queda en estado "Pendiente de verificación" (criterio de aceptación de [RF-02](../02-requerimientos/funcionales/RF-02-registrar-perfil-de-prestador.md)) hasta que el Administrador de la Plataforma lo aprueba ([RF-11](../02-requerimientos/funcionales/RF-11-verificar-prestador.md), [CU-10](CU-10-verificar-prestador.md)).
+- Las categorías que se ofrecen son las activas que mantiene el Administrador de la Plataforma ([RF-12](../02-requerimientos/funcionales/RF-12-mantener-categorias-de-servicio.md)).
+- La edición posterior de la disponibilidad horaria se describe en [CU-14](CU-14-editar-disponibilidad.md).
+- [RS-03](../02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md), punto 3: la contraseña tiene al menos 8 caracteres e incluye al menos una letra y un número.
+- [RS-03](../02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md), implicaciones: la fotografía del documento de identidad solo la ve el Administrador de la Plataforma.
 
 ## Escenarios de Prueba
 Detalle Gherkin en [`../04-pruebas/CU-02-registrar-perfil-de-prestador.feature`](../04-pruebas/CU-02-registrar-perfil-de-prestador.feature).
 
 | Entrada | Salida Esperada |
 |---------|-----------------|
-| **Flujo Principal:** Jorge Brenes Campos, sin perfil, selecciona la categoría "Reparación de urgencia", la zona "Cartago, Paraíso y Oreamuno" y la disponibilidad "lunes a sábado, de 6:00 a. m. a 8:00 p. m." y confirma el registro. | Su perfil queda activo, se muestra la confirmación con esos tres datos y Jorge aparece en el catálogo de "Reparación de urgencia" en Cartago. |
-| **FA-01a:** Jorge indica zona y disponibilidad, pero confirma el registro sin seleccionar categoría. | El perfil no se activa y el sistema informa que falta la categoría. |
-| **FA-01b:** Jorge selecciona la categoría "Reparación de urgencia" e indica disponibilidad, pero confirma sin zona de cobertura. | El perfil no se activa y el sistema informa que falta la zona de cobertura. |
-| **FA-02:** Jorge, con perfil activo, cambia su disponibilidad a "lunes a domingo, de 6:00 a. m. a 10:00 p. m.". | El perfil muestra la nueva disponibilidad, sigue activo y conserva la misma categoría y zona. |
-| **FA-03:** Jorge llena el formulario y cancela antes de confirmar. | No se crea ningún perfil y Jorge no aparece en el catálogo. |
+| **Flujo Principal:** Jorge Brenes Campos, sin cuenta, indica su nombre, la identificación 1-0000-0001, el teléfono 8000-0001, el correo jorge.brenes@correo.cr y una contraseña, adjunta las dos fotografías, indica la cuenta bancaria terminada en 0912, elige "Reparación de urgencia", la zona "Cartago, Paraíso y Oreamuno" y la disponibilidad "lunes a sábado, de 7:00 a. m. a 6:00 p. m." y confirma. | El perfil queda "Pendiente de verificación", aparece entre los pendientes del Administrador de la Plataforma y Jorge no recibe solicitudes todavía. |
+| **FA-01:** Jorge completa todo menos la cuenta bancaria y confirma. | No se registra el perfil y se informa que falta la cuenta bancaria. |
+| **FA-02:** Pablo Jiménez Arce se registra con la identificación 1-0000-0001, que ya pertenece al perfil de Jorge. | No se registra el perfil y se informa que el número de identificación ya está registrado. |
+| **FA-03:** Jorge confirma sin adjuntar la fotografía de perfil. | No se registra el perfil y se informa que debe adjuntar la fotografía de perfil. |
+| **FA-04:** Jorge llena parte del registro y cancela antes de confirmar. | No se registra ningún perfil. |
 
 ---
 
 **Documento Preparado Por:** Emanuel Bolívar Araya Sanabria  
-**Fecha:** 2026-09-19
+**Fecha:** 2026-10-25
