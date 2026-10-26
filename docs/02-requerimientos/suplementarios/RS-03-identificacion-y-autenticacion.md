@@ -25,14 +25,15 @@ El sistema deberá garantizar que toda acción quede atribuida a una persona ide
 4. Después de 5 intentos fallidos consecutivos de inicio de sesión, la cuenta queda bloqueada durante 15 minutos.
 5. El sistema no muestra ni entrega la contraseña de una cuenta en texto legible a ninguna persona, incluido el Administrador de la Plataforma.
 6. Antes de contratar y hasta que el servicio termine, el Cliente ve el nombre completo y la fotografía de perfil del Prestador de Servicio, que son los mismos que el Administrador de la Plataforma verificó.
+7. El número completo de la tarjeta del Cliente lo recibe y lo conserva únicamente el procesador de pagos. El sistema solo almacena la marca de la tarjeta y sus últimos cuatro dígitos, y no muestra ni entrega el número completo a ninguna persona, incluido el Administrador de la Plataforma.
 
 ## Justificación
 
-Categoría FURPS+: Funcionalidad — seguridad. La promesa de prestadores verificados de la visión solo se sostiene si la identidad comprobada en el registro es la misma que usa la cuenta después. El punto 6 responde a la pregunta que se hace el cliente cuando alguien toca a su puerta: si esa persona es la que contrató.
+Categoría FURPS+: Funcionalidad — seguridad. La promesa de prestadores verificados de la visión solo se sostiene si la identidad comprobada en el registro es la misma que usa la cuenta después. El punto 6 responde a la pregunta que se hace el cliente cuando alguien toca a su puerta: si esa persona es la que contrató. El punto 7 protege al Cliente que paga con tarjeta: si alguien obtuviera acceso a los datos del sistema, no encontraría números de tarjeta con los cuales cobrar.
 
 ## Implicaciones
 
-Requiere control de acceso por rol en todas las funciones del sistema, lo que condiciona los lineamientos del backend del PC2. Requiere almacenar las fotografías del documento de identidad y de perfil, y restringir la del documento al Administrador de la Plataforma.
+Requiere control de acceso por rol en todas las funciones del sistema, lo que condiciona los lineamientos del backend del PC2. Requiere almacenar las fotografías del documento de identidad y de perfil, y restringir la del documento al Administrador de la Plataforma. Requiere que todo cobro con tarjeta se haga por medio del procesador de pagos, que es un sistema externo, usando una referencia de la tarjeta en lugar de su número.
 
 ## Alternativas Consideradas
 
@@ -51,6 +52,7 @@ Se acepta el requerimiento con inicio de sesión por correo electrónico y contr
 - RF-09: Registrar cuenta de cliente (CU-08)
 - RF-10: Iniciar sesión (CU-09)
 - RF-11: Verificar prestador (CU-10)
+- RF-16: Pagar servicio (CU-16)
 
 ## Referencias
 
