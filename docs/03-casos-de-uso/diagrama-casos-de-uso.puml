@@ -1,0 +1,67 @@
+@startuml diagrama-casos-de-uso
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+actor "Cliente" as Cliente
+actor "Prestador de Servicio" as Prestador
+actor "Administrador de la Plataforma" as Admin
+actor "Procesador de pagos" as Procesador <<sistema externo>>
+actor "Tiempo" as Tiempo
+
+rectangle "ChambApp" {
+  usecase "CU-01\nPublicar solicitud de servicio" as CU01
+  usecase "CU-02\nRegistrar perfil de prestador" as CU02
+  usecase "CU-03\nResponder a solicitud disponible" as CU03
+  usecase "CU-04\nContratar prestador" as CU04
+  usecase "CU-05\nSeguir estado del servicio" as CU05
+  usecase "CU-06\nCalificar servicio recibido" as CU06
+  usecase "CU-07\nConsultar comisiones" as CU07
+  usecase "CU-08\nRegistrar cuenta de cliente" as CU08
+  usecase "CU-09\nIniciar sesión" as CU09
+  usecase "CU-10\nVerificar prestador" as CU10
+  usecase "CU-11\nMantener categorías de servicio" as CU11
+  usecase "CU-12\nConsultar historial de servicios" as CU12
+  usecase "CU-13\nConsultar comprobante del servicio" as CU13
+  usecase "CU-14\nEditar disponibilidad" as CU14
+  usecase "CU-15\nCancelar servicio" as CU15
+  usecase "CU-16\nPagar servicio" as CU16
+  usecase "CU-17\nLiquidar ganancias al prestador" as CU17
+}
+
+Cliente --> CU08
+Cliente --> CU09
+Cliente --> CU01
+Cliente --> CU04
+Cliente --> CU05
+Cliente --> CU06
+Cliente --> CU12
+Cliente --> CU13
+Cliente --> CU15
+Cliente --> CU16
+
+Prestador --> CU02
+Prestador --> CU09
+Prestador --> CU14
+Prestador --> CU03
+Prestador --> CU05
+Prestador --> CU12
+Prestador --> CU13
+Prestador --> CU15
+
+Admin --> CU09
+Admin --> CU10
+Admin --> CU11
+Admin --> CU07
+
+Tiempo --> CU17
+
+CU16 --> Procesador
+CU15 --> Procesador
+CU17 --> Procesador
+CU17 --> Prestador
+CU03 --> Cliente
+CU04 --> Prestador
+
+CU12 <.. CU13 : <<extend>>
+@enduml

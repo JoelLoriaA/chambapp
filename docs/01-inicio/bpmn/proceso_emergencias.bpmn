@@ -1,349 +1,155 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" targetNamespace="" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.28.0" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd">
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_Emergencias" targetNamespace="http://bpmn.io/schema/bpmn">
   <collaboration id="Collaboration_Emergencias">
-    <participant id="Participant_Emergencias" name="Contratación de Reparación de Urgencia (AS-IS)" processRef="Process_Emergencias" />
+    <participant id="Participant_Cliente" name="Cliente" processRef="Process_Participant_Cliente" />
+    <participant id="Participant_Arrendador" name="Arrendador" processRef="Process_Participant_Arrendador" />
+    <participant id="Participant_Prestador" name="Prestador de reparación de urgencia" processRef="Process_Participant_Prestador" />
+    <messageFlow id="Msg_Averia" name="Aviso de la avería" sourceRef="Task_NotificarArrendador" targetRef="Start_Arrendador" />
+    <messageFlow id="Msg_Tecnico" name="Llamada al técnico" sourceRef="Task_LlamarTecnicoCasero" targetRef="Participant_Prestador" />
+    <messageFlow id="Msg_Inspeccion" name="Solicitud de inspección" sourceRef="Task_CoordinarVisita" targetRef="Start_Prestador" />
+    <messageFlow id="Msg_Cotizacion" name="Cotización" sourceRef="Task_CotizarManoObra" targetRef="Catch_Cotizacion" />
+    <messageFlow id="Msg_Aceptacion" name="Presupuesto aceptado" sourceRef="Task_RecibirDiagnostico" targetRef="Catch_Aceptacion" />
+    <messageFlow id="Msg_Reparacion" name="Trabajo terminado" sourceRef="Task_EjecutarReparacion" targetRef="Catch_Reparacion" />
+    <messageFlow id="Msg_Pago" name="Pago en efectivo" sourceRef="Task_PagarTrabajo" targetRef="Task_CobrarEfectivo" />
   </collaboration>
-  <process id="Process_Emergencias" isExecutable="false">
-    <laneSet id="LaneSet_Emergencias">
-      <lane id="Lane_PrestadorReparacion" name="Prestador de reparación de urgencia">
-        <flowNodeRef>Task_CotizarManoObra</flowNodeRef>
-        <flowNodeRef>Task_EjecutarReparacion</flowNodeRef>
-        <flowNodeRef>Task_CobrarEfectivo</flowNodeRef>
-        <flowNodeRef>Task_InspeccionarDanio</flowNodeRef>
-      </lane>
-      <lane id="Lane_Arrendador" name="Arrendador">
-        <flowNodeRef>Task_BuscarTecnicoLista</flowNodeRef>
-        <flowNodeRef>Task_LlamarTecnicoCasero</flowNodeRef>
-      </lane>
-      <lane id="Lane_Inquilino" name="Cliente">
-        <flowNodeRef>Start_Averia</flowNodeRef>
-        <flowNodeRef>Gateway_Alquiler</flowNodeRef>
-        <flowNodeRef>Task_NotificarArrendador</flowNodeRef>
-        <flowNodeRef>Task_EsperarArrendador</flowNodeRef>
-        <flowNodeRef>Gateway_RespondeCasero</flowNodeRef>
-        <flowNodeRef>Gateway_CierreBusqueda</flowNodeRef>
-        <flowNodeRef>Task_BuscarFontaneroDirecto</flowNodeRef>
-        <flowNodeRef>Gateway_CierreVisita</flowNodeRef>
-        <flowNodeRef>Gateway_ConsigueTecnico</flowNodeRef>
-        <flowNodeRef>Task_CoordinarVisita</flowNodeRef>
-        <flowNodeRef>Task_RecibirDiagnostico</flowNodeRef>
-        <flowNodeRef>Task_PagarTrabajo</flowNodeRef>
-        <flowNodeRef>Gateway_CierreProceso</flowNodeRef>
-        <flowNodeRef>End_Proceso</flowNodeRef>
-      </lane>
-    </laneSet>
-    <startEvent id="Start_Averia" name="Fuga o avería urgente">
-      <outgoing>F_Em_1</outgoing>
-    </startEvent>
-    <exclusiveGateway id="Gateway_Alquiler" name="¿Es casa alquilada?">
-      <incoming>F_Em_1</incoming>
-      <outgoing>F_Em_EsAlquiler</outgoing>
-      <outgoing>F_Em_EsPropia</outgoing>
-    </exclusiveGateway>
-    <manualTask id="Task_NotificarArrendador" name="Notificar avería al arrendador">
-      <incoming>F_Em_EsAlquiler</incoming>
-      <outgoing>F_Em_2</outgoing>
-    </manualTask>
-    <manualTask id="Task_EsperarArrendador" name="Esperar respuesta del arrendador">
-      <incoming>F_Em_2</incoming>
-      <outgoing>F_Em_3</outgoing>
-    </manualTask>
-    <exclusiveGateway id="Gateway_RespondeCasero" name="¿Arrendador gestiona pronto?">
-      <incoming>F_Em_3</incoming>
-      <outgoing>F_Em_CaseroSi</outgoing>
-      <outgoing>F_Em_CaseroNo</outgoing>
-    </exclusiveGateway>
-    <manualTask id="Task_BuscarTecnicoLista" name="Buscar fontanero barato en contactos">
-      <incoming>F_Em_CaseroSi</incoming>
-      <outgoing>F_Em_4</outgoing>
-    </manualTask>
-    <manualTask id="Task_LlamarTecnicoCasero" name="Llamar al técnico para enviar a casa">
-      <incoming>F_Em_4</incoming>
-      <outgoing>F_Em_5</outgoing>
-    </manualTask>
-    <exclusiveGateway id="Gateway_CierreBusqueda">
-      <incoming>F_Em_EsPropia</incoming>
-      <incoming>F_Em_CaseroNo</incoming>
-      <outgoing>F_Em_CierreBusqueda</outgoing>
-    </exclusiveGateway>
-    <manualTask id="Task_BuscarFontaneroDirecto" name="Buscar recomendado por cuenta propia">
-      <incoming>F_Em_CierreBusqueda</incoming>
-      <outgoing>F_Em_6</outgoing>
-    </manualTask>
-    <exclusiveGateway id="Gateway_CierreVisita">
-      <incoming>F_Em_5</incoming>
-      <incoming>F_Em_6</incoming>
-      <outgoing>F_Em_CierreVisita</outgoing>
-    </exclusiveGateway>
-    <exclusiveGateway id="Gateway_ConsigueTecnico" name="¿Consigue técnico disponible?">
-      <incoming>F_Em_CierreVisita</incoming>
-      <outgoing>F_Em_ConsigueSi</outgoing>
-      <outgoing>F_Em_ConsigueNo</outgoing>
-    </exclusiveGateway>
-    <manualTask id="Task_CoordinarVisita" name="Contactar y pedir inspección">
-      <incoming>F_Em_ConsigueSi</incoming>
-      <outgoing>F_Em_7</outgoing>
-    </manualTask>
-    <manualTask id="Task_CotizarManoObra" name="Dar cotización de reparación">
-      <incoming>F_Em_8</incoming>
-      <outgoing>F_Em_9</outgoing>
-    </manualTask>
-    <manualTask id="Task_RecibirDiagnostico" name="Aceptar presupuesto e insumos">
-      <incoming>F_Em_9</incoming>
-      <outgoing>F_Em_10</outgoing>
-    </manualTask>
-    <manualTask id="Task_EjecutarReparacion" name="Ejecutar reparación técnica">
-      <incoming>F_Em_10</incoming>
-      <outgoing>F_Em_11</outgoing>
-    </manualTask>
-    <manualTask id="Task_PagarTrabajo" name="Pagar en efectivo al terminar">
-      <incoming>F_Em_11</incoming>
-      <outgoing>F_Em_12</outgoing>
-    </manualTask>
-    <manualTask id="Task_CobrarEfectivo" name="Recibir pago sin entregar garantía">
-      <incoming>F_Em_12</incoming>
-      <outgoing>F_Em_13</outgoing>
-    </manualTask>
-    <exclusiveGateway id="Gateway_CierreProceso">
-      <incoming>F_Em_13</incoming>
-      <incoming>F_Em_ConsigueNo</incoming>
-      <outgoing>F_Em_Final</outgoing>
-    </exclusiveGateway>
-    <endEvent id="End_Proceso" name="Proceso de reparación finalizado">
-      <incoming>F_Em_Final</incoming>
-    </endEvent>
-    <manualTask id="Task_InspeccionarDanio" name="Inspeccionar avería (presencial)">
-      <incoming>F_Em_7</incoming>
-      <outgoing>F_Em_8</outgoing>
-    </manualTask>
+  <process id="Process_Participant_Cliente" isExecutable="false">
+    <startEvent id="Start_Averia" name="Fuga o avería urgente"><outgoing>F_Em_1</outgoing></startEvent>
+    <exclusiveGateway id="Gateway_Alquiler" name="¿Es casa alquilada?"><incoming>F_Em_1</incoming><outgoing>F_Em_EsAlquiler</outgoing><outgoing>F_Em_EsPropia</outgoing></exclusiveGateway>
+    <manualTask id="Task_NotificarArrendador" name="Notificar avería al arrendador"><incoming>F_Em_EsAlquiler</incoming><outgoing>F_Em_2</outgoing></manualTask>
+    <manualTask id="Task_EsperarArrendador" name="Esperar respuesta del arrendador"><incoming>F_Em_2</incoming><outgoing>F_Em_3</outgoing></manualTask>
+    <exclusiveGateway id="Gateway_RespondeCasero" name="¿Arrendador gestiona pronto?"><incoming>F_Em_3</incoming><outgoing>F_Em_CaseroSi</outgoing><outgoing>F_Em_CaseroNo</outgoing></exclusiveGateway>
+    <exclusiveGateway id="Gateway_CierreBusqueda"><incoming>F_Em_EsPropia</incoming><incoming>F_Em_CaseroNo</incoming><outgoing>F_Em_CierreBusqueda</outgoing></exclusiveGateway>
+    <manualTask id="Task_BuscarFontaneroDirecto" name="Buscar recomendado por cuenta propia"><incoming>F_Em_CierreBusqueda</incoming><outgoing>F_Em_6</outgoing></manualTask>
+    <exclusiveGateway id="Gateway_CierreVisita"><incoming>F_Em_CaseroSi</incoming><incoming>F_Em_6</incoming><outgoing>F_Em_CierreVisita</outgoing></exclusiveGateway>
+    <exclusiveGateway id="Gateway_ConsigueTecnico" name="¿Consigue técnico disponible?"><incoming>F_Em_CierreVisita</incoming><outgoing>F_Em_ConsigueSi</outgoing><outgoing>F_Em_ConsigueNo</outgoing></exclusiveGateway>
+    <manualTask id="Task_CoordinarVisita" name="Contactar y pedir inspección"><incoming>F_Em_ConsigueSi</incoming><outgoing>F_Em_7</outgoing></manualTask>
+    <intermediateCatchEvent id="Catch_Cotizacion" name="Cotización recibida"><incoming>F_Em_7</incoming><outgoing>F_Em_9</outgoing><messageEventDefinition id="Catch_Cotizacion_def" /></intermediateCatchEvent>
+    <manualTask id="Task_RecibirDiagnostico" name="Aceptar presupuesto e insumos"><incoming>F_Em_9</incoming><outgoing>F_Em_10</outgoing></manualTask>
+    <intermediateCatchEvent id="Catch_Reparacion" name="Reparación terminada"><incoming>F_Em_10</incoming><outgoing>F_Em_11</outgoing><messageEventDefinition id="Catch_Reparacion_def" /></intermediateCatchEvent>
+    <manualTask id="Task_PagarTrabajo" name="Pagar en efectivo al terminar"><incoming>F_Em_11</incoming><outgoing>F_Em_12</outgoing></manualTask>
+    <exclusiveGateway id="Gateway_CierreProceso"><incoming>F_Em_ConsigueNo</incoming><incoming>F_Em_12</incoming><outgoing>F_Em_Final</outgoing></exclusiveGateway>
+    <endEvent id="End_Proceso" name="Proceso de reparación finalizado"><incoming>F_Em_Final</incoming></endEvent>
     <sequenceFlow id="F_Em_1" sourceRef="Start_Averia" targetRef="Gateway_Alquiler" />
     <sequenceFlow id="F_Em_EsAlquiler" name="Sí" sourceRef="Gateway_Alquiler" targetRef="Task_NotificarArrendador" />
     <sequenceFlow id="F_Em_EsPropia" name="No" sourceRef="Gateway_Alquiler" targetRef="Gateway_CierreBusqueda" />
     <sequenceFlow id="F_Em_2" sourceRef="Task_NotificarArrendador" targetRef="Task_EsperarArrendador" />
     <sequenceFlow id="F_Em_3" sourceRef="Task_EsperarArrendador" targetRef="Gateway_RespondeCasero" />
-    <sequenceFlow id="F_Em_CaseroSi" name="Sí" sourceRef="Gateway_RespondeCasero" targetRef="Task_BuscarTecnicoLista" />
+    <sequenceFlow id="F_Em_CaseroSi" name="Sí" sourceRef="Gateway_RespondeCasero" targetRef="Gateway_CierreVisita" />
     <sequenceFlow id="F_Em_CaseroNo" name="No" sourceRef="Gateway_RespondeCasero" targetRef="Gateway_CierreBusqueda" />
-    <sequenceFlow id="F_Em_4" sourceRef="Task_BuscarTecnicoLista" targetRef="Task_LlamarTecnicoCasero" />
-    <sequenceFlow id="F_Em_5" sourceRef="Task_LlamarTecnicoCasero" targetRef="Gateway_CierreVisita" />
     <sequenceFlow id="F_Em_CierreBusqueda" sourceRef="Gateway_CierreBusqueda" targetRef="Task_BuscarFontaneroDirecto" />
     <sequenceFlow id="F_Em_6" sourceRef="Task_BuscarFontaneroDirecto" targetRef="Gateway_CierreVisita" />
     <sequenceFlow id="F_Em_CierreVisita" sourceRef="Gateway_CierreVisita" targetRef="Gateway_ConsigueTecnico" />
     <sequenceFlow id="F_Em_ConsigueSi" name="Sí" sourceRef="Gateway_ConsigueTecnico" targetRef="Task_CoordinarVisita" />
     <sequenceFlow id="F_Em_ConsigueNo" name="No" sourceRef="Gateway_ConsigueTecnico" targetRef="Gateway_CierreProceso" />
-    <sequenceFlow id="F_Em_7" sourceRef="Task_CoordinarVisita" targetRef="Task_InspeccionarDanio" />
-    <sequenceFlow id="F_Em_8" sourceRef="Task_InspeccionarDanio" targetRef="Task_CotizarManoObra" />
-    <sequenceFlow id="F_Em_9" sourceRef="Task_CotizarManoObra" targetRef="Task_RecibirDiagnostico" />
-    <sequenceFlow id="F_Em_10" sourceRef="Task_RecibirDiagnostico" targetRef="Task_EjecutarReparacion" />
-    <sequenceFlow id="F_Em_11" sourceRef="Task_EjecutarReparacion" targetRef="Task_PagarTrabajo" />
-    <sequenceFlow id="F_Em_12" sourceRef="Task_PagarTrabajo" targetRef="Task_CobrarEfectivo" />
-    <sequenceFlow id="F_Em_13" sourceRef="Task_CobrarEfectivo" targetRef="Gateway_CierreProceso" />
+    <sequenceFlow id="F_Em_7" sourceRef="Task_CoordinarVisita" targetRef="Catch_Cotizacion" />
+    <sequenceFlow id="F_Em_9" sourceRef="Catch_Cotizacion" targetRef="Task_RecibirDiagnostico" />
+    <sequenceFlow id="F_Em_10" sourceRef="Task_RecibirDiagnostico" targetRef="Catch_Reparacion" />
+    <sequenceFlow id="F_Em_11" sourceRef="Catch_Reparacion" targetRef="Task_PagarTrabajo" />
+    <sequenceFlow id="F_Em_12" sourceRef="Task_PagarTrabajo" targetRef="Gateway_CierreProceso" />
     <sequenceFlow id="F_Em_Final" sourceRef="Gateway_CierreProceso" targetRef="End_Proceso" />
+  </process>
+  <process id="Process_Participant_Arrendador" isExecutable="false">
+    <startEvent id="Start_Arrendador" name="Avería notificada"><outgoing>F_Em_4</outgoing><messageEventDefinition id="Start_Arrendador_def" /></startEvent>
+    <manualTask id="Task_BuscarTecnicoLista" name="Buscar fontanero barato en contactos"><incoming>F_Em_4</incoming><outgoing>F_Em_A1</outgoing></manualTask>
+    <manualTask id="Task_LlamarTecnicoCasero" name="Llamar al técnico para enviar a casa"><incoming>F_Em_A1</incoming><outgoing>F_Em_5</outgoing></manualTask>
+    <endEvent id="End_Arrendador" name="Técnico contactado"><incoming>F_Em_5</incoming></endEvent>
+    <sequenceFlow id="F_Em_4" sourceRef="Start_Arrendador" targetRef="Task_BuscarTecnicoLista" />
+    <sequenceFlow id="F_Em_A1" sourceRef="Task_BuscarTecnicoLista" targetRef="Task_LlamarTecnicoCasero" />
+    <sequenceFlow id="F_Em_5" sourceRef="Task_LlamarTecnicoCasero" targetRef="End_Arrendador" />
+  </process>
+  <process id="Process_Participant_Prestador" isExecutable="false">
+    <startEvent id="Start_Prestador" name="Solicitud de inspección recibida"><outgoing>F_Em_8</outgoing><messageEventDefinition id="Start_Prestador_def" /></startEvent>
+    <manualTask id="Task_InspeccionarDanio" name="Inspeccionar avería (presencial)"><incoming>F_Em_8</incoming><outgoing>F_Em_P1</outgoing></manualTask>
+    <manualTask id="Task_CotizarManoObra" name="Dar cotización de reparación"><incoming>F_Em_P1</incoming><outgoing>F_Em_P2</outgoing></manualTask>
+    <eventBasedGateway id="Gateway_EsperaRespuesta"><incoming>F_Em_P2</incoming><outgoing>F_Em_P3</outgoing><outgoing>F_Em_P4</outgoing></eventBasedGateway>
+    <intermediateCatchEvent id="Catch_Aceptacion" name="Presupuesto aceptado"><incoming>F_Em_P3</incoming><outgoing>F_Em_P6</outgoing><messageEventDefinition id="Catch_Aceptacion_def" /></intermediateCatchEvent>
+    <intermediateCatchEvent id="Timer_SinRespuesta" name="El cliente no acepta"><incoming>F_Em_P4</incoming><outgoing>F_Em_P5</outgoing><timerEventDefinition id="Timer_SinRespuesta_def"><timeDuration>PT4H</timeDuration></timerEventDefinition></intermediateCatchEvent>
+    <endEvent id="End_SinContratacion" name="Cotización no aceptada"><incoming>F_Em_P5</incoming></endEvent>
+    <manualTask id="Task_EjecutarReparacion" name="Ejecutar reparación técnica"><incoming>F_Em_P6</incoming><outgoing>F_Em_P7</outgoing></manualTask>
+    <manualTask id="Task_CobrarEfectivo" name="Recibir pago sin entregar garantía"><incoming>F_Em_P7</incoming><outgoing>F_Em_13</outgoing></manualTask>
+    <endEvent id="End_Prestador" name="Reparación cobrada"><incoming>F_Em_13</incoming></endEvent>
+    <sequenceFlow id="F_Em_8" sourceRef="Start_Prestador" targetRef="Task_InspeccionarDanio" />
+    <sequenceFlow id="F_Em_P1" sourceRef="Task_InspeccionarDanio" targetRef="Task_CotizarManoObra" />
+    <sequenceFlow id="F_Em_P2" sourceRef="Task_CotizarManoObra" targetRef="Gateway_EsperaRespuesta" />
+    <sequenceFlow id="F_Em_P3" sourceRef="Gateway_EsperaRespuesta" targetRef="Catch_Aceptacion" />
+    <sequenceFlow id="F_Em_P4" sourceRef="Gateway_EsperaRespuesta" targetRef="Timer_SinRespuesta" />
+    <sequenceFlow id="F_Em_P5" sourceRef="Timer_SinRespuesta" targetRef="End_SinContratacion" />
+    <sequenceFlow id="F_Em_P6" sourceRef="Catch_Aceptacion" targetRef="Task_EjecutarReparacion" />
+    <sequenceFlow id="F_Em_P7" sourceRef="Task_EjecutarReparacion" targetRef="Task_CobrarEfectivo" />
+    <sequenceFlow id="F_Em_13" sourceRef="Task_CobrarEfectivo" targetRef="End_Prestador" />
   </process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_Emergencias">
     <bpmndi:BPMNPlane id="BPMNPlane_Emergencias" bpmnElement="Collaboration_Emergencias">
-      <bpmndi:BPMNShape id="Participant_Emergencias_di" bpmnElement="Participant_Emergencias" isHorizontal="true">
-        <omgdc:Bounds x="160" y="80" width="1860" height="580" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_PrestadorReparacion_di" bpmnElement="Lane_PrestadorReparacion" isHorizontal="true">
-        <omgdc:Bounds x="190" y="480" width="1830" height="180" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Arrendador_di" bpmnElement="Lane_Arrendador" isHorizontal="true">
-        <omgdc:Bounds x="190" y="320" width="1830" height="160" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Inquilino_di" bpmnElement="Lane_Inquilino" isHorizontal="true">
-        <omgdc:Bounds x="190" y="80" width="1830" height="240" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Start_Averia_di" bpmnElement="Start_Averia">
-        <omgdc:Bounds x="232" y="202" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="216" y="238" width="68" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_Alquiler_di" bpmnElement="Gateway_Alquiler" isMarkerVisible="true">
-        <omgdc:Bounds x="305" y="195" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="305" y="245" width="51" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_NotificarArrendador_di" bpmnElement="Task_NotificarArrendador">
-        <omgdc:Bounds x="400" y="180" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_EsperarArrendador_di" bpmnElement="Task_EsperarArrendador">
-        <omgdc:Bounds x="540" y="180" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_RespondeCasero_di" bpmnElement="Gateway_RespondeCasero" isMarkerVisible="true">
-        <omgdc:Bounds x="675" y="195" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="709" y="266" width="82" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_BuscarTecnicoLista_di" bpmnElement="Task_BuscarTecnicoLista">
-        <omgdc:Bounds x="650" y="360" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_LlamarTecnicoCasero_di" bpmnElement="Task_LlamarTecnicoCasero">
-        <omgdc:Bounds x="930" y="360" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_CierreBusqueda_di" bpmnElement="Gateway_CierreBusqueda" isMarkerVisible="true">
-        <omgdc:Bounds x="790" y="195" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_BuscarFontaneroDirecto_di" bpmnElement="Task_BuscarFontaneroDirecto">
-        <omgdc:Bounds x="930" y="180" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_CierreVisita_di" bpmnElement="Gateway_CierreVisita" isMarkerVisible="true">
-        <omgdc:Bounds x="1070" y="195" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_ConsigueTecnico_di" bpmnElement="Gateway_ConsigueTecnico" isMarkerVisible="true">
-        <omgdc:Bounds x="1210" y="195" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="1207" y="245" width="56" height="40" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_CoordinarVisita_di" bpmnElement="Task_CoordinarVisita">
-        <omgdc:Bounds x="1350" y="180" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_CotizarManoObra_di" bpmnElement="Task_CotizarManoObra">
-        <omgdc:Bounds x="1490" y="530" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_RecibirDiagnostico_di" bpmnElement="Task_RecibirDiagnostico">
-        <omgdc:Bounds x="1490" y="180" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_EjecutarReparacion_di" bpmnElement="Task_EjecutarReparacion">
-        <omgdc:Bounds x="1630" y="530" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_PagarTrabajo_di" bpmnElement="Task_PagarTrabajo">
-        <omgdc:Bounds x="1630" y="180" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_CobrarEfectivo_di" bpmnElement="Task_CobrarEfectivo">
-        <omgdc:Bounds x="1770" y="530" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_CierreProceso_di" bpmnElement="Gateway_CierreProceso" isMarkerVisible="true">
-        <omgdc:Bounds x="1860" y="195" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="End_Proceso_di" bpmnElement="End_Proceso">
-        <omgdc:Bounds x="1957" y="202" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="1947" y="242" width="56" height="40" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_InspeccionarDanio_di" bpmnElement="Task_InspeccionarDanio">
-        <omgdc:Bounds x="1350" y="530" width="100" height="80" />
-        <bpmndi:BPMNLabel />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="F_Em_1_di" bpmnElement="F_Em_1">
-        <omgdi:waypoint x="268" y="220" />
-        <omgdi:waypoint x="305" y="220" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_EsAlquiler_di" bpmnElement="F_Em_EsAlquiler">
-        <omgdi:waypoint x="355" y="220" />
-        <omgdi:waypoint x="400" y="220" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="372" y="195" width="11" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_EsPropia_di" bpmnElement="F_Em_EsPropia">
-        <omgdi:waypoint x="330" y="195" />
-        <omgdi:waypoint x="330" y="150" />
-        <omgdi:waypoint x="815" y="150" />
-        <omgdi:waypoint x="815" y="195" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="565" y="125" width="15" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_2_di" bpmnElement="F_Em_2">
-        <omgdi:waypoint x="500" y="220" />
-        <omgdi:waypoint x="540" y="220" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_3_di" bpmnElement="F_Em_3">
-        <omgdi:waypoint x="640" y="220" />
-        <omgdi:waypoint x="675" y="220" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_CaseroSi_di" bpmnElement="F_Em_CaseroSi">
-        <omgdi:waypoint x="700" y="245" />
-        <omgdi:waypoint x="700" y="360" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="710" y="323" width="11" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_CaseroNo_di" bpmnElement="F_Em_CaseroNo">
-        <omgdi:waypoint x="725" y="220" />
-        <omgdi:waypoint x="790" y="220" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="750" y="195" width="15" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_CierreBusqueda_di" bpmnElement="F_Em_CierreBusqueda">
-        <omgdi:waypoint x="840" y="220" />
-        <omgdi:waypoint x="930" y="220" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_4_di" bpmnElement="F_Em_4">
-        <omgdi:waypoint x="750" y="400" />
-        <omgdi:waypoint x="930" y="400" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_5_di" bpmnElement="F_Em_5">
-        <omgdi:waypoint x="1030" y="400" />
-        <omgdi:waypoint x="1095" y="400" />
-        <omgdi:waypoint x="1095" y="245" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_6_di" bpmnElement="F_Em_6">
-        <omgdi:waypoint x="1030" y="220" />
-        <omgdi:waypoint x="1070" y="220" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_CierreVisita_di" bpmnElement="F_Em_CierreVisita">
-        <omgdi:waypoint x="1120" y="220" />
-        <omgdi:waypoint x="1210" y="220" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_ConsigueSi_di" bpmnElement="F_Em_ConsigueSi">
-        <omgdi:waypoint x="1260" y="220" />
-        <omgdi:waypoint x="1350" y="220" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="1300" y="195" width="11" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_ConsigueNo_di" bpmnElement="F_Em_ConsigueNo">
-        <omgdi:waypoint x="1235" y="195" />
-        <omgdi:waypoint x="1235" y="155" />
-        <omgdi:waypoint x="1885" y="155" />
-        <omgdi:waypoint x="1885" y="195" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="1553" y="130" width="15" height="14" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_7_di" bpmnElement="F_Em_7">
-        <omgdi:waypoint x="1400" y="260" />
-        <omgdi:waypoint x="1400" y="530" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_8_di" bpmnElement="F_Em_8">
-        <omgdi:waypoint x="1450" y="570" />
-        <omgdi:waypoint x="1490" y="570" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_9_di" bpmnElement="F_Em_9">
-        <omgdi:waypoint x="1540" y="530" />
-        <omgdi:waypoint x="1540" y="260" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_10_di" bpmnElement="F_Em_10">
-        <omgdi:waypoint x="1590" y="250" />
-        <omgdi:waypoint x="1610" y="250" />
-        <omgdi:waypoint x="1610" y="570" />
-        <omgdi:waypoint x="1630" y="570" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_11_di" bpmnElement="F_Em_11">
-        <omgdi:waypoint x="1680" y="530" />
-        <omgdi:waypoint x="1680" y="260" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_12_di" bpmnElement="F_Em_12">
-        <omgdi:waypoint x="1730" y="220" />
-        <omgdi:waypoint x="1820" y="220" />
-        <omgdi:waypoint x="1820" y="530" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_13_di" bpmnElement="F_Em_13">
-        <omgdi:waypoint x="1870" y="570" />
-        <omgdi:waypoint x="1885" y="570" />
-        <omgdi:waypoint x="1885" y="245" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="F_Em_Final_di" bpmnElement="F_Em_Final">
-        <omgdi:waypoint x="1910" y="220" />
-        <omgdi:waypoint x="1957" y="220" />
-      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Cliente_di" bpmnElement="Participant_Cliente" isHorizontal="true"><omgdc:Bounds x="160" y="80" width="2790" height="310" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Averia_di" bpmnElement="Start_Averia"><omgdc:Bounds x="287" y="157" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="250" y="199" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Alquiler_di" bpmnElement="Gateway_Alquiler" isMarkerVisible="true"><omgdc:Bounds x="430" y="150" width="50" height="50" /><bpmndi:BPMNLabel><omgdc:Bounds x="400" y="206" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_NotificarArrendador_di" bpmnElement="Task_NotificarArrendador"><omgdc:Bounds x="550" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EsperarArrendador_di" bpmnElement="Task_EsperarArrendador"><omgdc:Bounds x="850" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_RespondeCasero_di" bpmnElement="Gateway_RespondeCasero" isMarkerVisible="true"><omgdc:Bounds x="1030" y="150" width="50" height="50" /><bpmndi:BPMNLabel><omgdc:Bounds x="1000" y="206" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CierreBusqueda_di" bpmnElement="Gateway_CierreBusqueda" isMarkerVisible="true"><omgdc:Bounds x="1030" y="270" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BuscarFontaneroDirecto_di" bpmnElement="Task_BuscarFontaneroDirecto"><omgdc:Bounds x="1150" y="255" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CierreVisita_di" bpmnElement="Gateway_CierreVisita" isMarkerVisible="true"><omgdc:Bounds x="1330" y="150" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_ConsigueTecnico_di" bpmnElement="Gateway_ConsigueTecnico" isMarkerVisible="true"><omgdc:Bounds x="1480" y="150" width="50" height="50" /><bpmndi:BPMNLabel><omgdc:Bounds x="1450" y="206" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CoordinarVisita_di" bpmnElement="Task_CoordinarVisita"><omgdc:Bounds x="1600" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Cotizacion_di" bpmnElement="Catch_Cotizacion"><omgdc:Bounds x="1937" y="157" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="1900" y="199" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecibirDiagnostico_di" bpmnElement="Task_RecibirDiagnostico"><omgdc:Bounds x="2200" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Reparacion_di" bpmnElement="Catch_Reparacion"><omgdc:Bounds x="2387" y="157" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="2350" y="199" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PagarTrabajo_di" bpmnElement="Task_PagarTrabajo"><omgdc:Bounds x="2500" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CierreProceso_di" bpmnElement="Gateway_CierreProceso" isMarkerVisible="true"><omgdc:Bounds x="2680" y="150" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Proceso_di" bpmnElement="End_Proceso"><omgdc:Bounds x="2837" y="157" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="2800" y="199" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_Em_1_di" bpmnElement="F_Em_1"><omgdi:waypoint x="323" y="175" /><omgdi:waypoint x="430" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_EsAlquiler_di" bpmnElement="F_Em_EsAlquiler"><omgdi:waypoint x="480" y="175" /><omgdi:waypoint x="550" y="175" /><bpmndi:BPMNLabel><omgdc:Bounds x="519" y="159" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_EsPropia_di" bpmnElement="F_Em_EsPropia"><omgdi:waypoint x="455" y="200" /><omgdi:waypoint x="455" y="295" /><omgdi:waypoint x="1030" y="295" /><bpmndi:BPMNLabel><omgdc:Bounds x="459" y="232" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_2_di" bpmnElement="F_Em_2"><omgdi:waypoint x="660" y="175" /><omgdi:waypoint x="850" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_3_di" bpmnElement="F_Em_3"><omgdi:waypoint x="960" y="175" /><omgdi:waypoint x="1030" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_CaseroSi_di" bpmnElement="F_Em_CaseroSi"><omgdi:waypoint x="1080" y="175" /><omgdi:waypoint x="1330" y="175" /><bpmndi:BPMNLabel><omgdc:Bounds x="1209" y="159" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_CaseroNo_di" bpmnElement="F_Em_CaseroNo"><omgdi:waypoint x="1055" y="200" /><omgdi:waypoint x="1055" y="270" /><bpmndi:BPMNLabel><omgdc:Bounds x="1059" y="219" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_CierreBusqueda_di" bpmnElement="F_Em_CierreBusqueda"><omgdi:waypoint x="1080" y="295" /><omgdi:waypoint x="1150" y="295" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_6_di" bpmnElement="F_Em_6"><omgdi:waypoint x="1260" y="295" /><omgdi:waypoint x="1355" y="295" /><omgdi:waypoint x="1355" y="200" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_CierreVisita_di" bpmnElement="F_Em_CierreVisita"><omgdi:waypoint x="1380" y="175" /><omgdi:waypoint x="1480" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_ConsigueSi_di" bpmnElement="F_Em_ConsigueSi"><omgdi:waypoint x="1530" y="175" /><omgdi:waypoint x="1600" y="175" /><bpmndi:BPMNLabel><omgdc:Bounds x="1569" y="159" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_ConsigueNo_di" bpmnElement="F_Em_ConsigueNo"><omgdi:waypoint x="1505" y="200" /><omgdi:waypoint x="1505" y="230" /><omgdi:waypoint x="2705" y="230" /><omgdi:waypoint x="2705" y="200" /><bpmndi:BPMNLabel><omgdc:Bounds x="1509" y="214" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_7_di" bpmnElement="F_Em_7"><omgdi:waypoint x="1710" y="175" /><omgdi:waypoint x="1937" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_9_di" bpmnElement="F_Em_9"><omgdi:waypoint x="1973" y="175" /><omgdi:waypoint x="2200" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_10_di" bpmnElement="F_Em_10"><omgdi:waypoint x="2310" y="175" /><omgdi:waypoint x="2387" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_11_di" bpmnElement="F_Em_11"><omgdi:waypoint x="2423" y="175" /><omgdi:waypoint x="2500" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_12_di" bpmnElement="F_Em_12"><omgdi:waypoint x="2610" y="175" /><omgdi:waypoint x="2680" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_Final_di" bpmnElement="F_Em_Final"><omgdi:waypoint x="2730" y="175" /><omgdi:waypoint x="2837" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Arrendador_di" bpmnElement="Participant_Arrendador" isHorizontal="true"><omgdc:Bounds x="160" y="450" width="2790" height="190" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Arrendador_di" bpmnElement="Start_Arrendador"><omgdc:Bounds x="587" y="527" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="550" y="569" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BuscarTecnicoLista_di" bpmnElement="Task_BuscarTecnicoLista"><omgdc:Bounds x="700" y="505" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_LlamarTecnicoCasero_di" bpmnElement="Task_LlamarTecnicoCasero"><omgdc:Bounds x="850" y="505" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Arrendador_di" bpmnElement="End_Arrendador"><omgdc:Bounds x="1037" y="527" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="1000" y="569" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_Em_4_di" bpmnElement="F_Em_4"><omgdi:waypoint x="623" y="545" /><omgdi:waypoint x="700" y="545" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_A1_di" bpmnElement="F_Em_A1"><omgdi:waypoint x="810" y="545" /><omgdi:waypoint x="850" y="545" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_5_di" bpmnElement="F_Em_5"><omgdi:waypoint x="960" y="545" /><omgdi:waypoint x="1037" y="545" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Prestador_di" bpmnElement="Participant_Prestador" isHorizontal="true"><omgdc:Bounds x="160" y="700" width="2790" height="310" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Prestador_di" bpmnElement="Start_Prestador"><omgdc:Bounds x="1637" y="777" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="1600" y="819" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_InspeccionarDanio_di" bpmnElement="Task_InspeccionarDanio"><omgdc:Bounds x="1750" y="755" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CotizarManoObra_di" bpmnElement="Task_CotizarManoObra"><omgdc:Bounds x="1900" y="755" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_EsperaRespuesta_di" bpmnElement="Gateway_EsperaRespuesta"><omgdc:Bounds x="2080" y="770" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Aceptacion_di" bpmnElement="Catch_Aceptacion"><omgdc:Bounds x="2237" y="777" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="2200" y="819" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_SinRespuesta_di" bpmnElement="Timer_SinRespuesta"><omgdc:Bounds x="2237" y="897" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="2200" y="939" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_SinContratacion_di" bpmnElement="End_SinContratacion"><omgdc:Bounds x="2387" y="897" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="2350" y="939" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EjecutarReparacion_di" bpmnElement="Task_EjecutarReparacion"><omgdc:Bounds x="2350" y="755" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CobrarEfectivo_di" bpmnElement="Task_CobrarEfectivo"><omgdc:Bounds x="2500" y="755" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Prestador_di" bpmnElement="End_Prestador"><omgdc:Bounds x="2687" y="777" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="2650" y="819" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F_Em_8_di" bpmnElement="F_Em_8"><omgdi:waypoint x="1673" y="795" /><omgdi:waypoint x="1750" y="795" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_P1_di" bpmnElement="F_Em_P1"><omgdi:waypoint x="1860" y="795" /><omgdi:waypoint x="1900" y="795" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_P2_di" bpmnElement="F_Em_P2"><omgdi:waypoint x="2010" y="795" /><omgdi:waypoint x="2080" y="795" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_P3_di" bpmnElement="F_Em_P3"><omgdi:waypoint x="2130" y="795" /><omgdi:waypoint x="2237" y="795" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_P4_di" bpmnElement="F_Em_P4"><omgdi:waypoint x="2105" y="820" /><omgdi:waypoint x="2105" y="915" /><omgdi:waypoint x="2237" y="915" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_P5_di" bpmnElement="F_Em_P5"><omgdi:waypoint x="2273" y="915" /><omgdi:waypoint x="2387" y="915" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_P6_di" bpmnElement="F_Em_P6"><omgdi:waypoint x="2273" y="795" /><omgdi:waypoint x="2350" y="795" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_P7_di" bpmnElement="F_Em_P7"><omgdi:waypoint x="2460" y="795" /><omgdi:waypoint x="2500" y="795" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F_Em_13_di" bpmnElement="F_Em_13"><omgdi:waypoint x="2610" y="795" /><omgdi:waypoint x="2687" y="795" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Averia_di" bpmnElement="Msg_Averia"><omgdi:waypoint x="605" y="215" /><omgdi:waypoint x="605" y="527" /><bpmndi:BPMNLabel><omgdc:Bounds x="611" y="364" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Tecnico_di" bpmnElement="Msg_Tecnico"><omgdi:waypoint x="905" y="585" /><omgdi:waypoint x="905" y="700" /><bpmndi:BPMNLabel><omgdc:Bounds x="911" y="636" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Inspeccion_di" bpmnElement="Msg_Inspeccion"><omgdi:waypoint x="1655" y="215" /><omgdi:waypoint x="1655" y="777" /><bpmndi:BPMNLabel><omgdc:Bounds x="1661" y="489" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Cotizacion_di" bpmnElement="Msg_Cotizacion"><omgdi:waypoint x="1955" y="755" /><omgdi:waypoint x="1955" y="193" /><bpmndi:BPMNLabel><omgdc:Bounds x="1961" y="467" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Aceptacion_di" bpmnElement="Msg_Aceptacion"><omgdi:waypoint x="2255" y="215" /><omgdi:waypoint x="2255" y="777" /><bpmndi:BPMNLabel><omgdc:Bounds x="2261" y="489" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Reparacion_di" bpmnElement="Msg_Reparacion"><omgdi:waypoint x="2405" y="755" /><omgdi:waypoint x="2405" y="193" /><bpmndi:BPMNLabel><omgdc:Bounds x="2411" y="467" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Pago_di" bpmnElement="Msg_Pago"><omgdi:waypoint x="2555" y="215" /><omgdi:waypoint x="2555" y="755" /><bpmndi:BPMNLabel><omgdc:Bounds x="2561" y="478" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </definitions>

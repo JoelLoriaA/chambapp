@@ -1,294 +1,135 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" targetNamespace="" exporter="bpmn-js (https://demo.bpmn.io)" exporterVersion="18.28.0" xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL BPMN20.xsd">
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:omgdc="http://www.omg.org/spec/DD/20100524/DC" xmlns:omgdi="http://www.omg.org/spec/DD/20100524/DI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="Definitions_Septico" targetNamespace="http://bpmn.io/schema/bpmn">
   <collaboration id="Collaboration_Septico">
-    <participant id="Participant_Septico" name="Contratación de Limpieza de Tanque Séptico (AS-IS)" processRef="Process_Septico" />
+    <participant id="Participant_Cliente" name="Cliente" processRef="Process_Participant_Cliente" />
+    <participant id="Participant_Prestador" name="Prestador de Servicio Séptico" processRef="Process_Participant_Prestador" />
+    <messageFlow id="Msg_Llamada" name="Llamada" sourceRef="Task_LlamarPrestador" targetRef="Participant_Prestador" />
+    <messageFlow id="Msg_SolicitudCotizacion" name="Solicitud de cotización" sourceRef="Task_SolicitarCotizacion" targetRef="Start_Prestador" />
+    <messageFlow id="Msg_Cotizacion" name="Precio y fecha" sourceRef="Task_InformarCotizacion" targetRef="Catch_Cotizacion" />
+    <messageFlow id="Msg_Confirmacion" name="Confirmación de palabra" sourceRef="Task_ConfirmarPalabra" targetRef="Catch_Confirmacion" />
+    <messageFlow id="Msg_Llegada" name="Llegada del camión" sourceRef="Task_DesplazarseDomicilio" targetRef="Task_EsperarCisterna" />
+    <messageFlow id="Msg_Vaciado" name="Tanque vaciado" sourceRef="Task_EjecutarVaciado" targetRef="Task_RecibirVaciado" />
+    <messageFlow id="Msg_Pago" name="Pago" sourceRef="Task_PagarEfectivo" targetRef="Task_RecibirPago" />
   </collaboration>
-  <process id="Process_Septico" isExecutable="false">
-    <laneSet id="LaneSet_Septico">
-      <lane id="Lane_Cliente" name="Cliente">
-        <flowNodeRef>Start_Cliente</flowNodeRef>
-        <flowNodeRef>Task_BuscarContactos</flowNodeRef>
-        <flowNodeRef>Task_LlamarPrestador</flowNodeRef>
-        <flowNodeRef>Gateway_Responde</flowNodeRef>
-        <flowNodeRef>Task_SolicitarCotizacion</flowNodeRef>
-        <flowNodeRef>Gateway_AceptaPrecio</flowNodeRef>
-        <flowNodeRef>Task_ConfirmarPalabra</flowNodeRef>
-        <flowNodeRef>Task_EsperarCisterna</flowNodeRef>
-        <flowNodeRef>Task_RecibirVaciado</flowNodeRef>
-        <flowNodeRef>Task_PagarEfectivo</flowNodeRef>
-        <flowNodeRef>Gateway_CierreProceso</flowNodeRef>
-        <flowNodeRef>End_Proceso</flowNodeRef>
-      </lane>
-      <lane id="Lane_Prestador" name="Prestador de Servicio Séptico">
-        <flowNodeRef>Task_EvaluarUrgencia</flowNodeRef>
-        <flowNodeRef>Task_CalcularTarifa</flowNodeRef>
-        <flowNodeRef>Task_InformarCotizacion</flowNodeRef>
-        <flowNodeRef>Task_AnotarCita</flowNodeRef>
-        <flowNodeRef>Task_DesplazarseDomicilio</flowNodeRef>
-        <flowNodeRef>Task_EjecutarVaciado</flowNodeRef>
-        <flowNodeRef>Task_RecibirPago</flowNodeRef>
-      </lane>
-    </laneSet>
-    <startEvent id="Start_Cliente" name="Rebalse u olor detectado">
-      <outgoing>Flow_1</outgoing>
-    </startEvent>
-    <manualTask id="Task_BuscarContactos" name="Buscar números de contactos previos">
-      <incoming>Flow_1</incoming>
-      <incoming>Flow_NoResponde</incoming>
-      <outgoing>Flow_2</outgoing>
-    </manualTask>
-    <manualTask id="Task_LlamarPrestador" name="Llamar por teléfono a prestador">
-      <incoming>Flow_2</incoming>
-      <outgoing>Flow_3</outgoing>
-    </manualTask>
-    <exclusiveGateway id="Gateway_Responde" name="¿Responde llamada?">
-      <incoming>Flow_3</incoming>
-      <outgoing>Flow_SiResponde</outgoing>
-      <outgoing>Flow_NoResponde</outgoing>
-    </exclusiveGateway>
-    <manualTask id="Task_SolicitarCotizacion" name="Explicar problema y pedir cotización">
-      <incoming>Flow_SiResponde</incoming>
-      <outgoing>Flow_4</outgoing>
-    </manualTask>
-    <manualTask id="Task_EvaluarUrgencia" name="Evaluar distancia y urgencia">
-      <incoming>Flow_4</incoming>
-      <outgoing>Flow_5</outgoing>
-    </manualTask>
-    <manualTask id="Task_CalcularTarifa" name="Calcular tarifa verbal empírica">
-      <incoming>Flow_5</incoming>
-      <outgoing>Flow_6</outgoing>
-    </manualTask>
-    <manualTask id="Task_InformarCotizacion" name="Informar precio y fecha por teléfono">
-      <incoming>Flow_6</incoming>
-      <outgoing>Flow_7</outgoing>
-    </manualTask>
-    <exclusiveGateway id="Gateway_AceptaPrecio" name="¿Acepta precio y fecha?">
-      <incoming>Flow_7</incoming>
-      <outgoing>Flow_SiAcepta</outgoing>
-      <outgoing>Flow_NoAcepta</outgoing>
-    </exclusiveGateway>
-    <manualTask id="Task_ConfirmarPalabra" name="Confirmar contratación de palabra">
-      <incoming>Flow_SiAcepta</incoming>
-      <outgoing>Flow_8</outgoing>
-    </manualTask>
-    <manualTask id="Task_AnotarCita" name="Anotar cita en libreta o memoria">
-      <incoming>Flow_8</incoming>
-      <outgoing>Flow_9</outgoing>
-    </manualTask>
-    <manualTask id="Task_DesplazarseDomicilio" name="Desplazarse en camión cisterna">
-      <incoming>Flow_9</incoming>
-      <outgoing>Flow_10</outgoing>
-    </manualTask>
-    <manualTask id="Task_EsperarCisterna" name="Esperar llegada de camión">
-      <incoming>Flow_10</incoming>
-      <outgoing>Flow_11</outgoing>
-    </manualTask>
-    <manualTask id="Task_EjecutarVaciado" name="Realizar vaciado de tanque">
-      <incoming>Flow_11</incoming>
-      <outgoing>Flow_12</outgoing>
-    </manualTask>
-    <manualTask id="Task_RecibirVaciado" name="Recibir servicio completado">
-      <incoming>Flow_12</incoming>
-      <outgoing>Flow_13</outgoing>
-    </manualTask>
-    <manualTask id="Task_PagarEfectivo" name="Pagar en efectivo o SINPE Móvil">
-      <incoming>Flow_13</incoming>
-      <outgoing>Flow_14</outgoing>
-    </manualTask>
-    <manualTask id="Task_RecibirPago" name="Recibir pago sin entregar comprobante">
-      <incoming>Flow_14</incoming>
-      <outgoing>Flow_15</outgoing>
-    </manualTask>
-    <exclusiveGateway id="Gateway_CierreProceso">
-      <incoming>Flow_15</incoming>
-      <incoming>Flow_NoAcepta</incoming>
-      <outgoing>Flow_Final</outgoing>
-    </exclusiveGateway>
-    <endEvent id="End_Proceso" name="Proceso de contratación finalizado">
-      <incoming>Flow_Final</incoming>
-    </endEvent>
+  <process id="Process_Participant_Cliente" isExecutable="false">
+    <startEvent id="Start_Cliente" name="Rebalse u olor detectado"><outgoing>Flow_1</outgoing></startEvent>
+    <manualTask id="Task_BuscarContactos" name="Buscar números de contactos previos"><incoming>Flow_1</incoming><incoming>Flow_NoResponde</incoming><outgoing>Flow_2</outgoing></manualTask>
+    <manualTask id="Task_LlamarPrestador" name="Llamar por teléfono a prestador"><incoming>Flow_2</incoming><outgoing>Flow_3</outgoing></manualTask>
+    <exclusiveGateway id="Gateway_Responde" name="¿Responde llamada?"><incoming>Flow_3</incoming><outgoing>Flow_SiResponde</outgoing><outgoing>Flow_NoResponde</outgoing></exclusiveGateway>
+    <manualTask id="Task_SolicitarCotizacion" name="Explicar problema y pedir cotización"><incoming>Flow_SiResponde</incoming><outgoing>Flow_4</outgoing></manualTask>
+    <intermediateCatchEvent id="Catch_Cotizacion" name="Cotización recibida"><incoming>Flow_4</incoming><outgoing>Flow_7</outgoing><messageEventDefinition id="Catch_Cotizacion_def" /></intermediateCatchEvent>
+    <exclusiveGateway id="Gateway_AceptaPrecio" name="¿Acepta precio y fecha?"><incoming>Flow_7</incoming><outgoing>Flow_SiAcepta</outgoing><outgoing>Flow_NoAcepta</outgoing></exclusiveGateway>
+    <manualTask id="Task_ConfirmarPalabra" name="Confirmar contratación de palabra"><incoming>Flow_SiAcepta</incoming><outgoing>Flow_8</outgoing></manualTask>
+    <manualTask id="Task_EsperarCisterna" name="Esperar llegada de camión"><incoming>Flow_8</incoming><outgoing>Flow_12</outgoing></manualTask>
+    <manualTask id="Task_RecibirVaciado" name="Recibir servicio completado"><incoming>Flow_12</incoming><outgoing>Flow_13</outgoing></manualTask>
+    <manualTask id="Task_PagarEfectivo" name="Pagar en efectivo o SINPE Móvil"><incoming>Flow_13</incoming><outgoing>Flow_14</outgoing></manualTask>
+    <exclusiveGateway id="Gateway_CierreProceso"><incoming>Flow_NoAcepta</incoming><incoming>Flow_14</incoming><outgoing>Flow_Final</outgoing></exclusiveGateway>
+    <endEvent id="End_Proceso" name="Proceso de contratación finalizado"><incoming>Flow_Final</incoming></endEvent>
     <sequenceFlow id="Flow_1" sourceRef="Start_Cliente" targetRef="Task_BuscarContactos" />
     <sequenceFlow id="Flow_2" sourceRef="Task_BuscarContactos" targetRef="Task_LlamarPrestador" />
     <sequenceFlow id="Flow_3" sourceRef="Task_LlamarPrestador" targetRef="Gateway_Responde" />
     <sequenceFlow id="Flow_SiResponde" name="Sí" sourceRef="Gateway_Responde" targetRef="Task_SolicitarCotizacion" />
     <sequenceFlow id="Flow_NoResponde" name="No" sourceRef="Gateway_Responde" targetRef="Task_BuscarContactos" />
-    <sequenceFlow id="Flow_4" sourceRef="Task_SolicitarCotizacion" targetRef="Task_EvaluarUrgencia" />
-    <sequenceFlow id="Flow_5" sourceRef="Task_EvaluarUrgencia" targetRef="Task_CalcularTarifa" />
-    <sequenceFlow id="Flow_6" sourceRef="Task_CalcularTarifa" targetRef="Task_InformarCotizacion" />
-    <sequenceFlow id="Flow_7" sourceRef="Task_InformarCotizacion" targetRef="Gateway_AceptaPrecio" />
+    <sequenceFlow id="Flow_4" sourceRef="Task_SolicitarCotizacion" targetRef="Catch_Cotizacion" />
+    <sequenceFlow id="Flow_7" sourceRef="Catch_Cotizacion" targetRef="Gateway_AceptaPrecio" />
     <sequenceFlow id="Flow_SiAcepta" name="Sí" sourceRef="Gateway_AceptaPrecio" targetRef="Task_ConfirmarPalabra" />
     <sequenceFlow id="Flow_NoAcepta" name="No" sourceRef="Gateway_AceptaPrecio" targetRef="Gateway_CierreProceso" />
-    <sequenceFlow id="Flow_8" sourceRef="Task_ConfirmarPalabra" targetRef="Task_AnotarCita" />
-    <sequenceFlow id="Flow_9" sourceRef="Task_AnotarCita" targetRef="Task_DesplazarseDomicilio" />
-    <sequenceFlow id="Flow_10" sourceRef="Task_DesplazarseDomicilio" targetRef="Task_EsperarCisterna" />
-    <sequenceFlow id="Flow_11" sourceRef="Task_EsperarCisterna" targetRef="Task_EjecutarVaciado" />
-    <sequenceFlow id="Flow_12" sourceRef="Task_EjecutarVaciado" targetRef="Task_RecibirVaciado" />
+    <sequenceFlow id="Flow_8" sourceRef="Task_ConfirmarPalabra" targetRef="Task_EsperarCisterna" />
+    <sequenceFlow id="Flow_12" sourceRef="Task_EsperarCisterna" targetRef="Task_RecibirVaciado" />
     <sequenceFlow id="Flow_13" sourceRef="Task_RecibirVaciado" targetRef="Task_PagarEfectivo" />
-    <sequenceFlow id="Flow_14" sourceRef="Task_PagarEfectivo" targetRef="Task_RecibirPago" />
-    <sequenceFlow id="Flow_15" sourceRef="Task_RecibirPago" targetRef="Gateway_CierreProceso" />
+    <sequenceFlow id="Flow_14" sourceRef="Task_PagarEfectivo" targetRef="Gateway_CierreProceso" />
     <sequenceFlow id="Flow_Final" sourceRef="Gateway_CierreProceso" targetRef="End_Proceso" />
   </process>
-  <bpmndi:BPMNDiagram id="BPMNDiagram_1">
-    <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="Collaboration_Septico">
-      <bpmndi:BPMNShape id="Participant_Septico_di" bpmnElement="Participant_Septico" isHorizontal="true">
-        <omgdc:Bounds x="160" y="40" width="1680" height="440" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Prestador_di" bpmnElement="Lane_Prestador" isHorizontal="true">
-        <omgdc:Bounds x="190" y="280" width="1650" height="200" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Lane_Cliente_di" bpmnElement="Lane_Cliente" isHorizontal="true">
-        <omgdc:Bounds x="190" y="40" width="1650" height="240" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Start_Cliente_di" bpmnElement="Start_Cliente">
-        <omgdc:Bounds x="232" y="162" width="36" height="36" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_BuscarContactos_di" bpmnElement="Task_BuscarContactos">
-        <omgdc:Bounds x="310" y="140" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_LlamarPrestador_di" bpmnElement="Task_LlamarPrestador">
-        <omgdc:Bounds x="450" y="140" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_Responde_di" bpmnElement="Gateway_Responde" isMarkerVisible="true">
-        <omgdc:Bounds x="595" y="155" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_SolicitarCotizacion_di" bpmnElement="Task_SolicitarCotizacion">
-        <omgdc:Bounds x="690" y="140" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_EvaluarUrgencia_di" bpmnElement="Task_EvaluarUrgencia">
-        <omgdc:Bounds x="690" y="340" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_CalcularTarifa_di" bpmnElement="Task_CalcularTarifa">
-        <omgdc:Bounds x="830" y="340" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_InformarCotizacion_di" bpmnElement="Task_InformarCotizacion">
-        <omgdc:Bounds x="970" y="340" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_AceptaPrecio_di" bpmnElement="Gateway_AceptaPrecio" isMarkerVisible="true">
-        <omgdc:Bounds x="995" y="155" width="50" height="50" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="908" y="166" width="83" height="27" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_ConfirmarPalabra_di" bpmnElement="Task_ConfirmarPalabra">
-        <omgdc:Bounds x="1090" y="140" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_AnotarCita_di" bpmnElement="Task_AnotarCita">
-        <omgdc:Bounds x="1090" y="340" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_DesplazarseDomicilio_di" bpmnElement="Task_DesplazarseDomicilio">
-        <omgdc:Bounds x="1230" y="340" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_EsperarCisterna_di" bpmnElement="Task_EsperarCisterna">
-        <omgdc:Bounds x="1230" y="140" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_EjecutarVaciado_di" bpmnElement="Task_EjecutarVaciado">
-        <omgdc:Bounds x="1370" y="340" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_RecibirVaciado_di" bpmnElement="Task_RecibirVaciado">
-        <omgdc:Bounds x="1370" y="140" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_PagarEfectivo_di" bpmnElement="Task_PagarEfectivo">
-        <omgdc:Bounds x="1510" y="140" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Task_RecibirPago_di" bpmnElement="Task_RecibirPago">
-        <omgdc:Bounds x="1510" y="340" width="100" height="80" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="Gateway_CierreProceso_di" bpmnElement="Gateway_CierreProceso" isMarkerVisible="true">
-        <omgdc:Bounds x="1615" y="155" width="50" height="50" />
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNShape id="End_Proceso_di" bpmnElement="End_Proceso">
-        <omgdc:Bounds x="1712" y="162" width="36" height="36" />
-        <bpmndi:BPMNLabel>
-          <omgdc:Bounds x="1690" y="202" width="80" height="40" />
-        </bpmndi:BPMNLabel>
-      </bpmndi:BPMNShape>
-      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
-        <omgdi:waypoint x="268" y="180" />
-        <omgdi:waypoint x="310" y="180" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
-        <omgdi:waypoint x="410" y="180" />
-        <omgdi:waypoint x="450" y="180" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
-        <omgdi:waypoint x="550" y="180" />
-        <omgdi:waypoint x="595" y="180" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_SiResponde_di" bpmnElement="Flow_SiResponde">
-        <omgdi:waypoint x="645" y="180" />
-        <omgdi:waypoint x="690" y="180" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_NoResponde_di" bpmnElement="Flow_NoResponde">
-        <omgdi:waypoint x="620" y="155" />
-        <omgdi:waypoint x="620" y="110" />
-        <omgdi:waypoint x="360" y="110" />
-        <omgdi:waypoint x="360" y="140" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
-        <omgdi:waypoint x="740" y="220" />
-        <omgdi:waypoint x="740" y="340" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
-        <omgdi:waypoint x="790" y="380" />
-        <omgdi:waypoint x="830" y="380" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
-        <omgdi:waypoint x="930" y="380" />
-        <omgdi:waypoint x="970" y="380" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
-        <omgdi:waypoint x="1020" y="340" />
-        <omgdi:waypoint x="1020" y="205" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_SiAcepta_di" bpmnElement="Flow_SiAcepta">
-        <omgdi:waypoint x="1045" y="180" />
-        <omgdi:waypoint x="1090" y="180" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_NoAcepta_di" bpmnElement="Flow_NoAcepta">
-        <omgdi:waypoint x="1020" y="155" />
-        <omgdi:waypoint x="1020" y="100" />
-        <omgdi:waypoint x="1640" y="100" />
-        <omgdi:waypoint x="1640" y="155" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
-        <omgdi:waypoint x="1140" y="220" />
-        <omgdi:waypoint x="1140" y="340" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
-        <omgdi:waypoint x="1190" y="380" />
-        <omgdi:waypoint x="1230" y="380" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
-        <omgdi:waypoint x="1280" y="340" />
-        <omgdi:waypoint x="1280" y="220" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
-        <omgdi:waypoint x="1330" y="180" />
-        <omgdi:waypoint x="1350" y="180" />
-        <omgdi:waypoint x="1350" y="380" />
-        <omgdi:waypoint x="1370" y="380" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
-        <omgdi:waypoint x="1420" y="340" />
-        <omgdi:waypoint x="1420" y="220" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
-        <omgdi:waypoint x="1470" y="180" />
-        <omgdi:waypoint x="1510" y="180" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
-        <omgdi:waypoint x="1560" y="220" />
-        <omgdi:waypoint x="1560" y="340" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
-        <omgdi:waypoint x="1610" y="380" />
-        <omgdi:waypoint x="1640" y="380" />
-        <omgdi:waypoint x="1640" y="205" />
-      </bpmndi:BPMNEdge>
-      <bpmndi:BPMNEdge id="Flow_Final_di" bpmnElement="Flow_Final">
-        <omgdi:waypoint x="1665" y="180" />
-        <omgdi:waypoint x="1712" y="180" />
-      </bpmndi:BPMNEdge>
+  <process id="Process_Participant_Prestador" isExecutable="false">
+    <startEvent id="Start_Prestador" name="Solicitud de cotización recibida"><outgoing>Flow_P1</outgoing><messageEventDefinition id="Start_Prestador_def" /></startEvent>
+    <manualTask id="Task_EvaluarUrgencia" name="Evaluar distancia y urgencia"><incoming>Flow_P1</incoming><outgoing>Flow_5</outgoing></manualTask>
+    <manualTask id="Task_CalcularTarifa" name="Calcular tarifa verbal empírica"><incoming>Flow_5</incoming><outgoing>Flow_6</outgoing></manualTask>
+    <manualTask id="Task_InformarCotizacion" name="Informar precio y fecha por teléfono"><incoming>Flow_6</incoming><outgoing>Flow_P2</outgoing></manualTask>
+    <eventBasedGateway id="Gateway_EsperaRespuesta"><incoming>Flow_P2</incoming><outgoing>Flow_P3</outgoing><outgoing>Flow_P4</outgoing></eventBasedGateway>
+    <intermediateCatchEvent id="Catch_Confirmacion" name="Contratación confirmada"><incoming>Flow_P3</incoming><outgoing>Flow_P6</outgoing><messageEventDefinition id="Catch_Confirmacion_def" /></intermediateCatchEvent>
+    <intermediateCatchEvent id="Timer_SinRespuesta" name="El cliente no confirma"><incoming>Flow_P4</incoming><outgoing>Flow_P5</outgoing><timerEventDefinition id="Timer_SinRespuesta_def"><timeDuration>P1D</timeDuration></timerEventDefinition></intermediateCatchEvent>
+    <endEvent id="End_SinContratacion" name="Cotización no aceptada"><incoming>Flow_P5</incoming></endEvent>
+    <manualTask id="Task_AnotarCita" name="Anotar cita en libreta o memoria"><incoming>Flow_P6</incoming><outgoing>Flow_9</outgoing></manualTask>
+    <manualTask id="Task_DesplazarseDomicilio" name="Desplazarse en camión cisterna"><incoming>Flow_9</incoming><outgoing>Flow_P7</outgoing></manualTask>
+    <manualTask id="Task_EjecutarVaciado" name="Realizar vaciado de tanque"><incoming>Flow_P7</incoming><outgoing>Flow_P8</outgoing></manualTask>
+    <manualTask id="Task_RecibirPago" name="Recibir pago sin entregar comprobante"><incoming>Flow_P8</incoming><outgoing>Flow_15</outgoing></manualTask>
+    <endEvent id="End_Prestador" name="Servicio cobrado"><incoming>Flow_15</incoming></endEvent>
+    <sequenceFlow id="Flow_P1" sourceRef="Start_Prestador" targetRef="Task_EvaluarUrgencia" />
+    <sequenceFlow id="Flow_5" sourceRef="Task_EvaluarUrgencia" targetRef="Task_CalcularTarifa" />
+    <sequenceFlow id="Flow_6" sourceRef="Task_CalcularTarifa" targetRef="Task_InformarCotizacion" />
+    <sequenceFlow id="Flow_P2" sourceRef="Task_InformarCotizacion" targetRef="Gateway_EsperaRespuesta" />
+    <sequenceFlow id="Flow_P3" sourceRef="Gateway_EsperaRespuesta" targetRef="Catch_Confirmacion" />
+    <sequenceFlow id="Flow_P4" sourceRef="Gateway_EsperaRespuesta" targetRef="Timer_SinRespuesta" />
+    <sequenceFlow id="Flow_P5" sourceRef="Timer_SinRespuesta" targetRef="End_SinContratacion" />
+    <sequenceFlow id="Flow_P6" sourceRef="Catch_Confirmacion" targetRef="Task_AnotarCita" />
+    <sequenceFlow id="Flow_9" sourceRef="Task_AnotarCita" targetRef="Task_DesplazarseDomicilio" />
+    <sequenceFlow id="Flow_P7" sourceRef="Task_DesplazarseDomicilio" targetRef="Task_EjecutarVaciado" />
+    <sequenceFlow id="Flow_P8" sourceRef="Task_EjecutarVaciado" targetRef="Task_RecibirPago" />
+    <sequenceFlow id="Flow_15" sourceRef="Task_RecibirPago" targetRef="End_Prestador" />
+  </process>
+  <bpmndi:BPMNDiagram id="BPMNDiagram_Septico">
+    <bpmndi:BPMNPlane id="BPMNPlane_Septico" bpmnElement="Collaboration_Septico">
+      <bpmndi:BPMNShape id="Participant_Cliente_di" bpmnElement="Participant_Cliente" isHorizontal="true"><omgdc:Bounds x="160" y="80" width="2490" height="190" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Cliente_di" bpmnElement="Start_Cliente"><omgdc:Bounds x="287" y="157" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="250" y="199" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_BuscarContactos_di" bpmnElement="Task_BuscarContactos"><omgdc:Bounds x="400" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_LlamarPrestador_di" bpmnElement="Task_LlamarPrestador"><omgdc:Bounds x="550" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_Responde_di" bpmnElement="Gateway_Responde" isMarkerVisible="true"><omgdc:Bounds x="730" y="150" width="50" height="50" /><bpmndi:BPMNLabel><omgdc:Bounds x="700" y="206" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_SolicitarCotizacion_di" bpmnElement="Task_SolicitarCotizacion"><omgdc:Bounds x="850" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Cotizacion_di" bpmnElement="Catch_Cotizacion"><omgdc:Bounds x="1337" y="157" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="1300" y="199" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_AceptaPrecio_di" bpmnElement="Gateway_AceptaPrecio" isMarkerVisible="true"><omgdc:Bounds x="1480" y="150" width="50" height="50" /><bpmndi:BPMNLabel><omgdc:Bounds x="1450" y="206" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_ConfirmarPalabra_di" bpmnElement="Task_ConfirmarPalabra"><omgdc:Bounds x="1600" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EsperarCisterna_di" bpmnElement="Task_EsperarCisterna"><omgdc:Bounds x="1900" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecibirVaciado_di" bpmnElement="Task_RecibirVaciado"><omgdc:Bounds x="2050" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_PagarEfectivo_di" bpmnElement="Task_PagarEfectivo"><omgdc:Bounds x="2200" y="135" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_CierreProceso_di" bpmnElement="Gateway_CierreProceso" isMarkerVisible="true"><omgdc:Bounds x="2380" y="150" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Proceso_di" bpmnElement="End_Proceso"><omgdc:Bounds x="2537" y="157" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="2500" y="199" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1"><omgdi:waypoint x="323" y="175" /><omgdi:waypoint x="400" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2"><omgdi:waypoint x="510" y="175" /><omgdi:waypoint x="550" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3"><omgdi:waypoint x="660" y="175" /><omgdi:waypoint x="730" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SiResponde_di" bpmnElement="Flow_SiResponde"><omgdi:waypoint x="780" y="175" /><omgdi:waypoint x="850" y="175" /><bpmndi:BPMNLabel><omgdc:Bounds x="819" y="159" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NoResponde_di" bpmnElement="Flow_NoResponde"><omgdi:waypoint x="755" y="150" /><omgdi:waypoint x="755" y="113" /><omgdi:waypoint x="455" y="113" /><omgdi:waypoint x="455" y="135" /><bpmndi:BPMNLabel><omgdc:Bounds x="759" y="116" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4"><omgdi:waypoint x="960" y="175" /><omgdi:waypoint x="1337" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7"><omgdi:waypoint x="1373" y="175" /><omgdi:waypoint x="1480" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_SiAcepta_di" bpmnElement="Flow_SiAcepta"><omgdi:waypoint x="1530" y="175" /><omgdi:waypoint x="1600" y="175" /><bpmndi:BPMNLabel><omgdc:Bounds x="1569" y="159" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_NoAcepta_di" bpmnElement="Flow_NoAcepta"><omgdi:waypoint x="1505" y="200" /><omgdi:waypoint x="1505" y="230" /><omgdi:waypoint x="2405" y="230" /><omgdi:waypoint x="2405" y="200" /><bpmndi:BPMNLabel><omgdc:Bounds x="1509" y="214" width="20" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8"><omgdi:waypoint x="1710" y="175" /><omgdi:waypoint x="1900" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12"><omgdi:waypoint x="2010" y="175" /><omgdi:waypoint x="2050" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13"><omgdi:waypoint x="2160" y="175" /><omgdi:waypoint x="2200" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14"><omgdi:waypoint x="2310" y="175" /><omgdi:waypoint x="2380" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_Final_di" bpmnElement="Flow_Final"><omgdi:waypoint x="2430" y="175" /><omgdi:waypoint x="2537" y="175" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Participant_Prestador_di" bpmnElement="Participant_Prestador" isHorizontal="true"><omgdc:Bounds x="160" y="330" width="2490" height="310" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Prestador_di" bpmnElement="Start_Prestador"><omgdc:Bounds x="887" y="407" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="850" y="449" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EvaluarUrgencia_di" bpmnElement="Task_EvaluarUrgencia"><omgdc:Bounds x="1000" y="385" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_CalcularTarifa_di" bpmnElement="Task_CalcularTarifa"><omgdc:Bounds x="1150" y="385" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_InformarCotizacion_di" bpmnElement="Task_InformarCotizacion"><omgdc:Bounds x="1300" y="385" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Gateway_EsperaRespuesta_di" bpmnElement="Gateway_EsperaRespuesta"><omgdc:Bounds x="1480" y="400" width="50" height="50" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Catch_Confirmacion_di" bpmnElement="Catch_Confirmacion"><omgdc:Bounds x="1637" y="407" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="1600" y="449" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Timer_SinRespuesta_di" bpmnElement="Timer_SinRespuesta"><omgdc:Bounds x="1637" y="527" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="1600" y="569" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_SinContratacion_di" bpmnElement="End_SinContratacion"><omgdc:Bounds x="1787" y="527" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="1750" y="569" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_AnotarCita_di" bpmnElement="Task_AnotarCita"><omgdc:Bounds x="1750" y="385" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_DesplazarseDomicilio_di" bpmnElement="Task_DesplazarseDomicilio"><omgdc:Bounds x="1900" y="385" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_EjecutarVaciado_di" bpmnElement="Task_EjecutarVaciado"><omgdc:Bounds x="2050" y="385" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_RecibirPago_di" bpmnElement="Task_RecibirPago"><omgdc:Bounds x="2200" y="385" width="110" height="80" /></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Prestador_di" bpmnElement="End_Prestador"><omgdc:Bounds x="2387" y="407" width="36" height="36" /><bpmndi:BPMNLabel><omgdc:Bounds x="2350" y="449" width="110" height="40" /></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_P1_di" bpmnElement="Flow_P1"><omgdi:waypoint x="923" y="425" /><omgdi:waypoint x="1000" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5"><omgdi:waypoint x="1110" y="425" /><omgdi:waypoint x="1150" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6"><omgdi:waypoint x="1260" y="425" /><omgdi:waypoint x="1300" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P2_di" bpmnElement="Flow_P2"><omgdi:waypoint x="1410" y="425" /><omgdi:waypoint x="1480" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P3_di" bpmnElement="Flow_P3"><omgdi:waypoint x="1530" y="425" /><omgdi:waypoint x="1637" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P4_di" bpmnElement="Flow_P4"><omgdi:waypoint x="1505" y="450" /><omgdi:waypoint x="1505" y="545" /><omgdi:waypoint x="1637" y="545" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P5_di" bpmnElement="Flow_P5"><omgdi:waypoint x="1673" y="545" /><omgdi:waypoint x="1787" y="545" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P6_di" bpmnElement="Flow_P6"><omgdi:waypoint x="1673" y="425" /><omgdi:waypoint x="1750" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9"><omgdi:waypoint x="1860" y="425" /><omgdi:waypoint x="1900" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P7_di" bpmnElement="Flow_P7"><omgdi:waypoint x="2010" y="425" /><omgdi:waypoint x="2050" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_P8_di" bpmnElement="Flow_P8"><omgdi:waypoint x="2160" y="425" /><omgdi:waypoint x="2200" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15"><omgdi:waypoint x="2310" y="425" /><omgdi:waypoint x="2387" y="425" /></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Llamada_di" bpmnElement="Msg_Llamada"><omgdi:waypoint x="605" y="215" /><omgdi:waypoint x="605" y="330" /><bpmndi:BPMNLabel><omgdc:Bounds x="611" y="266" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_SolicitudCotizacion_di" bpmnElement="Msg_SolicitudCotizacion"><omgdi:waypoint x="905" y="215" /><omgdi:waypoint x="905" y="407" /><bpmndi:BPMNLabel><omgdc:Bounds x="911" y="304" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Cotizacion_di" bpmnElement="Msg_Cotizacion"><omgdi:waypoint x="1355" y="385" /><omgdi:waypoint x="1355" y="193" /><bpmndi:BPMNLabel><omgdc:Bounds x="1361" y="282" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Confirmacion_di" bpmnElement="Msg_Confirmacion"><omgdi:waypoint x="1655" y="215" /><omgdi:waypoint x="1655" y="407" /><bpmndi:BPMNLabel><omgdc:Bounds x="1661" y="304" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Llegada_di" bpmnElement="Msg_Llegada"><omgdi:waypoint x="1955" y="385" /><omgdi:waypoint x="1955" y="215" /><bpmndi:BPMNLabel><omgdc:Bounds x="1961" y="293" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Vaciado_di" bpmnElement="Msg_Vaciado"><omgdi:waypoint x="2105" y="385" /><omgdi:waypoint x="2105" y="215" /><bpmndi:BPMNLabel><omgdc:Bounds x="2111" y="293" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Msg_Pago_di" bpmnElement="Msg_Pago"><omgdi:waypoint x="2255" y="215" /><omgdi:waypoint x="2255" y="385" /><bpmndi:BPMNLabel><omgdc:Bounds x="2261" y="293" width="120" height="14" /></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>
 </definitions>

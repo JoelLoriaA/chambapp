@@ -57,22 +57,25 @@ recibidas están en [cambios-pc1-pc2.md](cambios-pc1-pc2.md).
 ## 03. Casos de uso
 
 - [Actores](03-casos-de-uso/actores.md)
-- [Diagrama de casos de uso](03-casos-de-uso/diagrama-casos-de-uso.png)
+- [Diagrama de casos de uso](03-casos-de-uso/diagrama-casos-de-uso.png) (fuente: [diagrama-casos-de-uso.puml](03-casos-de-uso/diagrama-casos-de-uso.puml))
 
 | Código | Nombre | Actor principal |
 |--------|--------|-----------------|
 | [CU-01](03-casos-de-uso/CU-01-publicar-solicitud-de-servicio.md) | Publicar solicitud de servicio | Cliente |
 | [CU-02](03-casos-de-uso/CU-02-registrar-perfil-de-prestador.md) | Registrar perfil de prestador | Prestador de Servicio |
 | [CU-03](03-casos-de-uso/CU-03-responder-a-solicitud-disponible.md) | Responder a solicitud disponible | Prestador de Servicio |
-| [CU-04](03-casos-de-uso/CU-04-seleccionar-y-confirmar-prestador.md) | Seleccionar y confirmar prestador | Cliente |
+| [CU-04](03-casos-de-uso/CU-04-contratar-prestador.md) | Contratar prestador | Cliente |
 | [CU-05](03-casos-de-uso/CU-05-seguir-estado-del-servicio.md) | Seguir estado del servicio | Cliente, Prestador de Servicio |
 | [CU-06](03-casos-de-uso/CU-06-calificar-servicio-recibido.md) | Calificar servicio recibido | Cliente |
-| [CU-07](03-casos-de-uso/CU-07-consultar-comisiones-y-comprobantes.md) | Consultar comisiones y comprobantes | Administrador de la Plataforma |
+| [CU-07](03-casos-de-uso/CU-07-consultar-comisiones.md) | Consultar comisiones | Administrador de la Plataforma |
 | [CU-08](03-casos-de-uso/CU-08-registrar-cuenta-de-cliente.md) | Registrar cuenta de cliente | Cliente |
 | [CU-09](03-casos-de-uso/CU-09-iniciar-sesion.md) | Iniciar sesión | Cliente, Prestador de Servicio, Administrador de la Plataforma |
 | [CU-10](03-casos-de-uso/CU-10-verificar-prestador.md) | Verificar prestador | Administrador de la Plataforma |
 | [CU-11](03-casos-de-uso/CU-11-mantener-categorias-de-servicio.md) | Mantener categorías de servicio | Administrador de la Plataforma |
 | [CU-12](03-casos-de-uso/CU-12-consultar-historial-de-servicios.md) | Consultar historial de servicios | Cliente, Prestador de Servicio |
+| [CU-13](03-casos-de-uso/CU-13-consultar-comprobante-del-servicio.md) | Consultar comprobante del servicio | Cliente, Prestador de Servicio |
+| [CU-14](03-casos-de-uso/CU-14-editar-disponibilidad.md) | Editar disponibilidad | Prestador de Servicio |
+| [CU-15](03-casos-de-uso/CU-15-cancelar-servicio.md) | Cancelar servicio | Cliente, Prestador de Servicio |
 | [CU-16](03-casos-de-uso/CU-16-pagar-servicio.md) | Pagar servicio | Cliente |
 | [CU-17](03-casos-de-uso/CU-17-liquidar-ganancias-al-prestador.md) | Liquidar ganancias al prestador | Tiempo |
 
@@ -87,15 +90,18 @@ de su documento.
 | CU-01 | [CU-01-publicar-solicitud-de-servicio.feature](04-pruebas/CU-01-publicar-solicitud-de-servicio.feature) |
 | CU-02 | [CU-02-registrar-perfil-de-prestador.feature](04-pruebas/CU-02-registrar-perfil-de-prestador.feature) |
 | CU-03 | [CU-03-responder-a-solicitud-disponible.feature](04-pruebas/CU-03-responder-a-solicitud-disponible.feature) |
-| CU-04 | [CU-04-seleccionar-y-confirmar-prestador.feature](04-pruebas/CU-04-seleccionar-y-confirmar-prestador.feature) |
+| CU-04 | [CU-04-contratar-prestador.feature](04-pruebas/CU-04-contratar-prestador.feature) |
 | CU-05 | [CU-05-seguir-estado-del-servicio.feature](04-pruebas/CU-05-seguir-estado-del-servicio.feature) |
 | CU-06 | [CU-06-calificar-servicio-recibido.feature](04-pruebas/CU-06-calificar-servicio-recibido.feature) |
-| CU-07 | [CU-07-consultar-comisiones-y-comprobantes.feature](04-pruebas/CU-07-consultar-comisiones-y-comprobantes.feature) |
+| CU-07 | [CU-07-consultar-comisiones.feature](04-pruebas/CU-07-consultar-comisiones.feature) |
 | CU-08 | [CU-08-registrar-cuenta-de-cliente.feature](04-pruebas/CU-08-registrar-cuenta-de-cliente.feature) |
 | CU-09 | [CU-09-iniciar-sesion.feature](04-pruebas/CU-09-iniciar-sesion.feature) |
 | CU-10 | [CU-10-verificar-prestador.feature](04-pruebas/CU-10-verificar-prestador.feature) |
 | CU-11 | [CU-11-mantener-categorias-de-servicio.feature](04-pruebas/CU-11-mantener-categorias-de-servicio.feature) |
 | CU-12 | [CU-12-consultar-historial-de-servicios.feature](04-pruebas/CU-12-consultar-historial-de-servicios.feature) |
+| CU-13 | [CU-13-consultar-comprobante-del-servicio.feature](04-pruebas/CU-13-consultar-comprobante-del-servicio.feature) |
+| CU-14 | [CU-14-editar-disponibilidad.feature](04-pruebas/CU-14-editar-disponibilidad.feature) |
+| CU-15 | [CU-15-cancelar-servicio.feature](04-pruebas/CU-15-cancelar-servicio.feature) |
 | CU-16 | [CU-16-pagar-servicio.feature](04-pruebas/CU-16-pagar-servicio.feature) |
 | CU-17 | [CU-17-liquidar-ganancias-al-prestador.feature](04-pruebas/CU-17-liquidar-ganancias-al-prestador.feature) |
 

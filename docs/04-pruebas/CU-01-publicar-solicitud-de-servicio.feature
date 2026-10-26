@@ -1,50 +1,83 @@
 Feature: CU-01 — Publicar solicitud de servicio
 
-  Scenario: Flujo Principal — Cliente publica una solicitud con tarifa estimada
-    Given Andrea Chaves Rojas es una Cliente con el formulario de solicitud abierto
-    And la tarifa estimada configurada para "Reparación de urgencia" en Cartago es "₡20 000 a ₡30 000"
-    And Jorge Brenes Campos tiene un perfil activo en la categoría "Reparación de urgencia" con zona de cobertura "Cartago, Paraíso y Oreamuno"
-    When Andrea selecciona la categoría "Reparación de urgencia"
-    And indica la ubicación "Cartago, 100 m sur de la Basílica de los Ángeles"
+  Background:
+    Given Andrea Chaves Rojas es una Cliente con una sesión iniciada
+    And existen las categorías activas:
+      | Categoría                  | Tarifa mínima | Tarifa máxima |
+      | Limpieza de tanque séptico | ₡60 000       | ₡120 000      |
+      | Flete                      | ₡25 000       | ₡50 000       |
+      | Reparación de urgencia     | ₡20 000       | ₡45 000       |
+    And Andrea tiene registradas la tarjeta Visa terminada en 4821 y la tarjeta Mastercard terminada en 7710
+    And el procesador de pagos simulado aprueba las reservas de la tarjeta Visa terminada en 4821 y rechaza las de la tarjeta Mastercard terminada en 7710
+
+  Scenario: Flujo Principal — Cliente publica una solicitud con pago con tarjeta
+    Given Jorge Brenes Campos tiene un perfil activo en la categoría "Reparación de urgencia" con zona de cobertura "Cartago, Paraíso y Oreamuno"
+    When Andrea selecciona la opción de publicar una nueva solicitud
+    Then el sistema muestra las categorías "Limpieza de tanque séptico", "Flete" y "Reparación de urgencia"
+    When Andrea elige la categoría "Reparación de urgencia"
+    Then en menos de 3 segundos el sistema muestra el rango de tarifa estimada "₡20 000 a ₡45 000"
+    When indica la ubicación "Cartago, 100 m sur de la Basílica de los Ángeles"
     And describe "Fuga de agua en la tubería del baño"
+    And elige pagar con la tarjeta Visa terminada en 4821
     And confirma la publicación
-    Then la solicitud SOL-0217 queda registrada en estado "Pendiente" con la categoría "Reparación de urgencia", la ubicación "Cartago, 100 m sur de la Basílica de los Ángeles" y la descripción "Fuga de agua en la tubería del baño"
-    And Andrea vio el rango de tarifa estimada "₡20 000 a ₡30 000" antes de confirmar, en menos de 3 segundos después de ingresar la ubicación
-    And Andrea ve la confirmación de la publicación con el estado "Pendiente"
+    Then el sistema solicita una reserva de ₡45 000 en la tarjeta Visa terminada en 4821 y la reserva se aprueba
+    And la solicitud SOL-0217 queda registrada en estado "Pendiente", asociada a la cuenta de Andrea, con la categoría "Reparación de urgencia", la ubicación "Cartago, 100 m sur de la Basílica de los Ángeles", la descripción "Fuga de agua en la tubería del baño" y el pago con la tarjeta Visa terminada en 4821
+    And Andrea ve la confirmación de la publicación con el estado "Pendiente" y el rango "₡20 000 a ₡45 000"
     And la solicitud SOL-0217 es visible para Jorge Brenes Campos en menos de 30 segundos después de confirmarse
     And Jorge ve la zona "Cartago" pero no la ubicación exacta de la solicitud
 
   Scenario: FA-01a — Falta la categoría al confirmar la publicación
-    Given Andrea Chaves Rojas es una Cliente con el formulario de solicitud abierto
-    And indicó la ubicación "Turrialba centro" y la descripción "Traslado de un sofá y una refrigeradora"
-    And no seleccionó ninguna categoría
+    Given Andrea indicó la ubicación "Turrialba centro", describió "Traslado de un sofá y una refrigeradora" y eligió pagar en efectivo
+    And no eligió ninguna categoría
     When confirma la publicación
     Then el sistema no permite confirmar la solicitud
-    And el sistema informa que falta definir la categoría
+    And el sistema informa que falta la categoría
     And no se registra ninguna solicitud
 
   Scenario: FA-01b — Falta la ubicación al confirmar la publicación
-    Given Andrea Chaves Rojas es una Cliente con el formulario de solicitud abierto
-    And seleccionó la categoría "Flete" y describió "Traslado de un sofá y una refrigeradora"
+    Given Andrea eligió la categoría "Flete", describió "Traslado de un sofá y una refrigeradora" y eligió pagar en efectivo
     And no indicó ninguna ubicación
     When confirma la publicación
     Then el sistema no permite confirmar la solicitud
-    And el sistema informa que falta definir la ubicación
+    And el sistema informa que falta la ubicación
     And no se registra ninguna solicitud
 
-  Scenario: FA-02 — Cliente cambia la ubicación después de ver la tarifa
-    Given Andrea Chaves Rojas es una Cliente con el formulario de solicitud abierto
-    And la tarifa estimada configurada para "Flete" en Turrialba centro es "₡35 000 a ₡50 000" y en Paraíso centro es "₡28 000 a ₡40 000"
-    And seleccionó la categoría "Flete", indicó la ubicación "Turrialba centro" y ve el rango "₡35 000 a ₡50 000"
-    When Andrea cambia la ubicación a "Paraíso centro"
-    Then el sistema muestra el rango de tarifa estimada actualizado "₡28 000 a ₡40 000" en menos de 3 segundos
-    And la categoría sigue siendo "Flete"
-    And el campo de descripción está disponible para completarse
+  Scenario: FA-01c — Falta el método de pago al confirmar la publicación
+    Given Andrea eligió la categoría "Flete", indicó la ubicación "Turrialba centro" y describió "Traslado de un sofá y una refrigeradora"
+    And no eligió ningún método de pago
+    When confirma la publicación
+    Then el sistema no permite confirmar la solicitud
+    And el sistema informa que falta el método de pago
+    And no se registra ninguna solicitud
+
+  Scenario: FA-02 — Cliente cambia la categoría después de ver la tarifa
+    Given Andrea eligió la categoría "Flete" y ve el rango "₡25 000 a ₡50 000"
+    When cambia la categoría a "Limpieza de tanque séptico"
+    Then en menos de 3 segundos el sistema muestra el rango de tarifa estimada "₡60 000 a ₡120 000"
+    And Andrea puede continuar con la ubicación
 
   Scenario: FA-03 — Cliente cancela la publicación antes de confirmarla
-    Given Andrea Chaves Rojas es una Cliente con el formulario de solicitud abierto
-    And seleccionó la categoría "Reparación de urgencia" e indicó la ubicación "Cartago, 100 m sur de la Basílica de los Ángeles"
+    Given Andrea eligió la categoría "Reparación de urgencia" e indicó la ubicación "Cartago, 100 m sur de la Basílica de los Ángeles"
     When cancela la publicación antes de confirmarla
     Then el sistema no registra ninguna solicitud
-    And Andrea no tiene ninguna solicitud en estado "Pendiente"
+    And Andrea no tiene ninguna solicitud nueva en estado "Pendiente"
     And ningún prestador recibe notificación
+
+  Scenario: FA-04 — Cliente publica una solicitud con pago en efectivo
+    Given Andrea eligió la categoría "Flete", indicó la ubicación "Turrialba centro" y describió "Traslado de un sofá y una refrigeradora"
+    When elige pagar en efectivo
+    And confirma la publicación
+    Then el sistema no solicita ninguna reserva al procesador de pagos
+    And la solicitud SOL-0245 queda registrada en estado "Pendiente" con pago en efectivo
+    And Andrea ve la confirmación de la publicación con el rango "₡25 000 a ₡50 000"
+
+  Scenario: FA-05 — La reserva es rechazada y la Cliente elige otra tarjeta
+    Given Andrea eligió la categoría "Reparación de urgencia", indicó la ubicación "Cartago, 100 m sur de la Basílica de los Ángeles" y describió "Fuga de agua en la tubería del baño"
+    When elige pagar con la tarjeta Mastercard terminada en 7710
+    And confirma la publicación
+    Then la reserva de ₡45 000 en la tarjeta Mastercard terminada en 7710 es rechazada
+    And el sistema no publica la solicitud
+    And el sistema informa que la tarjeta fue rechazada y ofrece elegir otra tarjeta registrada o el pago en efectivo
+    When selecciona la tarjeta Visa terminada en 4821
+    Then la reserva de ₡45 000 en la tarjeta Visa terminada en 4821 se aprueba
+    And la solicitud queda registrada en estado "Pendiente" con pago con la tarjeta Visa terminada en 4821
