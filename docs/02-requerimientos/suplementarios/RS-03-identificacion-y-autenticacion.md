@@ -9,7 +9,7 @@
 
 ## Estatus
 
-Propuesto
+Aceptado
 
 ## Contexto
 

@@ -52,7 +52,7 @@ recibidas están en [cambios-pc1-pc2.md](cambios-pc1-pc2.md).
 |--------|--------|------------------|---------|
 | [RS-01](02-requerimientos/suplementarios/RS-01-disponibilidad-operativa-de-la-plataforma.md) | Disponibilidad operativa de la plataforma | Fiabilidad, disponibilidad | Deprecado |
 | [RS-02](02-requerimientos/suplementarios/RS-02-privacidad-y-retencion-de-contacto-hasta-confirmacion.md) | Privacidad y retención de contacto hasta confirmación | Funcionalidad, seguridad | Aceptado |
-| [RS-03](02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md) | Identificación y autenticación de clientes y prestadores | Funcionalidad, seguridad | Propuesto |
+| [RS-03](02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md) | Identificación y autenticación de clientes y prestadores | Funcionalidad, seguridad | Aceptado |
 
 ## 03. Casos de uso
 
