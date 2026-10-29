@@ -8,6 +8,8 @@ Permite al Cliente y al Prestador de Servicio que participaron en un servicio co
 
 Atiende el requerimiento funcional [RF-08](../02-requerimientos/funcionales/RF-08-generar-comprobante-del-servicio.md) (Generar comprobante del servicio, Problema 2).
 
+Issue de construcción: [#23](https://github.com/JoelLoriaA/chambapp-if6100/issues/23).
+
 ## Actores
 - **Primarios**: Cliente, Prestador de Servicio
 - **Secundarios**: Ninguno

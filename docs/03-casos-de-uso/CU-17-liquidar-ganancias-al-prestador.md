@@ -10,6 +10,8 @@ El flujo principal describe la liquidación de un Prestador de Servicio; el sist
 
 Atiende el requerimiento funcional [RF-17](../02-requerimientos/funcionales/RF-17-liquidar-ganancias-al-prestador.md) (Liquidar ganancias al prestador, Problema 4).
 
+Issue de construcción: [#27](https://github.com/JoelLoriaA/chambapp-if6100/issues/27).
+
 ## Actores
 - **Primarios**: Tiempo (cierre semanal del lunes a las 4:00 a. m.)
 - **Secundarios**: Procesador de pagos (sistema externo), Prestador de Servicio

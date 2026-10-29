@@ -8,6 +8,8 @@ Permite al Prestador de Servicio con perfil activo cambiar su disponibilidad hor
 
 Atiende el requerimiento funcional [RF-02](../02-requerimientos/funcionales/RF-02-registrar-perfil-de-prestador.md) (Registrar perfil de prestador, Problema 1).
 
+Issue de construcción: [#24](https://github.com/JoelLoriaA/chambapp-if6100/issues/24).
+
 ## Actores
 - **Primarios**: Prestador de Servicio
 - **Secundarios**: Ninguno

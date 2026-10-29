@@ -8,6 +8,8 @@ Permite al Administrador de la Plataforma revisar los perfiles de Prestador de S
 
 Atiende el requerimiento funcional [RF-11](../02-requerimientos/funcionales/RF-11-verificar-prestador.md) (Verificar prestador, Problema 1).
 
+Issue de construcción: [#20](https://github.com/JoelLoriaA/chambapp-if6100/issues/20).
+
 ## Actores
 - **Primarios**: Administrador de la Plataforma
 - **Secundarios**: Prestador de Servicio (recibe el resultado de la verificación)

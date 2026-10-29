@@ -8,6 +8,8 @@ Permite que una persona cree su cuenta de Cliente indicando su nombre completo, 
 
 Atiende el requerimiento funcional [RF-09](../02-requerimientos/funcionales/RF-09-registrar-cuenta-de-cliente.md) (Registrar cuenta de cliente, Problema 1).
 
+Issue de construcción: [#18](https://github.com/JoelLoriaA/chambapp-if6100/issues/18).
+
 ## Actores
 - **Primarios**: Cliente
 - **Secundarios**: Ninguno

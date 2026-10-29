@@ -10,6 +10,8 @@ En este documento, **el usuario** designa a cualquiera de los tres actores prima
 
 Atiende el requerimiento funcional [RF-10](../02-requerimientos/funcionales/RF-10-iniciar-sesion.md) (Iniciar sesión, Problema 1).
 
+Issue de construcción: [#19](https://github.com/JoelLoriaA/chambapp-if6100/issues/19).
+
 ## Actores
 - **Primarios**: Cliente, Prestador de Servicio, Administrador de la Plataforma
 - **Secundarios**: Ninguno

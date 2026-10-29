@@ -8,6 +8,8 @@ Permite al Prestador de Servicio con perfil activo recibir la notificación de u
 
 Atiende los requerimientos funcionales [RF-03](../02-requerimientos/funcionales/RF-03-notificar-solicitudes-a-prestadores-disponibles.md) (Notificar solicitudes a prestadores disponibles, Problema 1), [RF-04](../02-requerimientos/funcionales/RF-04-mostrar-tarifa-estimada.md) (Mostrar tarifa estimada, Problema 2) y [RF-15](../02-requerimientos/funcionales/RF-15-responder-a-solicitud-de-servicio.md) (Responder a solicitud de servicio, Problema 1 y Problema 2).
 
+Issue de construcción: [#13](https://github.com/JoelLoriaA/chambapp-if6100/issues/13).
+
 ## Actores
 - **Primarios**: Prestador de Servicio
 - **Secundarios**: Cliente (recibe la respuesta)

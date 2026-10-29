@@ -8,6 +8,8 @@ Permite al Cliente comparar a los prestadores que respondieron a su solicitud, c
 
 Atiende el requerimiento funcional [RF-05](../02-requerimientos/funcionales/RF-05-contratar-prestador.md) (Contratar prestador, Problema 3).
 
+Issue de construcción: [#14](https://github.com/JoelLoriaA/chambapp-if6100/issues/14).
+
 ## Actores
 - **Primarios**: Cliente
 - **Secundarios**: Prestador de Servicio
