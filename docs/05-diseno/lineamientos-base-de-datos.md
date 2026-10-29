@@ -41,8 +41,8 @@ Regla: usar los tipos de datos exactos de PostgreSQL para evitar errores de prec
 - Datos sensibles (RS-03): la contraseña de la cuenta se guarda únicamente como un *hash* (BCrypt). Los datos de la tarjeta nunca se guardan en la base de datos; solo se guarda la referencia que devuelve el procesador de pagos.
 
 Ejemplo 1 (tabla de configuración, CU-11): es la migración 001 que ya está en el repositorio.
-```
-sql
+
+```sql
 CREATE TABLE categoria_servicio (
 id                  UUID           NOT NULL DEFAULT gen_random_uuid(),
 nombre              VARCHAR(80)    NOT NULL,
@@ -60,8 +60,8 @@ CONSTRAINT ck_categoria_servicio_porcentaje_comision CHECK (porcentaje_comision 
 
 **Ejemplo 2 (tabla transaccional, CU-04 y CU-05):** el servicio nace cuando el Cliente contrata a un prestador (CU-04) y su estado cambia en cada etapa (CU-05). Los estados son los que define el [RF-06](../02-requerimientos/funcionales/RF-06-registrar-y-mostrar-estado-del-servicio.md). Las columnas están resumidas para mostrar las reglas.
 
-```
-sql
+```sql
+
 CREATE TABLE servicio (
 id             UUID           NOT NULL DEFAULT gen_random_uuid(),
 solicitud_id   UUID           NOT NULL,
