@@ -24,5 +24,21 @@ Toda la documentación del proyecto está en [`docs/`](docs/README.md).
 
 ## Cómo levantar el proyecto
 
-Pendiente. Se documenta junto con la configuración inicial de la base de
-datos, el backend y el frontend.
+La guía completa, con los requisitos, los problemas frecuentes y cómo verificar
+cada parte, está en
+[docs/06-configuracion/ambiente-de-desarrollo.md](docs/06-configuracion/ambiente-de-desarrollo.md).
+En resumen:
+
+| Parte | Tecnología | Cómo se levanta |
+|-------|------------|-----------------|
+| Base de datos | PostgreSQL 16 con migraciones de Liquibase | `docker compose up -d` desde la raíz |
+| Backend | Spring Boot 4.1, Java 26 y Gradle | `./gradlew bootRun` desde `backend/` |
+| Frontend | Ver la guía | Ver la guía |
+
+1. Copie `.env.example` como `.env` y complete `DB_PASSWORD` y `JWT_SECRET`
+   (paso 2 de la guía).
+2. Levante la base de datos con Docker o con PostgreSQL instalado localmente
+   (paso 3).
+3. Levante el backend y abra
+   [http://localhost:8080/api/public/salud](http://localhost:8080/api/public/salud):
+   debe responder `"estado": "OK"` con tres categorías activas.
