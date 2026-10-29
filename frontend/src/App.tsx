@@ -1,1 +1,3 @@
-export const App = () => <h1>ChambApp</h1>;
+import { InicioPage } from '@/pages/InicioPage/InicioPage';
+
+export const App = () => <InicioPage />;
