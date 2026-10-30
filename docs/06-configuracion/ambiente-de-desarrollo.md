@@ -27,7 +27,7 @@ La base de datos se puede levantar de dos formas, con los mismos datos de conexi
 | IntelliJ IDEA | 2026.1 o superior (Community o Ultimate), con soporte para Java 26 | Abrir y ejecutar el backend |
 | Docker Desktop | 4.30 o superior, con WSL 2 en Windows | Opción A de base de datos |
 | PostgreSQL | 16 | Opción B de base de datos, solo si no se usa Docker |
-| Node.js | 20 LTS o superior | Frontend |
+| Node.js | 22.12 o superior (también sirve 20.19 o superior) | Frontend |
 
 No hace falta instalar Gradle: el repositorio incluye el *wrapper* (`gradlew` y `gradlew.bat`), que descarga la versión correcta la primera vez. Si `JAVA_HOME` apunta a otra versión de Java, Gradle usa igual el JDK 26 que encuentre instalado, porque el proyecto lo declara como *toolchain*.
 
@@ -173,7 +173,38 @@ Con la opción B, se ejecuta la misma consulta desde `psql` o pgAdmin.
 
 ### Paso 6: Levantar el frontend
 
-<!-- Pendiente: pasos para instalar dependencias, levantar el frontend y verificar que muestra la respuesta de /api/public/salud. -->
+Con el backend corriendo (paso 5), en otra terminal desde la raíz del repositorio:
+
+```powershell
+cd frontend
+copy .env.example .env.local
+npm install
+npm run dev
+```
+
+En Git Bash, macOS o Linux:
+
+```bash
+cd frontend
+cp .env.example .env.local
+npm install
+npm run dev
+```
+
+`VITE_API_URL`, en `.env.local`, indica dónde está el backend. Si el backend corre en otro puerto, cámbielo ahí y reinicie `npm run dev`.
+
+El frontend corre siempre en el puerto 5173, porque es el único origen que el backend acepta por CORS (`FRONTEND_URL`). Si ese puerto está ocupado, `npm run dev` se detiene con un error en lugar de usar otro puerto.
+
+Abra [http://localhost:5173](http://localhost:5173). La página debe mostrar "Estado del backend: OK" y "Categorías activas: 3", que es la respuesta de `GET /api/public/salud`. Eso confirma que el frontend llega al backend y el backend a la base de datos. Si se detiene el backend y se recarga la página, debe mostrar "No se pudo conectar con el servidor".
+
+Para verificar los tipos y las convenciones del frontend:
+
+```bash
+npm run build
+npm run lint
+```
+
+Ambos deben terminar sin errores.
 
 ### Paso 7: Verificar el backend completo
 
@@ -207,3 +238,6 @@ Este comando corre Checkstyle, las pruebas unitarias de los *handlers* y las pru
 | `Cannot find a Java installation matching languageVersion=26` | No hay un JDK 26 instalado | Instale el JDK 26 (por ejemplo, desde `File` > `Project Structure` > `SDKs` > `Download JDK` en IntelliJ) y configúrelo en `Project Structure` |
 | `Failed to clean up stale outputs` o `Unable to delete directory ...\build` | La carpeta del repositorio está dentro de OneDrive, que bloquea los archivos de `build/` mientras se sincronizan | Ejecute `.\gradlew.bat --stop`, borre `backend/build/` y vuelva a compilar. La solución definitiva es clonar el repositorio fuera de OneDrive, por ejemplo en `C:\dev\` |
 | El navegador muestra un error de CORS al llamar al backend desde el frontend | El frontend corre en un origen distinto de `FRONTEND_URL` | Ajuste `FRONTEND_URL` en `.env` al origen exacto del frontend y reinicie el backend |
+| La página muestra "No se pudo conectar con el servidor" | El backend no está corriendo o `VITE_API_URL` apunta a otro puerto | Levante el backend (paso 4) y revise `VITE_API_URL` en `frontend/.env.local`; después reinicie `npm run dev` |
+| `npm run dev` falla con `Port 5173 is already in use` | Otro proceso, por ejemplo otro `npm run dev`, ya usa el puerto | Cierre ese proceso. No cambie el puerto: el backend solo acepta `http://localhost:5173` por CORS |
+| `npm run dev` o `npm install` fallan con un error sobre la versión de Node | La versión de Node.js es anterior a la requerida por Vite | Instale Node.js 22.12 o superior y ejecute de nuevo `npm install` |
