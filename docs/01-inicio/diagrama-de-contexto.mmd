@@ -1,0 +1,45 @@
+flowchart LR
+%% Definición de estilos para que los subgrafos sean invisibles
+    classDef invisible fill:none,stroke:none;
+
+%% Subgrafo Izquierdo
+    subgraph Izquierda
+        direction TB
+        Cliente((Cliente))
+        Tiempo((Tiempo))
+    end
+
+%% Sistema Central
+    Sistema[ChambApp]
+
+%% Subgrafo Derecho
+    subgraph Derecha
+        direction TB
+        Prestador((Prestador<br>de Servicio))
+        Admin((Administrador<br>de la Plataforma))
+        Procesador((Procesador<br>de Pagos))
+    end
+
+%% --- CONEXIONES (Solo Entradas y Salidas del Sistema) ---
+
+%% Cliente <-> Sistema
+    Cliente -- "Credenciales,<br>Solicitud,<br>Calificación" --> Sistema
+    Sistema -- "Tarifa,<br>Notificación,<br>Comprobante" --> Cliente
+
+%% Tiempo -> Sistema
+    Tiempo -- "Señal de liquidación<br>semanal" --> Sistema
+
+%% Prestador <-> Sistema
+    Prestador -- "Credenciales, Perfil,<br>Disponibilidad,<br>Tarifa, Estado del servicio" --> Sistema
+    Sistema -- "Resultado de la verificación,<br>Solicitudes,<br>Liquidación" --> Prestador
+
+%% Admin <-> Sistema
+    Admin -- "Credenciales,<br>Resultado de la verificación,<br>Rango de fechas y categoría" --> Sistema
+    Sistema -- "Pendientes,<br>Catálogo,<br>Comisiones" --> Admin
+
+%% Procesador <-> Sistema
+    Sistema -- "Solicitud de reserva,<br>Orden de cobro,<br>Orden de liberación,<br>Orden de transferencia" --> Procesador
+    Procesador -- "Referencia tarjeta,<br>Aprobación,<br>Confirmación,<br>Resultado" --> Sistema
+
+%% Aplicar estilo invisible a los subgrafos
+    class Izquierda,Derecha invisible;
