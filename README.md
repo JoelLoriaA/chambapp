@@ -33,7 +33,7 @@ En resumen:
 |-------|------------|-----------------|
 | Base de datos | PostgreSQL 16 con migraciones de Liquibase | `docker compose up -d` desde la raíz |
 | Backend | Spring Boot 4.1, Java 26 y Gradle | `./gradlew bootRun` desde `backend/` |
-| Frontend | Ver la guía | Ver la guía |
+| Frontend | React 19, TypeScript y Vite | `npm run dev` desde `frontend/` |
 
 1. Copie `.env.example` como `.env` y complete `DB_PASSWORD` y `JWT_SECRET`
    (paso 2 de la guía).
