@@ -12,6 +12,7 @@ recibidas están en [cambios-pc1-pc2.md](cambios-pc1-pc2.md).
 ## 01. Inicio
 
 - [Descripción del problema y visión del sistema](01-inicio/problema-y-vision.md)
+- [Diagrama de contexto](01-inicio/diagrama-de-contexto.md) (fuente: [diagrama-de-contexto.mmd](01-inicio/diagrama-de-contexto.mmd))
 - [Modelado BPMN y trazabilidad BPMN → RF](01-inicio/bpmn/trazabilidad-bpmn-rf.md)
 
 | Proceso | Fuente | Imagen |
@@ -109,6 +110,8 @@ de su documento.
 
 - [Arquitectura: objetivos de diseño, estilo, componentes lógicos, vista física y realización del CU-01](05-diseno/arquitectura.md)
 - [Lineamientos del backend](05-diseno/lineamientos-backend.md)
+- [Lineamientos del frontend](05-diseno/lineamientos-frontend.md)
+- [Lineamientos de la base de datos](05-diseno/lineamientos-base-de-datos.md)
 
 ## 06. Configuración
 
