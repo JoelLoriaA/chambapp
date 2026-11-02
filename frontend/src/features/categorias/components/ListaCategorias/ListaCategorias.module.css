@@ -1,0 +1,16 @@
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 2rem;
+}
+
+.tabla th,
+.tabla td {
+  border: 1px solid #d1d5db;
+  padding: 0.6rem;
+  text-align: left;
+}
+
+.tabla th {
+  background-color: #f3f4f6;
+}
