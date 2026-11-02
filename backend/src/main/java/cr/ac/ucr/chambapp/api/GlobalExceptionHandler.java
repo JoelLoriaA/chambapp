@@ -26,7 +26,7 @@ public class GlobalExceptionHandler {
                 ex.getParams().stream().map(String::valueOf).toArray(String[]::new)
         );
         LOGGER.error("Ocurrió una BusinessException", ex);
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 
     @ExceptionHandler(Throwable.class)

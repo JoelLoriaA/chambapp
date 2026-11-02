@@ -11,3 +11,8 @@ export const doGet = async <T>(url: string): Promise<T> => {
   const response = await http.get<T>(url);
   return response.data;
 };
+
+export const doPost = async <T, B>(url: string, body: B): Promise<T> => {
+  const response = await http.post<T>(url, body);
+  return response.data;
+};
