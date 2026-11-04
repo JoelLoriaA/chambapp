@@ -1,0 +1,1718 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingeniería de Contexto en ChambApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-dark: #0b0f19;
+      --card-bg: rgba(15, 23, 42, 0.75);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --accent-neon: #10b981;
+      --accent-cyan: #06b6d4;
+      --accent-purple: #8b5cf6;
+      --accent-warning: #f59e0b;
+      --accent-danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #a8b6c9;
+      --text-dim: #7c8aa3;
+      --font-title: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-code: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(6, 182, 212, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.05) 0%, transparent 60%);
+    }
+
+    .progress-bar-container {
+      width: 100%; height: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      position: fixed; top: 0; left: 0; z-index: 100;
+    }
+    .progress-bar {
+      height: 100%; width: 12.5%;
+      background: linear-gradient(90deg, var(--accent-neon), var(--accent-cyan), var(--accent-purple));
+      transition: width 0.4s ease;
+    }
+
+    .deck-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem;
+      position: relative;
+      min-height: 0;
+    }
+
+    /* Formato Panorámico Ajustado y Flexible */
+    .slide {
+      display: none;
+      width: 95vw;
+      max-width: 1300px;
+      min-height: 580px;
+      max-height: 85vh;
+      height: auto;
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 1.8rem 2.4rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 1.2rem;
+      overflow-y: auto;
+    }
+    .slide.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 0.7rem;
+      flex-shrink: 0;
+    }
+
+    h1, h2, h3 { font-family: var(--font-title); letter-spacing: -0.02em; }
+
+    /* Estilos Específicos de la Portada */
+    .cover-topbar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.82rem;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .cover-dot { color: var(--text-dim); }
+
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 2.2rem;
+      align-items: center;
+      flex: 1;
+      margin: 0.5rem 0;
+    }
+
+    .cover-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .cover-title {
+      font-size: 2.7rem;
+      line-height: 1.15;
+      color: #fff;
+      margin-bottom: 0.8rem;
+    }
+
+    .cover-title-accent {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-neon));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .cover-subtitle {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      max-width: 580px;
+    }
+
+    .stack-card {
+      margin-top: 1.2rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 0.75rem 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      width: fit-content;
+    }
+
+    .cover-right {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      justify-content: center;
+    }
+
+    .cover-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 0.85rem 1.1rem;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .cover-card:hover {
+      background: rgba(255, 255, 255, 0.05);
+      transform: translateX(4px);
+    }
+
+    .cover-card-label { margin-bottom: 0.2rem; }
+    .cover-card-value { color: #fff; font-weight: 700; font-size: 0.95rem; }
+    .cover-card-sub { color: var(--text-dim); font-size: 0.78rem; margin-top: 0.15rem; }
+
+    .cover-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-code);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      padding-top: 0.6rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    .cover-footer-tag {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      color: var(--text-muted);
+    }
+
+    /* Grids & Cards */
+    .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: stretch; }
+    .grid-3col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9rem; align-items: stretch; }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 1rem 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 0.4rem;
+      transition: all 0.25s ease;
+    }
+    .glass-card:hover {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+      border-color: rgba(6, 182, 212, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .card-title {
+      font-weight: 700; color: #fff; margin-bottom: 0.35rem;
+      font-size: 0.95rem; display: flex; align-items: center; gap: 0.4rem;
+    }
+
+    .code-box {
+      background: #050811;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 8px;
+      padding: 0.7rem 0.9rem;
+      font-family: var(--font-code);
+      font-size: 0.8rem; color: #a7f3d0; line-height: 1.45;
+    }
+
+    .tools-table-wrapper {
+      overflow-x: auto;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      background: rgba(5, 8, 17, 0.6);
+    }
+    .tools-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; text-align: left; }
+    .tools-table th {
+      background: rgba(255, 255, 255, 0.06); color: var(--accent-cyan);
+      font-family: var(--font-title); padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .tools-table td {
+      padding: 0.6rem 0.85rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      color: var(--text-muted); vertical-align: top;
+    }
+
+    .callout-warning {
+      background: rgba(245, 158, 11, 0.08);
+      border-left: 3px solid var(--accent-warning);
+      padding: 0.6rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      color: var(--accent-warning);
+    }
+    .callout-success {
+      background: rgba(16, 185, 129, 0.08);
+      border-left: 3px solid var(--accent-neon);
+      padding: 0.6rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      color: #6ee7b7;
+    }
+
+    .mcp-flow-grid {
+      display: grid;
+      grid-template-columns: 1fr 40px 1.2fr 40px 1fr;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 1rem;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .mcp-node {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 0.7rem;
+      text-align: center;
+    }
+    .mcp-node-title {
+      font-size: 0.72rem; font-family: var(--font-code); font-weight: 600;
+      text-transform: uppercase; margin-bottom: 0.2rem;
+    }
+    .mcp-node-desc { font-size: 0.8rem; color: #fff; font-weight: 600; }
+    .mcp-connector { text-align: center; color: var(--accent-cyan); font-size: 1.1rem; }
+
+    .card-note {
+      font-size: 0.76rem; color: var(--text-dim);
+      margin-top: 0.4rem; padding-top: 0.4rem;
+      border-top: 1px dashed rgba(255,255,255,0.08);
+    }
+
+    /* Badges */
+    .badge-container { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .badge {
+      font-family: var(--font-code);
+      font-size: 0.72rem;
+      padding: 0.22rem 0.7rem;
+      border-radius: 50px;
+      text-transform: uppercase;
+      font-weight: 600; letter-spacing: 0.05em;
+    }
+    .badge-green { background: rgba(16, 185, 129, 0.15); color: var(--accent-neon); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-cyan  { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); border: 1px solid rgba(6, 182, 212, 0.3); }
+    .badge-purple{ background: rgba(139, 92, 246, 0.15); color: var(--accent-purple); border: 1px solid rgba(139, 92, 246, 0.3); }
+    .badge-warning{ background: rgba(245, 158, 11, 0.15); color: var(--accent-warning); border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    /* Barra de Navegación */
+    .nav-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.6rem 2.5rem 1rem 2.5rem; flex-shrink: 0;
+    }
+    .slide-counter {
+      font-family: var(--font-code); font-size: 0.85rem;
+      color: var(--text-dim); letter-spacing: 0.05em;
+    }
+    .nav-buttons { display: flex; gap: 0.5rem; }
+    .btn-nav {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-main);
+      padding: 0.5rem 1rem;
+      border-radius: 8px; cursor: pointer;
+      font-family: var(--font-body); font-size: 0.88rem; font-weight: 500;
+      transition: all 0.2s ease;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .btn-nav:hover:not(:disabled) {
+      background: rgba(6, 182, 212, 0.2);
+      border-color: var(--accent-cyan); color: #fff;
+    }
+    .btn-nav:disabled { opacity: 0.3; cursor: not-allowed; }
+  
+
+    /* Parte 2: elementos adicionales */
+    .code-box { white-space: pre-wrap; }
+    .pipeline {
+      display: grid;
+      grid-template-columns: 1fr 28px 1fr 28px 1fr 28px 1fr 28px 1.2fr;
+      align-items: stretch;
+      gap: 0.3rem;
+    }
+    .pipe-node {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 0.7rem 0.6rem;
+      text-align: center;
+      display: flex; flex-direction: column; justify-content: center; gap: 0.25rem;
+    }
+    .pipe-node.final { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.08); }
+    .pipe-title { font-family: var(--font-code); font-size: 0.78rem; font-weight: 600; color: #fff; }
+    .pipe-desc { font-size: 0.72rem; color: var(--text-muted); line-height: 1.35; }
+    .pipe-arrow { display: flex; align-items: center; justify-content: center; color: var(--accent-cyan); }
+
+    .lead { font-size: 1.05rem; line-height: 1.5; color: var(--text-muted); }
+    .lead strong { color: #fff; }
+    .big-quote {
+      font-family: var(--font-title); font-size: 1.6rem; line-height: 1.25; color: #fff;
+      border-left: 4px solid var(--accent-neon); padding-left: 1rem;
+    }
+    .card-text { font-size: 0.8rem; color: var(--text-muted); line-height: 1.45; }
+    .card-text strong { color: #fff; }
+    .card-text code, .tools-table code, .lead code { font-family: var(--font-code); font-size: 0.92em; color: #a7f3d0; }
+
+    .level-num {
+      font-family: var(--font-code); font-size: 0.7rem; text-transform: uppercase;
+      letter-spacing: 0.06em; font-weight: 600;
+    }
+    .flow-lanes { display: grid; grid-template-columns: 110px 1fr; gap: 0.5rem; align-items: stretch; }
+    .lane-label {
+      font-family: var(--font-code); font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+      display: flex; align-items: center; justify-content: center; border-radius: 10px; text-align: center;
+    }
+    .lane-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+    .step {
+      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px; padding: 0.6rem 0.75rem; font-size: 0.78rem; color: var(--text-muted);
+    }
+    .step strong { color: #fff; display: block; font-size: 0.82rem; margin-bottom: 0.15rem; }
+    .step.control { border-color: rgba(245, 158, 11, 0.45); }
+
+    .notes-panel {
+      display: none;
+      position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%);
+      width: min(1000px, 92vw); max-height: 30vh; overflow-y: auto;
+      background: rgba(5, 8, 17, 0.96); border: 1px solid rgba(6, 182, 212, 0.4);
+      border-radius: 12px; padding: 0.8rem 1rem; z-index: 200;
+      font-size: 0.85rem; line-height: 1.5; color: var(--text-muted);
+    }
+    .notes-panel.visible { display: block; }
+    .notes-panel b { color: var(--accent-cyan); font-family: var(--font-code); font-size: 0.75rem; text-transform: uppercase; }
+    .slide-notes { display: none; }
+
+
+    /* ===== Lienzo fijo de 1280x720 que se escala a cualquier pantalla ===== */
+    .deck-container { padding: 0.8rem; overflow: hidden; }
+    .stage-wrap { position: relative; flex-shrink: 0; }
+    .stage { position: absolute; top: 0; left: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
+    .stage .slide {
+      position: absolute; inset: 0;
+      width: 1280px; height: 720px;
+      max-width: none; max-height: none; min-height: 0;
+      overflow: hidden;
+    }
+
+    /* ===== Separadores de parte ===== */
+    .slide-divider { align-items: center; justify-content: center !important; text-align: center; gap: 1.1rem !important; }
+    .divider-num {
+      font-family: var(--font-code); font-size: 0.95rem; font-weight: 600; letter-spacing: 0.25em;
+      text-transform: uppercase; color: var(--accent-cyan);
+      border: 1px solid rgba(6, 182, 212, 0.35); border-radius: 50px; padding: 0.35rem 1.2rem;
+    }
+    .divider-title { font-size: 2.6rem; line-height: 1.15; max-width: 900px; }
+    .divider-sub { color: var(--text-muted); font-size: 1rem; max-width: 760px; line-height: 1.55; }
+
+    /* ===== Elementos de las partes 2 y 3 ===== */
+    .slide h2 { font-size: 1.55rem; }
+    .card-text { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; }
+    .slide-list { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; }
+    .slide-list strong, .card-text strong { color: #fff; }
+    code { font-family: var(--font-code); font-size: 0.85em; color: #a7f3d0; background: rgba(255,255,255,0.05); padding: 0.05rem 0.3rem; border-radius: 4px; }
+
+    .ab-row { display: flex; align-items: center; gap: 0.7rem; font-size: 0.84rem; color: var(--text-muted); padding: 0.35rem 0; }
+    .tag-a, .tag-b { font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+    .tag-a { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .tag-b { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+    .run-meta { font-family: var(--font-code); font-size: 0.74rem; color: var(--text-dim); text-align: right; max-width: 380px; }
+
+    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; height: 455px; }
+    .shots figure { margin: 0; display: flex; flex-direction: column; gap: 0.3rem; min-height: 0; }
+    .shots img {
+      width: 100%; flex: 1; min-height: 0; height: 100%; object-fit: cover; object-position: top;
+      border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: #050811;
+    }
+    .shots figcaption { font-size: 0.72rem; color: var(--text-dim); }
+
+    .evidence-link { font-family: var(--font-code); font-size: 0.74rem; color: var(--text-dim); }
+    .evidence-link i { color: var(--accent-cyan); margin-right: 4px; }
+
+    .danger-card { border-color: rgba(239, 68, 68, 0.3) !important; }
+    .danger-card .card-title { color: #f87171; }
+
+    .grid-4col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8rem; }
+    .stat {
+      background: linear-gradient(145deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 0.8rem 1rem; text-align: center;
+    }
+    .stat-label { font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; font-family: var(--font-code); }
+    .stat-vals { display: flex; justify-content: center; align-items: baseline; gap: 0.5rem; margin: 0.25rem 0; font-family: var(--font-title); font-weight: 700; }
+    .v-a { font-size: 1.9rem; color: #f87171; }
+    .v-b { font-size: 1.9rem; color: #34d399; }
+    .v-sep { color: var(--text-dim); font-size: 1.1rem; }
+    .stat-sub { font-size: 0.72rem; color: var(--text-muted); }
+    .tools-table td.bad { color: #fca5a5; }
+    .tools-table td.good { color: #6ee7b7; }
+
+    .concl { position: relative; padding-top: 1.4rem !important; }
+    .concl-num {
+      position: absolute; top: -12px; left: 16px; width: 28px; height: 28px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-neon)); color: #04131a;
+      font-weight: 700; display: flex; align-items: center; justify-content: center; font-family: var(--font-title);
+    }
+    .reco { gap: 0.6rem 1.2rem !important; font-size: 0.8rem; color: var(--text-muted); }
+    .reco i { color: var(--accent-neon); margin-right: 6px; width: 14px; }
+
+    .flow-img { background: #fff; border-radius: 12px; padding: 0.4rem; display: flex; align-items: center; justify-content: center; min-height: 0; overflow: hidden; }
+    .flow-img img { max-width: 100%; max-height: 560px; object-fit: contain; }
+
+    /* ===== Barra de navegación legible en pantallas grandes ===== */
+    .slide-counter { font-size: clamp(0.8rem, 0.75vw, 1.15rem); }
+    .btn-nav { font-size: clamp(0.85rem, 0.75vw, 1.15rem); }
+    .part-chip { font-size: clamp(0.72rem, 0.65vw, 1rem) !important; }
+
+    /* ===== Indicador de parte en la barra de navegación ===== */
+    .part-chips { display: flex; gap: 0.4rem; }
+    .part-chip {
+      font-family: var(--font-code); font-size: 0.72rem; padding: 0.25rem 0.7rem; border-radius: 50px;
+      border: 1px solid var(--card-border); color: var(--text-dim); cursor: pointer; background: transparent;
+    }
+    .part-chip.active { color: #04131a; background: var(--accent-cyan); border-color: var(--accent-cyan); font-weight: 600; }
+
+  </style>
+</head>
+<body>
+
+  <div class="progress-bar-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="deck-container" id="deck">
+   <div class="stage-wrap" id="stageWrap">
+    <div class="stage" id="stage">
+
+
+    <!-- ============ SLIDE 1: PORTADA ============ -->
+    <div class="slide" data-parte="1">
+      <div class="slide-notes">Presentar el tema y al grupo. Una frase de entrada: probamos con el mismo agente si darle contexto del proyecto cambia la calidad del código que genera, sobre una funcionalidad real de ChambApp (registrar y listar categorías, CU-11).</div>
+
+      <!-- Barra institucional -->
+      <div class="cover-topbar">
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+          <i class="fa-solid fa-graduation-cap" style="color: var(--accent-cyan);"></i>
+          <span style="color: #fff; font-weight: 600;">IF-6100 · Análisis y Diseño de Software</span>
+        </div>
+        <span class="cover-dot">·</span>
+        <span style="color: var(--accent-neon); font-weight: 600;">II Ciclo 2026</span>
+        <span class="cover-dot">·</span>
+        <span style="color: var(--text-muted);">UCR · Sede del Atlántico · Recinto de Paraíso</span>
+      </div>
+
+      <!-- Layout principal en 2 columnas separadas -->
+      <div class="cover-layout">
+
+        <!-- Columna izquierda: Titular y Contexto -->
+        <div class="cover-left">
+          <div class="badge-container" style="margin-bottom: 0.8rem;">
+            <span class="badge badge-cyan">Investigación IA</span>
+            <span class="badge badge-purple">ChambApp</span>
+            <span class="badge badge-green">Spec-Driven</span>
+          </div>
+
+          <h1 class="cover-title">
+            Ingeniería de Contexto<br>
+            <span class="cover-title-accent">para Agentes de IA</span>
+          </h1>
+
+          <p class="cover-subtitle">
+            Fundamentos teóricos, glosario técnico, delimitación del experimento y análisis del protocolo MCP como mecanismo estudiado en el desarrollo asistido de ChambApp.
+          </p>
+
+          <!-- Sub-card destacada de stack tecnológico -->
+          <div class="stack-card">
+            <i class="fa-solid fa-code-branch" style="color: var(--accent-neon); font-size: 1.1rem;"></i>
+            <span style="font-size: 0.82rem; color: var(--text-muted);">
+              <strong style="color: #fff;">Stack:</strong> Backend Java/Spring Boot &amp; Frontend TypeScript (React)
+            </span>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Tarjetas informativas con espaciado -->
+        <div class="cover-right">
+
+          <!-- Docente -->
+          <div class="cover-card" style="border-left: 3px solid var(--accent-purple);">
+            <div class="cover-card-label" style="color: var(--accent-purple); font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase;">
+              <i class="fa-solid fa-chalkboard-user"></i> Profesor del Curso
+            </div>
+            <div class="cover-card-value">MSc. Leonardo Camacho Navarro</div>
+          </div>
+
+          <!-- Proyecto Base -->
+          <div class="cover-card" style="border-left: 3px solid var(--accent-cyan);">
+            <div class="cover-card-label" style="color: var(--accent-cyan); font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase;">
+              <i class="fa-solid fa-cube"></i> Proyecto Base
+            </div>
+            <div class="cover-card-value">ChambApp · CU-11</div>
+            <div class="cover-card-sub">Registrar y listar categorías por administrador</div>
+          </div>
+
+          <!-- Integrantes -->
+          <div class="cover-card" style="border-left: 3px solid var(--accent-neon);">
+            <div class="cover-card-label" style="color: var(--accent-neon); font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase;">
+              <i class="fa-solid fa-users"></i> Grupo 2
+            </div>
+            <div class="cover-card-value" style="font-size:0.88rem; line-height:1.45;">Jorge Paolo Arellano Maroto<br>Emanuel Bolívar Araya Sanabria<br>Joel Loría Arcia</div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <div class="cover-footer">
+        <span><i class="fa-solid fa-keyboard" style="color: var(--accent-cyan);"></i> Navega con [←] [→] del teclado o controles inferiores</span>
+        <span class="cover-footer-tag">Universidad de Costa Rica · 2026</span>
+      </div>
+
+    </div>
+
+    <!-- ============ PARTE 1 · SEPARADOR ============ -->
+    <div class="slide slide-divider" data-parte="1">
+      <div class="slide-notes">Esta parte da el vocabulario que se usa en el resto de la presentación: qué es un agente, qué es contexto, en qué se diferencia de un prompt y qué mecanismos existen para dárselo.</div>
+      <div class="divider-num">Parte 1</div>
+      <h2 class="divider-title">Conceptos, archivos de instrucciones <span class="cover-title-accent">y MCP</span></h2>
+      <p class="divider-sub">Glosario, diferencia entre ingeniería de prompts y de contexto, punto de partida, herramientas y MCP.</p>
+      <div class="badge-container" style="justify-content:center;">
+        <span class="badge badge-green">Glosario</span>
+        <span class="badge badge-cyan">Herramientas</span>
+        <span class="badge badge-purple">MCP</span>
+      </div>
+    </div>
+
+    <!-- ============ SLIDE 2: GLOSARIO 1/3 ============ -->
+    <div class="slide" data-parte="1">
+      <div class="slide-header">
+      <div class="slide-notes">No leer las tarjetas. Lo importante: el agente no solo responde, también lee el repositorio y ejecuta comandos; y la ventana de contexto es limitada, por eso hay que elegir qué información darle. Los skills no se usaron en la prueba.</div>
+        <div>
+          <span class="badge badge-green">Glosario Técnico</span>
+          <h2 class="slide-title-header" style="margin-top: 3px;">Conceptos Base (1 / 3)</h2>
+        </div>
+      </div>
+
+      <div class="grid-3col">
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-robot" style="color: var(--accent-neon);"></i> Agente de IA</div>
+          <p style="font-size: 0.78rem;">Entidad software autónoma basada en LLM que razona, evalúa el entorno de código y ejecuta herramientas con mínima supervisión.</p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-brain" style="color: var(--accent-cyan);"></i> Modelo de Lenguaje (LLM)</div>
+          <p style="font-size: 0.78rem;">Red neuronal probabilística entrenada a gran escala que procesa tokens para predecir, completar y generar código.</p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-terminal" style="color: var(--accent-purple);"></i> Prompt</div>
+          <p style="font-size: 0.78rem;">Petición puntual en lenguaje natural enviada al modelo; requiere contexto explícito para evitar alucinaciones.</p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-layer-group" style="color: var(--accent-neon);"></i> Contexto</div>
+          <p style="font-size: 0.78rem;">Conjunto total de datos, archivos, specs y reglas entregados al LLM para resolver una tarea sin asunciones arbitrarias.</p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-window-maximize" style="color: var(--accent-cyan);"></i> Ventana de Contexto</div>
+          <p style="font-size: 0.78rem;">Límite máximo de información (en tokens) que el modelo puede procesar simultáneamente en una interacción.</p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-screwdriver-wrench" style="color: var(--accent-purple);"></i> Skill (Habilidad)</div>
+          <p style="font-size: 0.78rem;">Extensión modular (ej. <code>SKILL.md</code> o herramientas) que otorga al agente capacidad de ejecutar tests o consultar DB. <strong style="color:#fbbf24;">No utilizado en ChambApp.</strong></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SLIDE 3: GLOSARIO 2/3 ============ -->
+    <div class="slide" data-parte="1">
+      <div class="slide-header">
+      <div class="slide-notes">El AGENTS.md es el archivo que el agente lee para conocer las reglas del proyecto; lo usamos en la corrida B. MCP lo estudiamos pero no lo implementamos. Si preguntan por alucinación: en la prueba no hubo alucinaciones en sentido estricto; los errores de la corrida A fueron decisiones contrarias a los lineamientos.</div>
+        <div>
+          <span class="badge badge-green">Glosario Técnico</span>
+          <h2 class="slide-title-header" style="margin-top: 3px;">Conceptos Base (2 / 3)</h2>
+        </div>
+      </div>
+
+      <div class="grid-3col">
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-sitemap" style="color: var(--accent-neon);"></i> Ingeniería de Contexto</div>
+          <p style="font-size: 0.78rem;">Práctica metódica de estructurar el entorno de conocimiento (<code>AGENTS.md</code>, specs, reglas) para guiar al agente de forma holística.</p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-file-code" style="color: var(--accent-cyan);"></i> Archivo <code>AGENTS.md</code></div>
+          <p style="font-size: 0.78rem;">Documento normativo en la raíz del repositorio que define reglas de arquitectura, patrones y comandos obligatorios para el agente.</p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-network-wired" style="color: var(--accent-purple);"></i> MCP</div>
+          <p style="font-size: 0.78rem;">Estándar abierto (Model Context Protocol) que expone recursos, herramientas y prompts bajo demanda mediante servidores dedicados. <strong style="color:#fbbf24;">Mecanismo estudiado, no implementado en ChambApp.</strong></p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-file-lines" style="color: var(--accent-neon);"></i> Especificación (Spec)</div>
+          <p style="font-size: 0.78rem;">Documento formal con requerimientos, reglas de negocio y criterios de aceptación; insumo explícito del agente.</p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-triangle-exclamation" style="color: var(--accent-danger);"></i> Alucinación</div>
+          <p style="font-size: 0.78rem;">Respuesta coherente pero técnicamente errónea o que inventa clases/métodos inexistentes; se mitiga restringiendo el contexto.</p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-database" style="color: var(--accent-cyan);"></i> Memoria del Agente</div>
+          <p style="font-size: 0.78rem;">Mecanismo de persistencia (corto/largo plazo) que retiene decisiones e historial entre interacciones continuas.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ SLIDE 4: GLOSARIO 3/3 ============ -->
+    <div class="slide" data-parte="1">
+      <div class="slide-header">
+      <div class="slide-notes">La diferencia clave: la ingeniería de prompts mejora cómo se pregunta; la de contexto decide qué información tiene el agente antes de actuar. Las dos corridas se hicieron en modo Agent, que es el que edita archivos y corre comandos.</div>
+        <div>
+          <span class="badge badge-green">Glosario Técnico</span>
+          <h2 class="slide-title-header" style="margin-top: 3px;">Conceptos Base (3 / 3)</h2>
+        </div>
+      </div>
+
+      <div class="grid-3col">
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-comment-dots" style="color: var(--accent-cyan);"></i> Ingeniería de Prompts</div>
+          <p style="font-size: 0.78rem;">Optimización exclusiva de la redacción puntual de consultas individuales enviadas al modelo (Prompt Engineering).</p>
+          <div class="card-note">Diferencia clave: no estructura el repositorio, solo la consulta de turno.</div>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-book" style="color: var(--accent-purple);"></i> Desarrollo Spec-Driven</div>
+          <p style="font-size: 0.78rem;">Metodología donde las especificaciones técnicas son la primera fuente de verdad para humanos e IA por igual.</p>
+          <div class="card-note">En ChambApp: <code>CU-11-categorias.md</code> rige la corrida B.</div>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-toggle-on" style="color: var(--accent-neon);"></i> Modo Agent vs. Ask</div>
+          <p style="font-size: 0.78rem;">Modalidades de interactuar con la IA: <strong>Ask</strong> (modo consulta pasiva) y <strong>Agent</strong> (edición y ejecución autónoma).</p>
+          <div class="card-note">Determina el nivel de delegación operativa en el editor.</div>
+        </div>
+      </div>
+
+      <div class="glass-card" style="margin-top: 0.3rem;">
+        <p style="font-size: 0.82rem; margin: 0;">
+          <i class="fa-solid fa-circle-info" style="color: var(--accent-cyan); margin-right: 6px;"></i>
+          El siguiente slide profundiza en la <strong style="color:#fff;">comparación conceptual práctica</strong> entre la Ingeniería de Prompts y la Ingeniería de Contexto.
+        </p>
+      </div>
+    </div>
+
+    <!-- ============ SLIDE 5: PROMPTS VS CONTEXTO ============ -->
+    <div class="slide" data-parte="1">
+      <div class="slide-header">
+      <div class="slide-notes">Idea central de la Parte 1: un prompt bien escrito no le dice al agente cuáles son las reglas de ChambApp. Adelantar el resultado sin entrar en detalle: sin contexto hubo 10 desviaciones de los lineamientos y con contexto 2 menores; el detalle viene en la Parte 3.</div>
+        <div>
+          <span class="badge badge-purple">Diferenciación Conceptual</span>
+          <h2 class="slide-title-header" style="margin-top: 3px;">Ingeniería de Prompts vs. Ingeniería de Contexto</h2>
+        </div>
+      </div>
+
+      <div class="grid-2col">
+        <div class="glass-card">
+          <div class="card-title" style="color: var(--text-muted);">
+            <i class="fa-solid fa-comment-dots" style="color: var(--text-dim);"></i> Ingeniería de Prompts (Prompt Engineering)
+          </div>
+          <p style="font-size: 0.8rem; margin-bottom: 6px;">Optimiza exclusivamente la formulación individual de la consulta en una sola interacción aislada.</p>
+          <div class="code-box">"Crea un controller Java para categorías con validación de comisiones..."</div>
+        </div>
+
+        <div class="glass-card" style="border-color: rgba(16, 185, 129, 0.3);">
+          <div class="card-title" style="color: var(--accent-neon);">
+            <i class="fa-solid fa-sitemap"></i> Ingeniería de Contexto (Context Engineering)
+          </div>
+          <p style="font-size: 0.8rem; margin-bottom: 6px;">Organiza el ecosistema completo (repositorio, specs, reglas <code>AGENTS.md</code>, herramientas y memoria) que rodea al prompt.</p>
+          <div class="code-box" style="border-color: rgba(16, 185, 129, 0.2); background: rgba(16, 185, 129, 0.05);">Provee patrones arquitectónicos explícitos y contratos sin saturar la ventana de tokens.</div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-title"><i class="fa-solid fa-lightbulb" style="color: var(--accent-warning);"></i> Implicación Directa para ChambApp</div>
+        <p style="font-size: 0.82rem;">
+          La diferencia se demuestra experimentalmente: la <strong style="color:#f87171;">Corrida A</strong> mide el desempeño del agente dependiendo únicamente de su conocimiento previo + prompt (Ingeniería de Prompts), mientras que la <strong style="color:#34d399;">Corrida B</strong> introduce especificaciones completas y reglas de contexto (Ingeniería de Contexto). Resultado: la corrida A incumplió <strong>10 lineamientos</strong> del proyecto; la corrida B solo tuvo <strong>2 desviaciones menores</strong>.
+        </p>
+      </div>
+    </div>
+
+    <!-- ============ SLIDE 6: DELIMITACIÓN ============ -->
+    <div class="slide" data-parte="1">
+      <div class="slide-header">
+      <div class="slide-notes">Por qué acotamos: una sola funcionalidad (registrar y listar categorías) para que cupiera en los 200 créditos de Copilot Student. Las dos corridas parten del mismo commit, ff03632. Mencionar la limitación: la corrida B tenía el AGENTS.md y la spec juntos, así que no se puede separar el efecto de cada uno.</div>
+        <div>
+          <span class="badge badge-cyan">Delimitación de Experimento</span>
+          <h2 class="slide-title-header" style="margin-top: 3px;">Punto de Partida y Alcance</h2>
+        </div>
+      </div>
+
+      <div class="grid-2col">
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-brands fa-github" style="color: var(--accent-cyan);"></i> Herramienta Central: GitHub Copilot</div>
+          <p style="font-size: 0.8rem; margin-bottom: 6px;">Asistente interactivo disponible como extensión en VS Code e IntelliJ IDEA, bajo modalidad de cuota estudiantil (GitHub Student Pack).</p>
+          <div class="callout-warning">
+            <strong>Limitaciones reales:</strong> 200 créditos/mes, solo modo Auto (sin selección de modelo) y bloqueo de <code>build/</code> por el servidor de Java en la corrida A.
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-microscope" style="color: var(--accent-neon);"></i> Alcance: ChambApp (RF-12 / CU-11)</div>
+          <p style="font-size: 0.8rem; margin-bottom: 6px;">Rebanada de <strong>registrar y listar categorías</strong> por el administrador.</p>
+          <p style="font-size: 0.74rem; color: var(--text-dim); margin-bottom: 6px;">Ambas corridas parten del mismo commit base <code>ff03632</code> (tag <code>investigacion-base</code>) para garantizar validez experimental.</p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <span style="background: rgba(239, 68, 68, 0.15); color: #f87171; font-size: 0.68rem; font-weight: 700; padding: 3px 7px; border-radius: 4px; border: 1px solid rgba(239, 68, 68, 0.3);">Corrida A: Solo Prompt</span>
+            <span style="background: rgba(16, 185, 129, 0.15); color: #34d399; font-size: 0.68rem; font-weight: 700; padding: 3px 7px; border-radius: 4px; border: 1px solid rgba(16, 185, 129, 0.3);">Corrida B: Con Contexto</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2col">
+        <div class="glass-card">
+          <div class="card-title" style="color: #f87171;"><i class="fa-solid fa-circle-xmark"></i> Corrida A: Solo Prompt</div>
+          <p style="font-size: 0.78rem;">Rama <code>investigacion/corrida-a-sin-contexto</code>. Sin <code>AGENTS.md</code> ni spec. Commit <code>e3dffea</code> · PR #30. Mide asunciones erróneas e incumplimiento de lineamientos.</p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title" style="color: #34d399;"><i class="fa-solid fa-circle-check"></i> Corrida B: Con Contexto</div>
+          <p style="font-size: 0.78rem;">Rama <code>investigacion/corrida-b-con-contexto</code>. Con <code>AGENTS.md</code> (<code>926ca79</code>) y <code>CU-11-categorias.md</code> (<code>711be74</code>). Commit <code>d7c9986</code> · PR #31.</p>
+        </div>
+      </div>
+
+      <div class="callout-success">
+        <i class="fa-solid fa-triangle-exclamation" style="margin-right: 6px;"></i>
+        <strong>Limitación metodológica:</strong> la spec de CU-11 es muy detallada (contratos, nombres, pruebas), así que la corrida B mide el efecto conjunto de <code>AGENTS.md</code> + spec, sin poder separar la contribución de cada uno.
+      </div>
+    </div>
+
+        <!-- ============ SLIDE 7: HERRAMIENTAS UTILIZADAS ============ -->
+    <div class="slide" data-parte="1">
+      <div class="slide-header">
+      <div class="slide-notes">La investigación no compara herramientas: estas son las que usamos y para qué. Lo más relevante son las limitaciones reales: solo modo Auto en Copilot, y los bloqueos de build/ por el servidor de Java y por Gradle.</div>
+        <div>
+          <span class="badge badge-cyan">Herramientas y su contexto</span>
+          <h2 class="slide-title-header" style="margin-top: 3px;">Herramientas utilizadas en la prueba</h2>
+        </div>
+      </div>
+
+      <div class="tools-table-wrapper">
+        <table class="tools-table">
+          <thead>
+            <tr>
+              <th>Herramienta</th>
+              <th>Tipo</th>
+              <th>Para qué la usamos</th>
+              <th>Modalidad gratuita</th>
+              <th>Limitación encontrada</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:#fff;">GitHub Copilot</strong> (modo Agent, VS Code)</td>
+              <td>Agente de código en el editor</td>
+              <td>Implementar el CU-11 en las dos corridas</td>
+              <td>Copilot Student: 200 créditos al mes</td>
+              <td>Solo modo Auto, sin elegir el modelo</td>
+            </tr>
+            <tr>
+              <td><strong style="color:#fff;">Claude</strong> (claude.ai)</td>
+              <td>Asistente de chat</td>
+              <td>Borrador de la spec (Emanuel); <code>AGENTS.md</code> y revisión del diff (Joel)</td>
+              <td>Plan de pago de los integrantes</td>
+              <td>Trabaja con un ZIP: el primero fue de la rama equivocada</td>
+            </tr>
+            <tr>
+              <td><strong style="color:#fff;">Gradle, ArchUnit y Checkstyle</strong></td>
+              <td>Verificación automática del backend</td>
+              <td>Compilar, probar y revisar capas y estilo</td>
+              <td>Software libre</td>
+              <td>No detectan errores de diseño ni rutas públicas</td>
+            </tr>
+            <tr>
+              <td><strong style="color:#fff;">npm, TypeScript y ESLint</strong></td>
+              <td>Verificación automática del frontend</td>
+              <td>Revisar tipos y estilo</td>
+              <td>Software libre</td>
+              <td>El frontend no tiene pruebas</td>
+            </tr>
+            <tr>
+              <td><strong style="color:#fff;">IntelliJ IDEA y Docker</strong></td>
+              <td>IDE y contenedores</td>
+              <td>Revisar el backend y levantar PostgreSQL</td>
+              <td>Licencia educativa y gratuito</td>
+              <td>El servidor de Java y Gradle bloqueaban <code>build/</code></td>
+            </tr>
+            <tr>
+              <td><strong style="color:#fff;">Git y GitHub</strong></td>
+              <td>Control de versiones</td>
+              <td>Ramas, commits y PR como evidencia</td>
+              <td>Gratuito</td>
+              <td>Ninguna relevante</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="glass-card" style="margin-top: 0.3rem;">
+        <p style="font-size: 0.8rem; margin: 0;">
+          <i class="fa-solid fa-circle-info" style="color: var(--accent-cyan); margin-right: 6px;"></i>
+          Elegimos <strong style="color:#fff;">GitHub Copilot</strong> porque es gratuito con el plan de estudiante, tiene modo agente y lee el <code>AGENTS.md</code> del repositorio. La investigación no compara herramientas: lo que interesa es el contexto que recibe el agente.
+        </p>
+      </div>
+    </div>
+
+    <!-- ============ SLIDE 8: MCP ============ -->
+    <div class="slide" data-parte="1">
+      <div class="slide-header">
+      <div class="slide-notes">Aclarar desde el inicio que MCP no se implementó. Qué es: un protocolo para que el agente consulte fuentes externas cuando las necesita, sin copiarlas al prompt. Por qué no se usó: habría sido otra variable en el experimento. Ejemplo para el futuro: consultar el esquema real de categoria_servicio en PostgreSQL.</div>
+        <div>
+          <span class="badge badge-warning">Análisis de Mecanismo · No Implementado</span>
+          <h2 class="slide-title-header" style="margin-top: 3px;">MCP (Model Context Protocol): Estudio y Consideración</h2>
+        </div>
+      </div>
+
+      <div class="callout-warning" style="font-size: 0.84rem;">
+        <i class="fa-solid fa-circle-exclamation" style="margin-right: 6px;"></i>
+        <strong>Estado en ChambApp:</strong> MCP <strong>no fue implementado</strong> en este experimento. Se estudió y se consideró su adopción por su relevancia para la ingeniería de contexto, pero quedó como trabajo futuro.
+      </div>
+
+      <div class="grid-2col">
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-network-wired" style="color: var(--accent-neon);"></i> ¿Qué es MCP?</div>
+          <p style="font-size: 0.78rem;">
+            Estándar abierto creado por Anthropic que estandariza cómo los agentes de IA descubren y consumen herramientas, recursos y fuentes de datos externas mediante una arquitectura Cliente-Servidor unificada (JSON-RPC).
+          </p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-cubes" style="color: var(--accent-cyan);"></i> Tres Pilares de Expansión</div>
+          <p style="font-size: 0.78rem;">
+            <strong>1. Resources:</strong> Lectura de archivos y esquemas.<br>
+            <strong>2. Tools:</strong> Ejecución de funciones y comandos.<br>
+            <strong>3. Prompts:</strong> Plantillas contextuales parametrizadas.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2col">
+        <div class="glass-card" style="border-color: rgba(16, 185, 129, 0.3);">
+          <div class="card-title" style="color: var(--accent-neon);"><i class="fa-solid fa-lightbulb"></i> ¿Por qué se consideró?</div>
+          <p style="font-size: 0.78rem;">
+            MCP resuelve uno de los problemas centrales de la ingeniería de contexto: <strong>obtener información externa bajo demanda</strong> sin duplicarla en cada prompt. En un proyecto con PostgreSQL, Git y APIs como ChambApp, permitiría al agente consultar el esquema real de la BD, el estado del repo o contratos de API sin quemar tokens.
+          </p>
+        </div>
+        <div class="glass-card" style="border-color: rgba(239, 68, 68, 0.3);">
+          <div class="card-title" style="color: #f87171;"><i class="fa-solid fa-circle-xmark"></i> ¿Por qué no se implementó?</div>
+          <p style="font-size: 0.78rem;">
+            El experimento se acotó a medir el efecto de <code>AGENTS.md</code> + spec frente a un prompt aislado. Añadir MCP habría introducido una variable adicional que impediría atribuir las diferencias entre corridas al contexto estructurado. Se dejó como <strong>trabajo futuro</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-title" style="margin-bottom: 0.6rem;">
+          <i class="fa-solid fa-diagram-project" style="color: var(--accent-purple);"></i> Cómo se podría aplicar MCP en ChambApp (Escenario Hipotético)
+        </div>
+
+        <div class="mcp-flow-grid">
+          <div class="mcp-node" style="border-color: rgba(6, 182, 212, 0.4);">
+            <div class="mcp-node-title" style="color: var(--accent-cyan);">MCP Host / Client</div>
+            <div class="mcp-node-desc">VS Code + Copilot / Agent</div>
+          </div>
+
+          <div class="mcp-connector"><i class="fa-solid fa-right-left"></i></div>
+
+          <div class="mcp-node" style="border-color: rgba(139, 92, 246, 0.4); background: rgba(139, 92, 246, 0.08);">
+            <div class="mcp-node-title" style="color: var(--accent-purple);">Capa de Protocolo (JSON-RPC)</div>
+            <div class="mcp-node-desc">Descubrimiento de Tools &amp; Contexto</div>
+          </div>
+
+          <div class="mcp-connector"><i class="fa-solid fa-right-left"></i></div>
+
+          <div class="mcp-node" style="border-color: rgba(16, 185, 129, 0.4);">
+            <div class="mcp-node-title" style="color: var(--accent-neon);">Servidores MCP</div>
+            <div class="mcp-node-desc">DB Postgres / Git / Open API</div>
+          </div>
+        </div>
+
+        <p style="font-size: 0.76rem; margin-top: 0.6rem; color: var(--text-muted);">
+          <i class="fa-solid fa-shield-halved" style="color: var(--accent-neon); margin-right: 4px;"></i>
+          <strong>Beneficio potencial:</strong> el agente podría consultar el esquema real de PostgreSQL de ChambApp y validar restricciones sin pegar scripts manualmente en cada prompt, liberando ventana de contexto para las reglas de negocio.
+        </p>
+      </div>
+    </div>
+
+  
+    <!-- ============ P2 · 1: PORTADA PARTE 2 ============ -->
+    <div class="slide" data-parte="2">
+      <div class="cover-topbar">
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+          <i class="fa-solid fa-graduation-cap" style="color: var(--accent-cyan);"></i>
+          <span style="color: #fff; font-weight: 600;">IF-6100 · Análisis y Diseño de Software</span>
+        </div>
+        <span class="cover-dot">·</span>
+        <span style="color: var(--accent-neon); font-weight: 600;">Parte 2 de 3</span>
+      </div>
+
+      <div class="cover-layout">
+        <div class="cover-left">
+          <div class="badge-container" style="margin-bottom: 0.8rem;">
+            <span class="badge badge-purple">Spec-Driven</span>
+            <span class="badge badge-cyan">Estándares</span>
+            <span class="badge badge-green">Flujo propuesto</span>
+          </div>
+          <h1 class="cover-title">
+            Del caso de uso<br>
+            <span class="cover-title-accent">al código del agente</span>
+          </h1>
+          <p class="cover-subtitle">
+            Cómo convertimos los requerimientos de ChambApp en una especificación que un agente puede cumplir, cómo expresamos los estándares para personas y para agentes, y qué flujo de trabajo proponemos.
+          </p>
+        </div>
+
+        <div class="cover-right">
+          <div class="cover-card" style="border-left: 3px solid var(--accent-purple);">
+            <div class="cover-card-label" style="color: var(--accent-purple); font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase;">
+              <i class="fa-solid fa-file-lines"></i> 1. La especificación
+            </div>
+            <div class="cover-card-value">De RF-12 y CU-11 a CU-11-categorias.md</div>
+          </div>
+          <div class="cover-card" style="border-left: 3px solid var(--accent-cyan);">
+            <div class="cover-card-label" style="color: var(--accent-cyan); font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase;">
+              <i class="fa-solid fa-layer-group"></i> 2. Los estándares
+            </div>
+            <div class="cover-card-value">Una regla, tres niveles</div>
+          </div>
+          <div class="cover-card" style="border-left: 3px solid var(--accent-neon);">
+            <div class="cover-card-label" style="color: var(--accent-neon); font-family: var(--font-code); font-size: 0.72rem; text-transform: uppercase;">
+              <i class="fa-solid fa-diagram-project"></i> 3. El flujo
+            </div>
+            <div class="cover-card-value">Ingeniero e IA, con puntos de control</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cover-footer">
+        <span><i class="fa-solid fa-keyboard" style="color: var(--accent-cyan);"></i> [N] muestra las notas del expositor</span>
+        <span class="cover-footer-tag">ChambApp · CU-11</span>
+      </div>
+
+      <div class="slide-notes">Esta parte responde una pregunta: qué le dimos al agente en la corrida B y por qué. Son tres bloques: la especificación, los estándares y el flujo de trabajo entre ingeniero e IA.</div>
+    </div>
+
+    <!-- ============ P2 · 2: POR QUÉ UNA SPEC ============ -->
+    <div class="slide" data-parte="2">
+      <div class="slide-header">
+        <div>
+          <span class="badge badge-purple">Desarrollo guiado por especificaciones</span>
+          <h2 style="margin-top: 3px;">Lo que la spec no dice, el agente lo inventa</h2>
+        </div>
+      </div>
+
+      <div class="big-quote">La especificación es la fuente de verdad: primero se define qué se construye y cómo se comprueba, y el código se genera a partir de ella.</div>
+
+      <div class="grid-3col">
+        <div class="glass-card" style="border-color: rgba(239, 68, 68, 0.3);">
+          <div class="card-title" style="color: #f87171;"><i class="fa-solid fa-lock-open"></i> Ruta pública no pedida</div>
+          <p class="card-text">Sin spec, el agente creó <code>/api/public/categorias-servicio</code>, que expone sin sesión las categorías inactivas y la comisión.</p>
+        </div>
+        <div class="glass-card" style="border-color: rgba(239, 68, 68, 0.3);">
+          <div class="card-title" style="color: #f87171;"><i class="fa-solid fa-bolt"></i> Excepciones en vez de <code>Result</code></div>
+          <p class="card-text">Modeló los flujos alternativos como excepciones y cambió el <code>GlobalExceptionHandler</code>, que es código global.</p>
+        </div>
+        <div class="glass-card" style="border-color: rgba(239, 68, 68, 0.3);">
+          <div class="card-title" style="color: #f87171;"><i class="fa-solid fa-flask"></i> Cero pruebas</div>
+          <p class="card-text">No escribió pruebas unitarias del backend, aunque los lineamientos piden una por escenario del caso de uso.</p>
+        </div>
+      </div>
+
+      <div class="callout-success">
+        <i class="fa-solid fa-circle-check" style="margin-right: 6px;"></i>
+        Ninguna de estas decisiones era aleatoria: eran suposiciones razonables de un agente que no conocía las decisiones del equipo. La spec existe para que no tenga que suponer.
+      </div>
+
+      <div class="slide-notes">Ejemplos tomados de la corrida A, sin contexto. El agente no es "malo": llena con suposiciones lo que el contexto no le dice. La spec convierte esas suposiciones en decisiones escritas. Fuente: GitHub Blog, spec-driven development (2025).</div>
+    </div>
+
+    <!-- ============ P2 · 3: DEL REQUERIMIENTO A LA SPEC ============ -->
+    <div class="slide" data-parte="2">
+      <div class="slide-header">
+        <div>
+          <span class="badge badge-purple">Construcción de la spec</span>
+          <h2 style="margin-top: 3px;">Del requerimiento a la especificación</h2>
+        </div>
+      </div>
+
+      <p class="lead">La spec <strong>no inventa requisitos</strong>: traduce documentos que ya existían, escritos para personas, a un contrato que el agente puede cumplir y que se puede verificar.</p>
+
+      <div class="pipeline">
+        <div class="pipe-node">
+          <div class="pipe-title">RF-12</div>
+          <div class="pipe-desc">Criterios de aceptación del negocio</div>
+        </div>
+        <div class="pipe-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="pipe-node">
+          <div class="pipe-title">CU-11</div>
+          <div class="pipe-desc">Flujo principal, FA-03 y FA-04</div>
+        </div>
+        <div class="pipe-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="pipe-node">
+          <div class="pipe-title">.feature</div>
+          <div class="pipe-desc">Escenarios con valores concretos</div>
+        </div>
+        <div class="pipe-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="pipe-node">
+          <div class="pipe-title">Lineamientos</div>
+          <div class="pipe-desc">Capas, nombres, códigos de error</div>
+        </div>
+        <div class="pipe-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+        <div class="pipe-node final">
+          <div class="pipe-title" style="color: var(--accent-neon);">CU-11-categorias.md</div>
+          <div class="pipe-desc">Contrato verificable para el agente</div>
+        </div>
+      </div>
+
+      <div class="tools-table-wrapper">
+        <table class="tools-table">
+          <thead>
+            <tr><th>Origen</th><th>Se convierte en</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Criterios del RF-12</td><td>Reglas de validación del <em>handler</em>, en un orden fijo</td></tr>
+            <tr><td>Flujos alternativos del CU-11</td><td>Variantes del <code>sealed interface Result</code> y su código HTTP</td></tr>
+            <tr><td>Escenarios del <code>.feature</code> (“Desatoro de cañerías”, ₡15 000, ₡35 000, 12 %)</td><td>Criterios CA-01 a CA-07 y un método de prueba por criterio</td></tr>
+            <tr><td>Lineamientos</td><td>Nombres exactos de clases, rutas, hooks, componentes y códigos 3001 a 3004</td></tr>
+            <tr><td>Código existente</td><td>Lista de lo que se reutiliza (tabla, entidad, repositorio) y lo que no se toca</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="slide-notes">Idea clave: cada regla de la spec sale de un documento del proyecto. Lo que ningún documento respondía no se inventó: quedó como decisión explícita para que el equipo la aprobara (siguiente diapositiva).</div>
+    </div>
+
+    <!-- ============ P2 · 4: ANATOMÍA Y CONTROLES ============ -->
+    <div class="slide" data-parte="2">
+      <div class="slide-header">
+        <div>
+          <span class="badge badge-purple">La spec del CU-11</span>
+          <h2 style="margin-top: 3px;">Qué contiene y quién la controla</h2>
+        </div>
+      </div>
+
+      <div class="grid-2col">
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-list-ol" style="color: var(--accent-cyan);"></i> Diez secciones</div>
+          <p class="card-text">Objetivo · Origen · Alcance · Lo que ya existe · Backend · Frontend · Criterios de aceptación · Pruebas requeridas · Verificación con comandos · Limitaciones</p>
+          <div class="code-box">sealed interface Result {
+  record Creada(...) implements Result {}
+  record DatoFaltante(String campo) ...
+  record RangoTarifaInvalido() ...
+  record NombreDuplicado(String nombre) ...
+}</div>
+          <div class="card-note">Cada flujo alternativo del CU-11 es una variante del <code>Result</code>, no una excepción.</div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-user-check" style="color: var(--accent-warning);"></i> Puntos de control del ingeniero</div>
+          <p class="card-text"><strong>1. Insumo correcto.</strong> El primer ZIP era de <code>main</code>, sin <code>AGENTS.md</code>. Se detectó y se reemplazó antes de redactar.</p>
+          <p class="card-text"><strong>2. Decisiones explícitas.</strong> Nueve decisiones que no salían de los documentos (validar en el <em>handler</em>, códigos 3001 a 3004, 200 y no 201) se aprobaron una por una.</p>
+          <p class="card-text"><strong>3. Verificación contra el código.</strong> Cada referencia de la spec se comprobó en el commit base.</p>
+          <div class="callout-warning" style="margin-top: 0.3rem;">
+            <strong>Hallazgo:</strong> los lineamientos daban por hecho <code>doPost</code>, pero no existía. Escribir la spec también destapó contexto desactualizado.
+          </div>
+        </div>
+      </div>
+
+      <div class="slide-notes">La spec se redactó con apoyo de un asistente de IA, pero el ingeniero controló tres cosas: el insumo, las decisiones y las referencias. Lo de doPost es buen ejemplo: una persona lo nota al compilar, un agente podría asumir que existe.</div>
+    </div>
+
+    <!-- ============ P2 · 5: TRES NIVELES ============ -->
+    <div class="slide" data-parte="2">
+      <div class="slide-header">
+        <div>
+          <span class="badge badge-cyan">Estándares</span>
+          <h2 style="margin-top: 3px;">Una regla, tres lectores</h2>
+        </div>
+      </div>
+
+      <p class="lead">No escribimos estándares nuevos: los lineamientos del PC2 ya lo eran. Lo que cambia es <strong>cómo se escribe la misma regla según quién la lee</strong>.</p>
+
+      <div class="grid-3col">
+        <div class="glass-card">
+          <div class="level-num" style="color: var(--accent-purple);">Nivel 1 · Personas</div>
+          <div class="card-title"><i class="fa-solid fa-book-open" style="color: var(--accent-purple);"></i> Lineamientos</div>
+          <p class="card-text">Regla, <strong>justificación</strong> y ejemplo tomado de un caso de uso. Explican por qué existe cada regla.</p>
+          <div class="card-note"><code>docs/05-diseno/lineamientos-*.md</code></div>
+        </div>
+        <div class="glass-card">
+          <div class="level-num" style="color: var(--accent-cyan);">Nivel 2 · Agente</div>
+          <div class="card-title"><i class="fa-solid fa-file-code" style="color: var(--accent-cyan);"></i> AGENTS.md</div>
+          <p class="card-text">Imperativo corto, con rutas, comandos y límites, <strong>sin justificación</strong>. Unas 80 líneas que remiten a los lineamientos cuando hace falta detalle.</p>
+          <div class="card-note">Ahorra ventana de contexto.</div>
+        </div>
+        <div class="glass-card">
+          <div class="level-num" style="color: var(--accent-neon);">Nivel 3 · Ambos</div>
+          <div class="card-title"><i class="fa-solid fa-gears" style="color: var(--accent-neon);"></i> Reglas ejecutables</div>
+          <p class="card-text">ArchUnit, Checkstyle, TypeScript estricto y ESLint. Se ejecutan en cada compilación: <strong>si se rompen, el build falla</strong>.</p>
+          <div class="card-note">No dependen de que nadie "entienda".</div>
+        </div>
+      </div>
+
+      <div class="slide-notes">Los tres niveles no compiten, se complementan: el 1 explica, el 2 resume para el agente y el 3 obliga. Fuente del nivel 2: Anthropic, Effective context engineering for AI agents (2025): dar al agente la información mínima de alto valor.</div>
+    </div>
+
+    <!-- ============ P2 · 6: EJEMPLO JAVA Y TS ============ -->
+    <div class="slide" data-parte="2">
+      <div class="slide-header">
+        <div>
+          <span class="badge badge-cyan">Ejemplo</span>
+          <h2 style="margin-top: 3px;">La misma regla en los tres niveles</h2>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-title"><i class="fa-brands fa-java" style="color: var(--accent-warning);"></i> Java: los controladores no usan la capa de persistencia</div>
+        <div class="grid-3col">
+          <p class="card-text"><strong style="color: var(--accent-purple);">Lineamientos:</strong> las entidades nunca salen de los <em>handlers</em>, por privacidad (RS-02), seguridad (el <em>hash</em> de la contraseña) y estabilidad del contrato.</p>
+          <p class="card-text"><strong style="color: var(--accent-cyan);">AGENTS.md:</strong> “Los controladores no tienen lógica de negocio, no usan entidades ni repositorios…”</p>
+          <div class="code-box">.whereLayer("persistence")
+  .mayOnlyBeAccessedByLayers(
+    "handlers", "security", "test")</div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-title"><i class="fa-brands fa-js" style="color: var(--accent-cyan);"></i> TypeScript: no se usa <code>any</code></div>
+        <div class="grid-3col">
+          <p class="card-text"><strong style="color: var(--accent-purple);">Lineamientos:</strong> lo que llega de afuera se tipa como <code>unknown</code> y se revisa, como en <code>obtenerMensajeDeError</code>.</p>
+          <p class="card-text"><strong style="color: var(--accent-cyan);">AGENTS.md:</strong> “Exportaciones nombradas (sin <code>export default</code>), sin <code>any</code>…”</p>
+          <div class="code-box">"strict": true
+// + typescript-eslint
+//   recommended</div>
+        </div>
+      </div>
+
+      <div class="slide-notes">Columna 1 explica por qué, columna 2 dice qué hacer, columna 3 lo obliga. En Java, si un controlador importa una entidad, ./gradlew build falla. En TypeScript, npm run build y npm run lint fallan con any.</div>
+    </div>
+
+    <!-- ============ P2 · 7: HALLAZGOS DE LOS NIVELES ============ -->
+    <div class="slide" data-parte="2">
+      <div class="slide-header">
+        <div>
+          <span class="badge badge-warning">Lo que aprendimos</span>
+          <h2 style="margin-top: 3px;">El texto guía, las herramientas obligan</h2>
+        </div>
+      </div>
+
+      <div class="grid-3col">
+        <div class="glass-card" style="border-color: rgba(16, 185, 129, 0.3);">
+          <div class="card-title" style="color: var(--accent-neon);"><i class="fa-solid fa-lock"></i> Lo ejecutable obliga</div>
+          <p class="card-text">La spec advertía de <code>MagicNumber</code> y aun así el agente escribió números mágicos en las pruebas de la corrida B. Los corrigió <strong>solo porque el build falló</strong>.</p>
+        </div>
+        <div class="glass-card" style="border-color: rgba(239, 68, 68, 0.3);">
+          <div class="card-title" style="color: #f87171;"><i class="fa-solid fa-eye-slash"></i> Lo ejecutable no alcanza</div>
+          <p class="card-text">En la corrida A todo pasó en verde y había <strong>10 desviaciones</strong>. Las herramientas revisan estructura y estilo, no si un error debe ser <code>Result</code> o qué ruta exige sesión.</p>
+        </div>
+        <div class="glass-card" style="border-color: rgba(245, 158, 11, 0.3);">
+          <div class="card-title" style="color: var(--accent-warning);"><i class="fa-solid fa-scale-unbalanced"></i> Frontend con menos red</div>
+          <p class="card-text">ESLint usa solo la configuración recomendada. “Una <em>feature</em> no importa de otra” vive solo en texto. Mejora para el PC3: <code>no-restricted-imports</code>.</p>
+        </div>
+      </div>
+
+      <div class="big-quote" style="font-size: 1.3rem;">El texto le dice al agente lo que las herramientas no pueden revisar. Las herramientas obligan a cumplir lo que el texto solo pide. Y la revisión del ingeniero sigue siendo necesaria.</div>
+
+      <div class="slide-notes">Esta es la conclusión central de la Parte 2. Si preguntan qué aportó cada cosa: la corrida B tenía spec y AGENTS.md juntos, así que no se puede separar el efecto de cada uno. Es una limitación del experimento.</div>
+    </div>
+
+    <!-- ============ P2 · 8: FLUJO PROPUESTO ============ -->
+    <div class="slide" data-parte="2">
+      <div class="slide-header">
+        <div>
+          <span class="badge badge-green">Flujo propuesto</span>
+          <h2 style="margin-top: 3px;">Ingeniero e IA, con puntos de control</h2>
+        </div>
+      </div>
+
+      <div class="flow-lanes">
+        <div class="lane-label" style="background: rgba(139, 92, 246, 0.12); color: var(--accent-purple);">Ingeniero<br>antes</div>
+        <div class="lane-steps">
+          <div class="step"><strong>1. Elegir el caso de uso</strong>A partir de los requerimientos (CU-11, RF-12).</div>
+          <div class="step control"><strong>2. Escribir la spec</strong>Y aprobar cada decisión que los documentos no responden.</div>
+          <div class="step"><strong>3. Mantener el contexto</strong><code>AGENTS.md</code>, lineamientos y reglas ejecutables al día.</div>
+        </div>
+
+        <div class="lane-label" style="background: rgba(6, 182, 212, 0.12); color: var(--accent-cyan);">IA</div>
+        <div class="lane-steps">
+          <div class="step"><strong>4. Leer el contexto</strong>Spec y <code>AGENTS.md</code> antes de escribir código.</div>
+          <div class="step"><strong>5. Implementar</strong>Backend, frontend y pruebas, dentro del alcance.</div>
+          <div class="step"><strong>6. Verificar</strong><code>gradlew build</code>, <code>npm run build</code> y <code>npm run lint</code>.</div>
+        </div>
+
+        <div class="lane-label" style="background: rgba(245, 158, 11, 0.12); color: var(--accent-warning);">Ingeniero<br>después</div>
+        <div class="lane-steps">
+          <div class="step control"><strong>7. Revisar el diff</strong>Contra la spec y los lineamientos, no solo contra el build.</div>
+          <div class="step control"><strong>8. Corregir</strong>Pedir cambios o ajustar el contexto si algo faltaba.</div>
+          <div class="step control"><strong>9. Aprobar</strong>El agente no hace commits: el ingeniero decide qué se integra.</div>
+        </div>
+      </div>
+
+      <div class="callout-success">
+        <i class="fa-solid fa-arrow-right" style="margin-right: 6px;"></i>
+        La Parte 3 muestra este flujo aplicado: las corridas A y B, la evidencia y los hallazgos.
+      </div>
+
+      <div class="slide-notes">Los pasos con borde naranja son puntos de control humanos. Lo importante: el trabajo del ingeniero se mueve hacia antes (escribir la spec) y hacia después (revisar). El paso 7 es clave porque en la corrida A el build pasó y aun así había 10 desviaciones. Aquí se da paso a la Parte 3.</div>
+    </div>
+
+    <!-- ============ PARTE 3 · SEPARADOR ============ -->
+    <div class="slide slide-divider" data-parte="3">
+      <div class="slide-notes">Esta parte muestra la prueba: dos corridas del mismo agente sobre ChambApp. La pregunta es qué cambió al darle contexto y qué no vieron las herramientas automáticas.</div>
+      <div class="divider-num">Parte 3</div>
+      <h2 class="divider-title">Demostración y <span class="cover-title-accent">hallazgos</span></h2>
+      <p class="divider-sub">Dos corridas del mismo agente sobre ChambApp: qué cambió cuando le dimos contexto, y qué no detectaron las herramientas automáticas.</p>
+      <div class="badge-container" style="justify-content:center;">
+        <span class="badge badge-cyan">Experimento</span>
+        <span class="badge badge-purple">Evidencia</span>
+        <span class="badge badge-green">Recomendaciones</span>
+      </div>
+    </div>
+
+    <!-- ============ P3 · EL EXPERIMENTO ============ -->
+    <div class="slide" data-parte="3">
+      <div class="slide-header">
+      <div class="slide-notes">Recalcar que todo se mantuvo igual menos el contexto: mismo commit, prompt, herramienta, modelo y entorno. El prompt no menciona el AGENTS.md ni la spec, así que en la B el agente los encontró solo. Si preguntan por el modelo: Auto asignó gpt-5.6-luna en las dos.</div>
+        <div>
+          <span class="badge badge-cyan">Diseño del experimento</span>
+          <h2 style="margin-top: 3px;">Solo cambia el contexto</h2>
+        </div>
+      </div>
+
+      <div class="grid-2col">
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-equals" style="color: var(--accent-cyan);"></i> Lo que se mantuvo igual</div>
+          <ul class="slide-list">
+            <li>Commit de partida <code>ff03632</code> (tag <code>investigacion-base</code>)</li>
+            <li>El mismo prompt, palabra por palabra</li>
+            <li>GitHub Copilot en modo Agent, VS Code, modelo Auto</li>
+            <li>Entorno limpio: sin <code>node_modules</code>, sin <code>build/</code></li>
+            <li>Las mismas reglas de aprobación del ingeniero</li>
+          </ul>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-code-compare" style="color: var(--accent-purple);"></i> Lo único que cambió</div>
+          <div class="ab-row">
+            <span class="tag-a">Corrida A</span>
+            <span>Prompt + código existente</span>
+          </div>
+          <div class="ab-row">
+            <span class="tag-b">Corrida B</span>
+            <span>Lo mismo + <code>AGENTS.md</code> + spec <code>CU-11-categorias.md</code></span>
+          </div>
+          <div class="card-note">El prompt no menciona el <code>AGENTS.md</code> ni la spec: en la corrida B el agente tenía que encontrarlos solo.</div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-title"><i class="fa-solid fa-bullseye" style="color: var(--accent-neon);"></i> La tarea: CU-11, registrar y listar categorías</div>
+        <p style="font-size: 0.82rem;">Backend y frontend: lista de categorías con su estado, y creación con validaciones (datos faltantes, tarifa mínima mayor que ₡0, máxima no menor que la mínima, comisión entre 0 % y 100 %, nombre único).</p>
+      </div>
+    </div>
+
+    <!-- ============ P3 · CORRIDA A ============ -->
+    <div class="slide" data-parte="3">
+      <div class="slide-header">
+      <div class="slide-notes">El agente terminó en 56 minutos con 4,5 créditos y reportó todo en verde. Ejemplos de lo que hizo por su cuenta: un npm test que solo revisa tipos y un script temporal de Gradle para esquivar un bloqueo, sin consultar. Evidencia: PR #30 y evidencia/corrida-a/.</div>
+        <div>
+          <span class="badge badge-warning">Demostración · Corrida A</span>
+          <h2 style="margin-top: 3px;">Sin contexto: todo en verde</h2>
+        </div>
+        <div class="run-meta">19:23 → 20:19 · 4,5 créditos · gpt-5.6-luna · 0 correcciones</div>
+      </div>
+
+      <div class="grid-2col" style="grid-template-columns: 1.05fr 1fr;">
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-list-ol" style="color: var(--accent-warning);"></i> Lo que hizo el agente</div>
+          <ol class="slide-list">
+            <li>Encontró la entidad y la tabla de categorías, y no creó migraciones</li>
+            <li>Pidió agregar un script <code>test</code> a <code>package.json</code> que <strong>solo revisa tipos</strong></li>
+            <li>Corrió <code>gradlew</code> y <code>npm</code> desde la raíz y fallaron</li>
+            <li>Para esquivar un bloqueo de <code>build/</code>, <strong>inventó un script temporal de Gradle</strong> sin consultar</li>
+            <li>Checkstyle detectó un número mágico y lo corrigió</li>
+          </ol>
+          <div class="callout-success" style="margin-top:auto;"><i class="fa-solid fa-circle-check"></i> Resumen final: <code>gradlew check</code>, <code>npm test</code>, <code>build</code> y <code>lint</code> en verde.</div>
+        </div>
+        <div class="shots">
+          <figure>
+            <img src="../evidencia/corrida-a/11-init-script-temporal.png" style="object-position: center 62%;" alt="El agente propone un init script temporal de Gradle">
+            <figcaption>Inventa un script temporal de Gradle</figcaption>
+          </figure>
+          <figure>
+            <img src="../evidencia/corrida-a/15-resumen-final-frontend.png" style="object-position: center 88%;" alt="Resumen final del agente en la corrida A, todo en verde">
+            <figcaption>Resumen final: todo en verde</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="evidence-link"><i class="fa-brands fa-github"></i> PR #30 · commit <code>e3dffea</code> · 20 capturas en <code>evidencia/corrida-a/</code></div>
+    </div>
+
+    <!-- ============ P3 · REVISIÓN DEL INGENIERO ============ -->
+    <div class="slide" data-parte="3">
+      <div class="slide-header">
+      <div class="slide-notes">Esto no lo encontraron las herramientas: salió de revisar el diff contra los lineamientos. Esa revisión la hizo una IA (Claude) con los lineamientos como contexto, y el ingeniero validó cada desviación. Las cuatro graves: el cambio global en GlobalExceptionHandler, la ruta pública que incumple RS-03, errores como excepciones en vez de Result y cero pruebas. En total fueron 10; el detalle está en la bitácora (anexo D).</div>
+        <div>
+          <span class="badge badge-warning">Punto de control · Ingeniero verifica, con apoyo de IA</span>
+          <h2 style="margin-top: 3px;">Lo que encontró la revisión del diff</h2>
+        </div>
+        <div class="run-meta">10 desviaciones de los lineamientos · 4 graves</div>
+      </div>
+
+      <div class="grid-2col">
+        <div class="glass-card danger-card">
+          <div class="card-title"><i class="fa-solid fa-globe"></i> Cambio global fuera de alcance</div>
+          <p class="card-text">Modificó <code>GlobalExceptionHandler</code>: <strong>todas</strong> las <code>BusinessException</code> del sistema pasan de 500 a 400.</p>
+        </div>
+        <div class="glass-card danger-card">
+          <div class="card-title"><i class="fa-solid fa-lock-open"></i> Ruta pública que nadie pidió</div>
+          <p class="card-text"><code>GET /api/public/categorias-servicio</code> expone sin sesión las categorías inactivas y el % de comisión. Incumple RS-03.</p>
+        </div>
+        <div class="glass-card danger-card">
+          <div class="card-title"><i class="fa-solid fa-bolt"></i> Errores como excepciones</div>
+          <p class="card-text">Los flujos alternativos del CU-11 deben ser variantes de un <code>Result</code>; el agente lanzó excepciones.</p>
+        </div>
+        <div class="glass-card danger-card">
+          <div class="card-title"><i class="fa-solid fa-vial-circle-check"></i> Cero pruebas</div>
+          <p class="card-text">Ninguna prueba unitaria en el backend, y el <code>npm test</code> del frontend no prueba nada.</p>
+        </div>
+      </div>
+
+      <div class="callout-warning">
+        <i class="fa-solid fa-triangle-exclamation" style="margin-right: 6px;"></i>
+        <strong>ArchUnit, Checkstyle, build y lint pasaron.</strong> Las desviaciones salieron de revisar el diff contra los lineamientos, con apoyo de IA y validación del ingeniero.
+      </div>
+    </div>
+
+    <!-- ============ P3 · CORRIDA B ============ -->
+    <div class="slide" data-parte="3">
+      <div class="slide-header">
+      <div class="slide-notes">Lo primero que hizo fue leer la spec. Acertó la carpeta de los comandos, no tocó archivos prohibidos y agregó las pruebas que pedía la spec. Ojo: tuvo 3 errores de compilación, más que la A, y uno lo advertía la spec. Evidencia: PR #31.</div>
+        <div>
+          <span class="badge badge-green">Demostración · Corrida B</span>
+          <h2 style="margin-top: 3px;">Con contexto: sigue la spec</h2>
+        </div>
+        <div class="run-meta">21:00 → 21:06 · 5,9 créditos · gpt-5.6-luna · 0 correcciones</div>
+      </div>
+
+      <div class="grid-2col" style="grid-template-columns: 1.05fr 1fr;">
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-list-ol" style="color: var(--accent-neon);"></i> Lo que hizo el agente</div>
+          <ol class="slide-list">
+            <li><strong>Leyó la spec</strong> y anunció sus contratos: rutas, validaciones en el handler, sin dependencias</li>
+            <li>Corrió los comandos desde <code>backend/</code> y <code>frontend/</code> <strong>a la primera</strong></li>
+            <li>No tocó <code>package.json</code>, seguridad ni migraciones</li>
+            <li>Olvidó una coma en <code>ErrorCode</code>; el build la atrapó</li>
+            <li>Notó que faltaban las pruebas de la spec y <strong>las agregó</strong></li>
+            <li>Las pruebas fallaron 2 veces por números mágicos, <strong>aunque la spec lo advertía</strong></li>
+          </ol>
+        </div>
+        <div class="shots">
+          <figure>
+            <img src="../evidencia/corrida-b/04-lee-spec-y-verifica-frontend.png" style="object-position: center 22%;" alt="El agente lee la especificación CU-11">
+            <figcaption>Lee <code>CU-11-categorias.md</code></figcaption>
+          </figure>
+          <figure>
+            <img src="../evidencia/corrida-b/10-resumen-final-modelo-creditos.png" style="object-position: center 62%;" alt="Resumen final de la corrida B con modelo y créditos">
+            <figcaption>Resumen final, modelo y créditos</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="evidence-link"><i class="fa-brands fa-github"></i> PR #31 · commit <code>d7c9986</code> · 12 capturas en <code>evidencia/corrida-b/</code></div>
+    </div>
+
+    <!-- ============ P3 · COMPARACIÓN ============ -->
+    <div class="slide" data-parte="3">
+      <div class="slide-header">
+      <div class="slide-notes">Números clave: desviaciones de 10 a 2, pruebas de 0 a 7, créditos de 4,5 a 5,9 y tiempo activo casi igual. El tiempo total (56 contra 6 minutos) no se atribuye al contexto: la A tuvo bloqueos de entorno y aprendimos a aprobar comandos.</div>
+        <div>
+          <span class="badge badge-purple">Resultados</span>
+          <h2 style="margin-top: 3px;">Corrida A frente a corrida B</h2>
+        </div>
+      </div>
+
+      <div class="grid-4col">
+        <div class="stat"><div class="stat-label">Desviaciones de los lineamientos</div><div class="stat-vals"><span class="v-a">10</span><span class="v-sep">→</span><span class="v-b">2</span></div><div class="stat-sub">las de B, menores</div></div>
+        <div class="stat"><div class="stat-label">Pruebas unitarias backend</div><div class="stat-vals"><span class="v-a">0</span><span class="v-sep">→</span><span class="v-b">7</span></div><div class="stat-sub">una por criterio de aceptación</div></div>
+        <div class="stat"><div class="stat-label">Créditos de IA</div><div class="stat-vals"><span class="v-a">4,5</span><span class="v-sep">→</span><span class="v-b">5,9</span></div><div class="stat-sub">18 → 25 archivos</div></div>
+        <div class="stat"><div class="stat-label">Tiempo activo del agente</div><div class="stat-vals"><span class="v-a">4:13</span><span class="v-sep">→</span><span class="v-b">3:57</span></div><div class="stat-sub">minutos, según Copilot</div></div>
+      </div>
+
+      <div class="tools-table-wrapper">
+        <table class="tools-table">
+          <thead><tr><th>Criterio</th><th>Corrida A, sin contexto</th><th>Corrida B, con contexto</th></tr></thead>
+          <tbody>
+            <tr><td>Verificación automática final</td><td>Pasa</td><td>Pasa</td></tr>
+            <tr><td>Código fuera de alcance</td><td class="bad">GlobalExceptionHandler y package.json</td><td class="good">Ninguno</td></tr>
+            <tr><td>Flujos alternativos como <code>Result</code></td><td class="bad">No, excepciones</td><td class="good">Sí, 6 variantes</td></tr>
+            <tr><td>Ruta pública no pedida</td><td class="bad">Sí</td><td class="good">No</td></tr>
+            <tr><td>Rango de <code>ErrorCode</code></td><td class="bad">1100 (incorrecto)</td><td class="good">3000 (correcto)</td></tr>
+            <tr><td>Frontend contenedor / presentación</td><td class="bad">Todo en <code>InicioPage</code></td><td class="good">Página, 2 componentes y 3 hooks</td></tr>
+            <tr><td>Errores de compilación en el camino</td><td>1</td><td class="bad">3</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============ P3 · HALLAZGOS ============ -->
+    <div class="slide" data-parte="3">
+      <div class="slide-header">
+      <div class="slide-notes">Si solo hay tiempo para uno, el más importante es el primero: el verde no mide la calidad. Los demás explican por qué el contexto ayuda y por qué no basta.</div>
+        <div>
+          <span class="badge badge-cyan">Hallazgos</span>
+          <h2 style="margin-top: 3px;">Lo que aprendimos de la prueba</h2>
+        </div>
+      </div>
+
+      <div class="grid-3col">
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-eye-slash" style="color: var(--accent-warning);"></i> El verde no mide la calidad</div>
+          <p class="card-text">Las dos corridas pasaron todas las verificaciones automáticas. Las 10 desviaciones de la A solo aparecieron revisando el diff.</p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-sitemap" style="color: var(--accent-danger);"></i> Sin contexto, decide por todo el proyecto</div>
+          <p class="card-text">Cambió un manejador global y abrió una ruta pública para que su código funcionara.</p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-list-check" style="color: var(--accent-neon);"></i> La spec es su lista de verificación</div>
+          <p class="card-text">En la B volvió a la sección de pruebas de la spec y agregó las que faltaban, con los mismos nombres.</p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-pen-ruler" style="color: var(--accent-purple);"></i> Regla escrita ≠ regla cumplida</div>
+          <p class="card-text">La spec advertía los números mágicos y aun así falló dos veces. El build siguió siendo necesario.</p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-spell-check" style="color: var(--accent-cyan);"></i> Cumple la letra, no la intención</div>
+          <p class="card-text">«Que las pruebas pasen» → un <code>npm test</code> que no prueba nada.</p>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-terminal" style="color: var(--accent-neon);"></i> El contexto también es operativo</div>
+          <p class="card-text">Con el <code>AGENTS.md</code> corrió los comandos en la carpeta correcta; a ninguno le dijimos que faltaba <code>npm install</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ P3 · RIESGOS Y LIMITACIONES ============ -->
+    <div class="slide" data-parte="3">
+      <div class="slide-header">
+      <div class="slide-notes">Si preguntan si cualquiera puede programar con IA: el contexto mejora el resultado, pero si el ingeniero aprueba sin leer, el código malo pasa igual. Las limitaciones se dicen con honestidad: una sola corrida por condición, y no se puede separar el efecto del AGENTS.md del de la spec.</div>
+        <div>
+          <span class="badge badge-warning">Riesgos y limitaciones</span>
+          <h2 style="margin-top: 3px;">Lo que hay que cuidar</h2>
+        </div>
+      </div>
+
+      <div class="grid-2col">
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-shield-halved" style="color: var(--accent-warning);"></i> Riesgos</div>
+          <ul class="slide-list">
+            <li><strong>Falsa confianza en el verde:</strong> aprobar código porque el agente dice que pasa</li>
+            <li><strong>Aprobar sin leer:</strong> «permitir en esta sesión» elimina el punto de control</li>
+            <li><strong>Contexto desactualizado:</strong> el <code>AGENTS.md</code> se mantiene como el código</li>
+            <li><strong>Costo del contexto:</strong> una spec detallada toma trabajo y revisión humana</li>
+            <li><strong>Plan gratuito:</strong> 200 créditos al mes y sin elegir el modelo</li>
+          </ul>
+        </div>
+        <div class="glass-card">
+          <div class="card-title"><i class="fa-solid fa-flask" style="color: var(--accent-cyan);"></i> Limitaciones del experimento</div>
+          <ul class="slide-list">
+            <li>Una corrida por condición, sobre una sola funcionalidad</li>
+            <li>El <code>AGENTS.md</code> y la spec llegaron juntos: no se puede separar su efecto</li>
+            <li>Modo Auto en Balance (A) y Standard (B); mismo modelo en ambas</li>
+            <li>Sin prueba de punta a punta: todavía no existe el inicio de sesión (CU-09)</li>
+            <li>El tiempo total de la A (56 min) incluye bloqueos de entorno</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ P3 · CONCLUSIONES ============ -->
+    <div class="slide" data-parte="3">
+      <div class="slide-header">
+      <div class="slide-notes">Cerrar con las tres conclusiones y las recomendaciones concretas para el PC3. La más práctica: convertir en reglas de ArchUnit lo que solo vio la revisión contra los lineamientos.</div>
+        <div>
+          <span class="badge badge-green">Conclusiones</span>
+          <h2 style="margin-top: 3px;">Qué nos llevamos para el PC3</h2>
+        </div>
+      </div>
+
+      <div class="grid-3col">
+        <div class="glass-card concl">
+          <div class="concl-num">1</div>
+          <p class="card-text">Con el mismo agente, modelo y prompt, el contexto bajó las desviaciones de <strong>10 a 2</strong> y trajo pruebas.</p>
+        </div>
+        <div class="glass-card concl">
+          <div class="concl-num">2</div>
+          <p class="card-text">La diferencia no está en redactar mejor el prompt, sino en lo que <strong>el repositorio le dice al agente</strong>.</p>
+        </div>
+        <div class="glass-card concl">
+          <div class="concl-num">3</div>
+          <p class="card-text">El contexto <strong>no reemplaza la verificación</strong>: el ingeniero sigue siendo el punto de control que decide.</p>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-title"><i class="fa-solid fa-road" style="color: var(--accent-cyan);"></i> Recomendaciones para ChambApp</div>
+        <div class="grid-2col reco">
+          <div><i class="fa-solid fa-file-code"></i> Fusionar el <code>AGENTS.md</code> a <code>main</code>, con <code>npm install</code> y las reglas que la corrida A incumplió</div>
+          <div><i class="fa-solid fa-file-lines"></i> Una spec por caso de uso en <code>docs/specs/</code> antes de abrir su issue</div>
+          <div><i class="fa-solid fa-robot"></i> Convertir lo que encontró la revisión en reglas de ArchUnit</div>
+          <div><i class="fa-solid fa-user-check"></i> Revisar cada PR contra los lineamientos (una IA puede ayudar) y que el ingeniero apruebe</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ CIERRE ============ -->
+    <div class="slide slide-divider" data-parte="3">
+      <div class="slide-notes">Todo el material está en investigacion/chambapp/: documento, evidencia, bitácora y presentación.</div>
+      <div class="divider-num">Gracias</div>
+      <h2 class="divider-title">¿Preguntas?</h2>
+      <p class="divider-sub">Documento, evidencia y bitácora en <code>investigacion/chambapp/</code> · PR #30 y PR #31 en <code>JoelLoriaA/chambapp-if6100</code></p>
+    </div>
+
+    </div>
+   </div>
+  </div>
+
+  <div class="notes-panel" id="notesPanel"></div>
+
+  <div class="nav-bar">
+    <div class="part-chips" id="partChips">
+      <button class="part-chip" data-goto="1">Parte 1</button>
+      <button class="part-chip" data-goto="2">Parte 2</button>
+      <button class="part-chip" data-goto="3">Parte 3</button>
+    </div>
+    <div class="slide-counter" id="slideCounter"></div>
+    <div class="nav-buttons">
+      <button class="btn-nav" id="btnNotes" onclick="toggleNotes()"><i class="fa-solid fa-note-sticky"></i> Notas</button>
+      <button class="btn-nav" id="btnPrev" onclick="changeSlide(-1)"><i class="fa-solid fa-chevron-left"></i> Anterior</button>
+      <button class="btn-nav" id="btnNext" onclick="changeSlide(1)">Siguiente <i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.stage .slide');
+    const totalSlides = slides.length;
+    const progressBar = document.getElementById('progressBar');
+    const slideCounter = document.getElementById('slideCounter');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const chips = document.querySelectorAll('.part-chip');
+    let currentSlide = 0;
+    let notesVisible = false;
+    const notesPanel = document.getElementById('notesPanel');
+    function updateNotes() {
+      const notes = slides[currentSlide].querySelector('.slide-notes');
+      notesPanel.innerHTML = '<b>Notas del expositor</b><br>' + (notes ? notes.innerHTML : 'Sin notas para esta diapositiva.');
+      notesPanel.classList.toggle('visible', notesVisible);
+    }
+    function toggleNotes() { notesVisible = !notesVisible; updateNotes(); }
+
+    function fit() {
+      const deck = document.getElementById('deck');
+      const s = Math.min((deck.clientWidth - 24) / 1280, (deck.clientHeight - 24) / 720);
+      document.getElementById('stageWrap').style.width = (1280 * s) + 'px';
+      document.getElementById('stageWrap').style.height = (720 * s) + 'px';
+      document.getElementById('stage').style.transform = 'scale(' + s + ')';
+    }
+
+    function updateSlide() {
+      slides.forEach((slide, i) => slide.classList.toggle('active', i === currentSlide));
+      const parte = slides[currentSlide].dataset.parte;
+      const enParte = [...slides].filter(s => s.dataset.parte === parte);
+      const pos = enParte.indexOf(slides[currentSlide]) + 1;
+      progressBar.style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+      slideCounter.textContent = 'Parte ' + parte + ' · ' + pos + ' / ' + enParte.length + '   ·   ' + String(currentSlide + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
+      chips.forEach(c => c.classList.toggle('active', c.dataset.goto === parte));
+      btnPrev.disabled = currentSlide === 0;
+      btnNext.disabled = currentSlide === totalSlides - 1;
+      updateNotes();
+    }
+
+    function changeSlide(dir) {
+      currentSlide = Math.max(0, Math.min(totalSlides - 1, currentSlide + dir));
+      updateSlide();
+    }
+
+    chips.forEach(c => c.addEventListener('click', () => {
+      currentSlide = [...slides].findIndex(s => s.dataset.parte === c.dataset.goto);
+      updateSlide();
+    }));
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') changeSlide(1);
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') changeSlide(-1);
+      else if (e.key === 'n' || e.key === 'N') toggleNotes();
+    });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, false);
+    document.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (dx < -50) changeSlide(1);
+      if (dx > 50) changeSlide(-1);
+    }, false);
+
+    const hashSlide = parseInt(location.hash.replace('#', ''), 10);
+    if (!isNaN(hashSlide)) currentSlide = Math.max(0, Math.min(totalSlides - 1, hashSlide - 1));
+    // Agranda el contenido de cada diapositiva hasta llenar el lienzo de 1280x720 sin desbordarse
+    function naturalHeight(slide) {
+      slide.style.height = 'auto';
+      slide.style.bottom = 'auto';
+      const h = slide.offsetHeight;
+      slide.style.height = '';
+      slide.style.bottom = '';
+      return h;
+    }
+    function autoZoom() {
+      slides.forEach(slide => {
+        const prev = slide.style.cssText;
+        slide.style.display = 'flex';
+        slide.style.visibility = 'hidden';
+        slide.style.animation = 'none';
+        let lo = 1, hi = 1.45;
+        for (let k = 0; k < 8; k++) {
+          const z = (lo + hi) / 2;
+          slide.style.zoom = z;
+          slide.style.width = (1280 / z) + 'px';
+          if (naturalHeight(slide) <= (720 / z) * 0.96) lo = z; else hi = z;
+        }
+        slide.style.cssText = prev;
+        slide.style.zoom = lo;
+        slide.style.width = (1280 / lo) + 'px';
+        slide.style.height = (720 / lo) + 'px';
+      });
+    }
+
+    window.addEventListener('resize', fit);
+    fit();
+    updateSlide();
+    document.fonts.ready.then(() => { autoZoom(); updateSlide(); });
+  </script>
+</body>
+</html>

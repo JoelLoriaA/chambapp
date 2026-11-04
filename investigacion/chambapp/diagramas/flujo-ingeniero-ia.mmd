@@ -1,0 +1,32 @@
+flowchart TB
+    I1["<b>Ingeniero</b><br/>1. Elige la funcionalidad a partir del RF y el CU"]
+    I2["<b>Ingeniero</b><br/>2. Mantiene el contexto del repositorio:<br/>AGENTS.md y lineamientos"]
+    I3["<b>Ingeniero</b><br/>3. Define el alcance y pide el borrador de la spec"]
+    A4["<b>IA (Claude)</b><br/>4. Redacta la spec y lista las decisiones pendientes"]
+    I5{{"<b>Ingeniero · aprueba</b><br/>5. Revisa y aprueba las decisiones de la spec"}}
+    I6["<b>Ingeniero</b><br/>6. Prepara el entorno y envía el prompt"]
+    A7["<b>IA (Copilot, modo Agent)</b><br/>7. Lee AGENTS.md y la spec, implementa<br/>backend, frontend y pruebas"]
+    I8{{"<b>Ingeniero · aprueba o rechaza</b><br/>8. Comandos y archivos sensibles"}}
+    A9["<b>IA</b><br/>9. Ejecuta gradlew build, npm run build y lint"]
+    A9D{"¿Pasa?"}
+    A10["<b>IA</b><br/>10. Entrega el resumen de cambios y decisiones"]
+    I11{{"<b>Ingeniero · verifica</b><br/>11. Corre build y lint, revisa el diff<br/>contra la spec y los lineamientos"}}
+    I12{{"<b>Ingeniero · corrige</b><br/>12. Pide una corrección (máximo 2)"}}
+    I13{{"<b>Ingeniero · aprueba</b><br/>13. Commit, push y pull request"}}
+
+    I1 --> I2 --> I3 --> A4 --> I5
+    I5 -- "pide ajustes" --> A4
+    I5 -- "aprobada" --> I6 --> A7
+    A7 <-. "durante la ejecución" .-> I8
+    A7 --> A9 --> A9D
+    A9D -- "no: el agente corrige" --> A7
+    A9D -- "sí" --> A10 --> I11
+    I11 -- "no cumple" --> I12 --> A7
+    I11 -- "cumple" --> I13
+
+    classDef ing fill:#e8f0fe,stroke:#3367d6,color:#000
+    classDef ia fill:#e6f4ea,stroke:#188038,color:#000
+    classDef control fill:#fff3cd,stroke:#b8860b,stroke-width:2px,color:#000
+    class I1,I2,I3,I6 ing
+    class A4,A7,A9,A10 ia
+    class I5,I8,I11,I12,I13 control
