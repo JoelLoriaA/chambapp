@@ -6,10 +6,10 @@ Permitir que el Administrador de la Plataforma vea todas las categorías de serv
 
 ## 2. Origen
 
-- Caso de uso: [CU-11, Mantener categorías de servicio](../03-casos-de-uso/CU-11-mantener-categorias-de-servicio.md)
-- Requerimiento: [RF-12, Mantener categorías de servicio](../02-requerimientos/funcionales/RF-12-mantener-categorias-de-servicio.md)
-- Escenarios: [CU-11-mantener-categorias-de-servicio.feature](../04-pruebas/CU-11-mantener-categorias-de-servicio.feature)
-- Lineamientos: [backend](../05-diseno/lineamientos-backend.md), [frontend](../05-diseno/lineamientos-frontend.md), [base de datos](../05-diseno/lineamientos-base-de-datos.md)
+- Caso de uso: [CU-11, Mantener categorías de servicio](../../../../docs/03-casos-de-uso/CU-11-mantener-categorias-de-servicio.md)
+- Requerimiento: [RF-12, Mantener categorías de servicio](../../../../docs/02-requerimientos/funcionales/RF-12-mantener-categorias-de-servicio.md)
+- Escenarios: [CU-11-mantener-categorias-de-servicio.feature](../../../../docs/04-pruebas/CU-11-mantener-categorias-de-servicio.feature)
+- Lineamientos: [backend](../../../../docs/05-diseno/lineamientos-backend.md), [frontend](../../../../docs/05-diseno/lineamientos-frontend.md), [base de datos](../../../../docs/05-diseno/lineamientos-base-de-datos.md)
 
 ## 3. Alcance
 
