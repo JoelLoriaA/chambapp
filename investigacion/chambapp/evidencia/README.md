@@ -4,6 +4,8 @@ Evidencia de las dos corridas del experimento descrito en la sección 5 del [doc
 
 ## Repositorio y artefactos
 
+> **Nota:** los hashes de commit y los *pull requests* #30 y #31 citados en esta evidencia pertenecen al repositorio original del curso (`chambapp-if6100`). Esta copia tiene el historial reescrito para quitar datos personales, por lo que esos hashes y *pull requests* no existen aquí.
+
 | Artefacto | Enlace |
 |-----------|--------|
 | Repositorio | https://github.com/JoelLoriaA/chambapp-if6100 |
