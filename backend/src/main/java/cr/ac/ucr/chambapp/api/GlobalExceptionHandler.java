@@ -10,7 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import static cr.ac.ucr.chambapp.exception.ErrorCode.ERROR_DESCONOCIDO;
+import static cr.ac.ucr.chambapp.exception.ErrorCode.UNKNOWN_ERROR;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -25,7 +25,7 @@ public class GlobalExceptionHandler {
                 SessionContextHolder.getSession().correlationId(),
                 ex.getParams().stream().map(String::valueOf).toArray(String[]::new)
         );
-        LOGGER.error("Ocurrió una BusinessException", ex);
+        LOGGER.error("BusinessException raised", ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
     }
 
@@ -33,10 +33,10 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleException(Throwable ex) {
         ErrorResponse response = new ErrorResponse(
                 ex.getMessage(),
-                ERROR_DESCONOCIDO.code(),
+                UNKNOWN_ERROR.code(),
                 SessionContextHolder.getSession().correlationId()
         );
-        LOGGER.error("Ocurrió un error no controlado", ex);
+        LOGGER.error("Unhandled error", ex);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 }

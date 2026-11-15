@@ -16,9 +16,9 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 public class WebSecurityConfig {
 
-    public static final String ROL_CLIENTE = "CLIENTE";
-    public static final String ROL_PRESTADOR = "PRESTADOR";
-    public static final String ROL_ADMINISTRADOR = "ADMINISTRADOR";
+    public static final String ROLE_CLIENT = "CLIENT";
+    public static final String ROLE_SERVICE_PROVIDER = "SERVICE_PROVIDER";
+    public static final String ROLE_ADMIN = "ADMIN";
 
     private final AuthenticationErrorHandlingEntryPoint authenticationEntryPoint;
     private final AccessDeniedErrorHandler accessDeniedHandler;
@@ -42,9 +42,9 @@ public class WebSecurityConfig {
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler))
                 .authorizeHttpRequests(request -> request
-                        .requestMatchers("/api/private/cliente/**").hasAuthority(ROL_CLIENTE)
-                        .requestMatchers("/api/private/prestador/**").hasAuthority(ROL_PRESTADOR)
-                        .requestMatchers("/api/private/admin/**").hasAuthority(ROL_ADMINISTRADOR)
+                        .requestMatchers("/api/private/client/**").hasAuthority(ROLE_CLIENT)
+                        .requestMatchers("/api/private/service-provider/**").hasAuthority(ROLE_SERVICE_PROVIDER)
+                        .requestMatchers("/api/private/admin/**").hasAuthority(ROLE_ADMIN)
                         .anyRequest().authenticated())
                 .cors(cors -> {
                 })
