@@ -29,6 +29,7 @@ Issue de construcción: [#19](https://github.com/JoelLoriaA/chambapp-if6100/issu
 **Falla (FA-01 a FA-03):**
 - No se inicia ninguna sesión.
 - Después de 5 intentos fallidos consecutivos, la cuenta queda bloqueada durante 15 minutos.
+- Al expirar el bloqueo de 15 minutos, el contador de intentos fallidos vuelve a cero.
 
 ## Flujo Principal
 1. El **usuario** selecciona la opción de iniciar sesión.
@@ -53,6 +54,8 @@ Issue de construcción: [#19](https://github.com/JoelLoriaA/chambapp-if6100/issu
 1. El sistema detecta en el paso 5 del flujo principal que la cuenta está bloqueada.
 2. El sistema no inicia la sesión, aunque la contraseña sea correcta, e informa el tiempo que falta para el desbloqueo.
 3. El caso de uso termina.
+
+> **Regla:** Al expirar el bloqueo de 15 minutos, el contador de intentos fallidos vuelve a cero. El siguiente intento fallido comenzará una nueva secuencia desde 1.
 
 ### FA-04: El perfil del Prestador de Servicio no está activo
 1. El sistema detecta en el paso 6 del flujo principal que el usuario es un **Prestador de Servicio** con perfil en estado "Pendiente de verificación" o "Rechazado".

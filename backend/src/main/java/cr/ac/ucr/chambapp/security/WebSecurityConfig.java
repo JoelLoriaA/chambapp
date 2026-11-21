@@ -23,13 +23,16 @@ public class WebSecurityConfig {
     private final AuthenticationErrorHandlingEntryPoint authenticationEntryPoint;
     private final AccessDeniedErrorHandler accessDeniedHandler;
     private final String secret;
+    private final long jwtExpiration;
 
     public WebSecurityConfig(AuthenticationErrorHandlingEntryPoint authenticationEntryPoint,
                              AccessDeniedErrorHandler accessDeniedHandler,
-                             @Value("${jwt.secret}") String secret) {
+                             @Value("${jwt.secret}") String secret,
+                             @Value("${jwt.expiration}") long jwtExpiration) {
         this.authenticationEntryPoint = authenticationEntryPoint;
         this.accessDeniedHandler = accessDeniedHandler;
         this.secret = secret;
+        this.jwtExpiration = jwtExpiration;
     }
 
     @Bean
@@ -59,6 +62,6 @@ public class WebSecurityConfig {
 
     @Bean
     public JwtProvider jwtProvider() {
-        return new JwtProvider(secret);
+        return new JwtProvider(secret, jwtExpiration);
     }
 }
