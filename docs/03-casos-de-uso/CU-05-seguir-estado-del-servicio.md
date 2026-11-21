@@ -22,10 +22,12 @@ Issue de construcción: [#15](https://github.com/JoelLoriaA/chambapp-if6100/issu
 **Éxito (flujo principal):**
 - El servicio queda en estado "Completado", visible para el Cliente y el Prestador de Servicio.
 - El Cliente recibió una notificación por cada cambio de estado.
-- Si el pago era con tarjeta, se cobró la tarifa final a la tarjeta ([CU-16](CU-16-pagar-servicio.md)).
-- Se registró la comisión de la plataforma del servicio ([RF-14](../02-requerimientos/funcionales/RF-14-calcular-comision-de-la-plataforma.md)).
-- Se generó el comprobante del servicio ([CU-13](CU-13-consultar-comprobante-del-servicio.md)).
 - El Cliente puede calificar el servicio ([CU-06](CU-06-calificar-servicio-recibido.md)).
+
+**Diferido a otros casos de uso:** en la construcción actual el único método de pago es el efectivo y no existe la reserva. Al pasar a "Completado" el evento queda publicado, y estos efectos los atienden sus propios casos de uso:
+- Cobro a tarjeta y liberación de la reserva: [CU-16](CU-16-pagar-servicio.md).
+- Cálculo y registro de la comisión de la plataforma: [CU-16](CU-16-pagar-servicio.md) y [RF-14](../02-requerimientos/funcionales/RF-14-calcular-comision-de-la-plataforma.md).
+- Generación del comprobante del servicio: [CU-13](CU-13-consultar-comprobante-del-servicio.md).
 
 **Sin cambios (FA-01):**
 - El servicio conserva su estado y el Cliente no recibe ninguna notificación.
@@ -57,8 +59,10 @@ Pantallas del prototipo de baja fidelidad:
 ## Requerimientos Especiales
 - El sistema registra y muestra cada cambio de estado al Cliente y al Prestador de Servicio en un plazo no mayor a 10 segundos ([RF-06](../02-requerimientos/funcionales/RF-06-registrar-y-mostrar-estado-del-servicio.md)).
 - El Cliente recibe una notificación ante cada cambio de estado (criterio de aceptación de [RF-06](../02-requerimientos/funcionales/RF-06-registrar-y-mostrar-estado-del-servicio.md)).
-- Al pasar el servicio a "Completado", si el pago era con tarjeta, el sistema cobra la tarifa final y libera la diferencia entre la reserva y la tarifa final ([CU-16](CU-16-pagar-servicio.md)); si era en efectivo, no realiza ningún cobro.
-- Al pasar el servicio a "Completado", el sistema calcula la comisión con el porcentaje de la categoría y la registra como retenida, si el pago fue con tarjeta, o como saldo pendiente del Prestador de Servicio, si fue en efectivo ([RF-14](../02-requerimientos/funcionales/RF-14-calcular-comision-de-la-plataforma.md)).
+- Al pasar el servicio a "Completado", el sistema no realiza ningún cobro porque el pago es en efectivo.
+- **Diferido a [CU-16](CU-16-pagar-servicio.md):** cuando exista el pago con tarjeta, al pasar a "Completado" el sistema cobrará la tarifa final y liberará la diferencia con la reserva.
+- **Diferido a [CU-16](CU-16-pagar-servicio.md) y [RF-14](../02-requerimientos/funcionales/RF-14-calcular-comision-de-la-plataforma.md):** el cálculo y registro de la comisión de la plataforma al pasar a "Completado".
+- **Diferido a [CU-13](CU-13-consultar-comprobante-del-servicio.md):** la generación del comprobante del servicio al pasar a "Completado".
 
 ## Escenarios de Prueba
 Detalle Gherkin en [`../04-pruebas/CU-05-seguir-estado-del-servicio.feature`](../04-pruebas/CU-05-seguir-estado-del-servicio.feature).
@@ -67,7 +71,10 @@ Detalle Gherkin en [`../04-pruebas/CU-05-seguir-estado-del-servicio.feature`](..
 |---------|-----------------|
 | **Flujo Principal (1 de 3):** Con el servicio de SOL-0217 "Confirmado", Jorge Brenes Campos registra "En camino". | En menos de 10 segundos, Jorge y Andrea Chaves Rojas ven "En camino" y Andrea recibe una notificación con ese cambio. |
 | **Flujo Principal (2 de 3):** Con el servicio de SOL-0217 "En camino", Jorge registra "En ejecución". | En menos de 10 segundos, Jorge y Andrea ven "En ejecución" y Andrea recibe una notificación con ese cambio. |
-| **Flujo Principal (3 de 3):** Con el servicio de SOL-0217 "En ejecución", tarifa final ₡30 000 y reserva de ₡45 000 en la Visa terminada en 4821, Jorge registra "Completado". | En menos de 10 segundos, Jorge y Andrea ven "Completado" y Andrea recibe la notificación; se cobran ₡30 000 y se liberan ₡15 000; la comisión de ₡4 500 queda retenida; el comprobante de SOL-0217 queda generado. |
+| **Flujo Principal (3 de 3):** Con el servicio de SOL-0217 "En ejecución", tarifa final ₡30 000 y pago en efectivo, Jorge registra "Completado". | En menos de 10 segundos, Jorge y Andrea ven "Completado" y Andrea recibe la notificación; no se realiza ningún cobro y Andrea puede calificar. |
+| **Diferido a CU-16:** Con el servicio de SOL-0217 "En ejecución", tarifa final ₡30 000 y reserva de ₡45 000 en la Visa terminada en 4821, Jorge registra "Completado". | Se cobran ₡30 000 y se liberan ₡15 000. No se prueba mientras no exista el pago con tarjeta. |
+| **Diferido a CU-16 / RF-14:** Con el servicio de SOL-0217 "En ejecución", tarifa final ₡30 000 y comisión de la categoría de 15 %, Jorge registra "Completado". | La comisión de ₡4 500 queda registrada. |
+| **Diferido a CU-13:** Con el servicio de SOL-0217 "En ejecución", Jorge registra "Completado". | El comprobante de SOL-0217 queda generado. |
 | **FA-01:** Jorge intenta registrar "Completado" en el servicio de SOL-0217, que está "Confirmado". | El cambio no se registra, el estado sigue "Confirmado" y el sistema informa que el siguiente estado permitido es "En camino". |
 
 ---
