@@ -357,6 +357,26 @@ ServiceRequestEntity serviceRequest = ServiceRequestEntity.builder()
 - Las contraseñas se guardan con el `PasswordEncoder` (BCrypt) definido en `WebSecurityConfig` (RS-03, punto 5).
 - El secreto del JWT se lee de la variable de ambiente `JWT_SECRET` y nunca se sube al repositorio.
 
+### Matriz de permisos rol × ruta
+
+Rutas que ya existen en las ramas de desarrollo. **Sí** = acceso permitido; **No** = rechazado (`403 Forbidden` para otro rol con sesión, `401 Unauthorized` para quien no tiene sesión en una ruta privada). Los prefijos privados los valida `WebSecurityConfig`: `/api/private/client/**`, `/api/private/service-provider/**` y `/api/private/admin/**`.
+
+| Ruta | Método | CU | Sin sesión | Cliente | Prestador de Servicio | Administrador |
+|------|--------|----|-----------|---------|-----------------------|---------------|
+| `/api/public/health` | GET | — | Sí | Sí | Sí | Sí |
+| `/api/public/auth/login` | POST | CU-09 | Sí | Sí | Sí | Sí |
+| `/api/public/provinces` | GET | CU-01 | Sí | Sí | Sí | Sí |
+| `/api/private/client/service-categories` | GET | CU-01 | No | Sí | No | No |
+| `/api/private/client/service-requests` | POST | CU-01 | No | Sí | No | No |
+| `/api/private/client/service-requests` | GET | CU-01 | No | Sí | No | No |
+| `/api/private/client/service-requests/{id}/cancel` | POST | CU-01 | No | Sí | No | No |
+| `/api/private/admin/service-categories` | GET | CU-11 | No | No | No | Sí |
+| `/api/private/admin/service-categories` | POST | CU-11 | No | No | No | Sí |
+
+Todavía no hay rutas implementadas bajo `/api/private/service-provider/`; el prefijo ya exige el rol Prestador de Servicio.
+
+**Esta tabla se actualiza con cada caso de uso:** quien agrega una ruta agrega su fila en el mismo PR, y la tabla debe coincidir con `WebSecurityConfig`.
+
 ## 10. Convenciones de nombres
 
 | Elemento | Convención | Ejemplo |

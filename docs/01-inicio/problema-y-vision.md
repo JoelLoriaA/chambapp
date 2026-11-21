@@ -38,7 +38,7 @@ Los prestadores informales solo consiguen trabajo por medio de contactos previos
 
 ## Solución propuesta
 
-Se desarrollará una aplicación móvil de intermediación bajo el modelo de oferta y demanda, enfocada en tres categorías de servicio: limpieza de tanque séptico, flete de capacidad media, y reparación de urgencia (fontanería, electricidad menor, carpintería, albañilería y jardinería de urgencia).
+Se desarrollará una aplicación web adaptable a móviles de intermediación bajo el modelo de oferta y demanda, enfocada en tres categorías de servicio: limpieza de tanque séptico, flete de capacidad media, y reparación de urgencia (fontanería, electricidad menor, carpintería, albañilería y jardinería de urgencia).
 
 El sistema conecta directamente a clientes con prestadores disponibles en su zona, sin necesidad de un intermediario ajeno al servicio (atiende el Problema 3). Los clientes y los prestadores se registran con una cuenta, y cada prestador entrega su identificación, una fotografía de su documento de identidad y una fotografía de perfil, que el Administrador de la Plataforma verifica antes de que pueda recibir solicitudes. Al contratar, el cliente ve el nombre, la fotografía y la calificación del prestador, lo que le permite reconocer a quien llega a su casa (atiende el Problema 1).
 
@@ -50,4 +50,4 @@ Queda fuera del alcance: la ejecución física del servicio, la provisión logí
 
 ## Visión del sistema
 
-Para propietarios e inquilinos de vivienda, y pequeñas empresas en Costa Rica, que necesitan contratar con rapidez servicios de limpieza de tanque séptico, transporte de carga liviana o mediana, y reparaciones de urgencia en el hogar, sin depender de referidos informales ni de un intermediario ajeno al servicio, ChambApp es una aplicación móvil de intermediación bajo demanda que conecta directamente a clientes con prestadores verificados, mostrando disponibilidad real y una tarifa de referencia transparente antes de confirmar la contratación. A los prestadores informales les ofrece un canal constante de solicitudes en su zona, por el que pagan una comisión solo sobre los servicios que completan.
+Para propietarios e inquilinos de vivienda, y pequeñas empresas en Costa Rica, que necesitan contratar con rapidez servicios de limpieza de tanque séptico, transporte de carga liviana o mediana, y reparaciones de urgencia en el hogar, sin depender de referidos informales ni de un intermediario ajeno al servicio, ChambApp es una aplicación web adaptable a móviles de intermediación bajo demanda que conecta directamente a clientes con prestadores verificados, mostrando disponibilidad real y una tarifa de referencia transparente antes de confirmar la contratación. A los prestadores informales les ofrece un canal constante de solicitudes en su zona, por el que pagan una comisión solo sobre los servicios que completan.
