@@ -17,7 +17,7 @@ frontend/src/
 ├── hooks/                        # Hooks globales sin dominio: useDebounce
 ├── layouts/                      # MainLayout (encabezado, menú según el rol)
 ├── pages/                        # Una carpeta por pantalla; juntan features
-│   └── InicioPage/InicioPage.tsx
+│   └── HomePage/HomePage.tsx
 ├── routes/                       # AppRoutes y las guardas RequireSession y RequireRol
 ├── services/                     # Acceso al backend, compartido por todas las features
 │   ├── http.service.ts           # Única instancia de Axios
@@ -27,14 +27,14 @@ frontend/src/
 ├── stores/                       # Estado global con Context: sesión y notificaciones
 ├── utils/                        # Funciones puras: formatearColones, formatearFecha
 └── features/
-    └── salud/                    # Ya existe (configuración inicial)
+    └── health/                   # Ya existe (configuración inicial)
         ├── index.ts              # API pública de la feature
-        ├── api/salud.service.ts
-        ├── hooks/useSalud.ts
-        ├── types/salud.types.ts
-        └── components/EstadoSalud/
-            ├── EstadoSalud.tsx
-            └── EstadoSalud.module.css
+        ├── api/health.service.ts
+        ├── hooks/useHealth.ts
+        ├── types/health.types.ts
+        └── components/HealthStatus/
+            ├── HealthStatus.tsx
+            └── HealthStatus.module.css
 ```
 
 Cada *feature* tiene las mismas subcarpetas: `api/`, `hooks/`, `types/`, `components/` y su `index.ts`. Las *features* del PC3 siguen los componentes lógicos de la [arquitectura](arquitectura.md#3-componentes-lógicos):
@@ -67,24 +67,24 @@ Cada *feature* tiene las mismas subcarpetas: `api/`, `hooks/`, `types/`, `compon
 | **Contenedor** | Obtiene los datos con hooks, maneja los estados de carga y de error, y decide qué mostrar | Dibujar detalles visuales complejos | `pages/` y, si hace falta, dentro de la *feature* |
 | **Presentación** | Recibe todo por *props* y dibuja. Avisa de los eventos con *callbacks* | Llamar a la API, usar React Query o leer el Context de sesión | `components/` de la *feature* o global |
 
-**Ejemplo real (configuración inicial):** `InicioPage` es el contenedor: llama a `useSalud`, muestra "Consultando el backend..." mientras carga y el mensaje de error si falla. `EstadoSalud` es de presentación: recibe `salud` por *props* y solo lo dibuja.
+**Ejemplo real (configuración inicial):** `HomePage` es el contenedor: llama a `useHealth`, muestra "Consultando el backend..." mientras carga y el mensaje de error si falla. `HealthStatus` es de presentación: recibe `health` por *props* y solo lo dibuja.
 
 ```tsx
-export const InicioPage = () => {
-  const { data, isPending, isError, error } = useSalud();
+export const HomePage = () => {
+  const { data, isPending, isError, error } = useHealth();
 
   if (isPending) {
     return <p>Consultando el backend...</p>;
   }
 
   if (isError) {
-    return <p role="alert">{obtenerMensajeDeError(error)}</p>;
+    return <p role="alert">{getErrorMessage(error)}</p>;
   }
 
   return (
     <main>
       <h1>ChambApp</h1>
-      <EstadoSalud salud={data} />
+      <HealthStatus health={data} />
     </main>
   );
 };
@@ -135,7 +135,7 @@ Nada más va en Context. Si un dato viene del backend, es estado del servidor y 
 
 | Hook | Problema que resuelve | Caso de uso |
 |------|-----------------------|-------------|
-| `useSalud` (ya existe) | Consultar el estado del backend | Configuración inicial |
+| `useHealth` (ya existe) | Consultar el estado del backend | Configuración inicial |
 | `useCategoriasActivas` | Traer las categorías activas con su rango de tarifa | CU-01, CU-03, CU-11 |
 | `useSolicitudForm` | Manejar los campos del formulario y validar los obligatorios | CU-01, FA-01 |
 | `usePublicarSolicitud` | Enviar la solicitud (`useMutation`) | CU-01 |
@@ -143,11 +143,11 @@ Nada más va en Context. Si un dato viene del backend, es estado del servidor y 
 | `useRegistrarEstado` | Registrar "En camino", "En ejecución" o "Completado" | CU-05 |
 | `useSession` | Leer la sesión desde el Context | CU-09 |
 
-**Ejemplo real:** `useSalud` envuelve la consulta del backend y el componente no sabe que existe React Query.
+**Ejemplo real:** `useHealth` envuelve la consulta del backend y el componente no sabe que existe React Query.
 
 ```ts
-export const useSalud = () =>
-  useQuery({ queryKey: ['salud'], queryFn: consultarSalud, retry: false });
+export const useHealth = () =>
+  useQuery({ queryKey: ['health'], queryFn: getHealth, retry: false });
 ```
 
 **Ejemplo (CU-01, FA-01):** `useSolicitudForm` valida con una función pura, `validarSolicitud(datos)`, que devuelve qué dato obligatorio falta: categoría, ubicación o método de pago. La descripción no es obligatoria en el caso de uso, así que no se valida. Como la validación es una función pura, se prueba sin React. El backend valida lo mismo (`Result.CamposInvalidos`); la validación del frontend es para avisar antes, no para proteger.
@@ -165,20 +165,20 @@ Componente  →  hook (React Query)  →  <feature>.service.ts  →  services/ht
 - `services/http.service.ts` tiene la única instancia de Axios, con `baseURL` leída de `VITE_API_URL`, y las funciones genéricas `doGet`, `doPost`, `doPatch` y `doDelete`. No conoce React.
 - Cada *feature* tiene su `api/<feature>.service.ts`, con una función por *endpoint*.
 
-**Ejemplo real:** `InicioPage` → `useSalud` → `consultarSalud` → `doGet('/api/public/salud')`.
+**Ejemplo real:** `HomePage` → `useHealth` → `getHealth` → `doGet('/api/public/health')`.
 
 ```ts
-export const consultarSalud = (): Promise<SaludResponse> =>
-  doGet<SaludResponse>('/api/public/salud');
+export const getHealth = (): Promise<HealthResponse> =>
+  doGet<HealthResponse>('/api/public/health');
 ```
 
-**Tipado:** cada respuesta del backend tiene su tipo en `types/`, con **los mismos campos que el DTO** de `api.responses`. Ejemplo real: `SaludResponse` (`estado`, `categoriasActivas`, `fecha`) es el espejo de `SaludResponse.java`. En el PC3, `SolicitudResponse` es el espejo de la respuesta del CU-01. Los estados que el backend guarda como `enum` se tipan como tipos unión, nunca como `string` suelto:
+**Tipado:** cada respuesta del backend tiene su tipo en `types/`, con **los mismos campos que el DTO** de `api.responses`. Ejemplo real: `HealthResponse` (`status`, `activeCategories`, `timestamp`) es el espejo de `HealthResponse.java`. En el PC3, `SolicitudResponse` es el espejo de la respuesta del CU-01. Los estados que el backend guarda como `enum` se tipan como tipos unión, nunca como `string` suelto:
 
 ```ts
 export type EstadoServicio = 'CONFIRMADO' | 'EN_CAMINO' | 'EN_EJECUCION' | 'COMPLETADO' | 'CANCELADO';
 ```
 
-**Errores:** el backend responde un `ErrorResponse` (`message`, `code`, `correlationId`, `params`). `obtenerMensajeDeError` lo convierte en el texto que se muestra, y distingue tres casos: sin respuesta ("No se pudo conectar con el servidor"), con mensaje del backend (se muestra ese mensaje) y cualquier otro error ("Ocurrió un error inesperado").
+**Errores:** el backend responde un `ErrorResponse` (`message`, `code`, `correlationId`, `params`). `getErrorMessage` lo convierte en el texto que se muestra, y distingue tres casos: sin respuesta ("No se pudo conectar con el servidor"), con mensaje del backend (se muestra ese mensaje) y cualquier otro error ("Ocurrió un error inesperado").
 
 **Ejemplo (CU-01, FA-05):** si la reserva de la tarjeta se rechaza, el backend responde 400 con `RESERVA_RECHAZADA`. `PublicarSolicitudPage` muestra el mensaje del backend y vuelve a ofrecer otra tarjeta registrada o el pago en efectivo, sin perder lo que el Cliente ya escribió.
 
@@ -256,18 +256,18 @@ El `Record` obliga a TypeScript a exigir una sección por cada valor de `MetodoP
 
 | Elemento | Convención | Ejemplo |
 |----------|------------|---------|
-| Componentes | *PascalCase*, un componente por archivo, en su carpeta con su CSS | `EstadoSalud/EstadoSalud.tsx` |
-| Páginas | *PascalCase* terminado en `Page` | `InicioPage`, `PublicarSolicitudPage` |
-| Hooks | *camelCase* que empieza con `use` | `useSalud.ts`, `useCategoriasActivas.ts` |
-| Servicios | `<feature>.service.ts`, funciones con verbo | `salud.service.ts` con `consultarSalud` |
-| Tipos | `<feature>.types.ts`; las respuestas terminan en `Response` | `SaludResponse`, `SolicitudResponse` |
+| Componentes | *PascalCase*, un componente por archivo, en su carpeta con su CSS | `HealthStatus/HealthStatus.tsx` |
+| Páginas | *PascalCase* terminado en `Page` | `HomePage`, `PublicarSolicitudPage` |
+| Hooks | *camelCase* que empieza con `use` | `useHealth.ts`, `useCategoriasActivas.ts` |
+| Servicios | `<feature>.service.ts`, funciones con verbo | `health.service.ts` con `getHealth` |
+| Tipos | `<feature>.types.ts`; las respuestas terminan en `Response` | `HealthResponse`, `SolicitudResponse` |
 | Constantes | `UPPER_SNAKE_CASE` | `SECCION_DE_PAGO` |
-| Idioma | Español para el dominio, igual que el backend. Se conservan en inglés los términos técnicos de React (`Page`, `Props`, `use`) | `categoriasActivas`, `obtenerMensajeDeError` |
-| Imports | Con el alias `@/` (convención del curso), configurado en `tsconfig.app.json` y en `vite.config.ts`. Solo el `.module.css` de un componente se importa relativo | `import { useSalud } from '@/features/salud';` |
-| Tipos en imports | `import type` cuando solo se importa un tipo | `import type { SaludResponse } from '...';` |
+| Idioma | Todo el código va en inglés: archivos, componentes, hooks, funciones, tipos, campos y rutas. Los textos que ve el usuario en pantalla van en español | `activeCategories`, `getErrorMessage`; en pantalla, "Categorías activas" |
+| Imports | Con el alias `@/` (convención del curso), configurado en `tsconfig.app.json` y en `vite.config.ts`. Solo el `.module.css` de un componente se importa relativo | `import { useHealth } from '@/features/health';` |
+| Tipos en imports | `import type` cuando solo se importa un tipo | `import type { HealthResponse } from '...';` |
 
 - **Exportaciones nombradas**, nunca `export default`. La única excepción es `vite.config.ts`, porque Vite lo exige.
-- **TypeScript estricto** (`"strict": true` escrito en `tsconfig.app.json`) y **sin `any`**. Lo que llega de afuera se tipa como `unknown` y se revisa, como hace `obtenerMensajeDeError`. Hasta las variables de ambiente están tipadas en `src/vite-env.d.ts`.
+- **TypeScript estricto** (`"strict": true` escrito en `tsconfig.app.json`) y **sin `any`**. Lo que llega de afuera se tipa como `unknown` y se revisa, como hace `getErrorMessage`. Hasta las variables de ambiente están tipadas en `src/vite-env.d.ts`.
 - **Estilos con CSS Modules**, un `.module.css` por componente. Así las clases no chocan entre componentes.
 - **Orden dentro de un componente:** imports, *props*, hooks, refs, efectos, retornos tempranos y JSX.
 - **Datos del servidor con React Query**, nunca con `useEffect` y `useState` a mano.

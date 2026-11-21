@@ -1,13 +1,13 @@
-.estado {
+.status {
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: 0.5rem 1rem;
 }
 
-.estado dt {
+.status dt {
   font-weight: 600;
 }
 
-.estado dd {
+.status dd {
   margin: 0;
 }

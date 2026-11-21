@@ -10,7 +10,7 @@ Cada objetivo se deriva de un requerimiento suplementario o de una condición de
 
 | Origen | Objetivo de diseño | Decisión que provoca |
 |--------|--------------------|----------------------|
-| [RS-03](../02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md): toda función exige sesión y cada rol accede solo a lo suyo | **Seguridad:** ninguna operación sobre datos de un usuario se ejecuta sin identificarlo | Rutas `/api/private/**` protegidas con JWT y separadas por rol (`cliente`, `prestador`, `admin`); la sesión de cada petición se lee con `SessionContextHolder`; contraseñas con BCrypt |
+| [RS-03](../02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md): toda función exige sesión y cada rol accede solo a lo suyo | **Seguridad:** ninguna operación sobre datos de un usuario se ejecuta sin identificarlo | Rutas `/api/private/**` protegidas con JWT y separadas por rol (`client`, `service-provider`, `admin`; roles `CLIENT`, `SERVICE_PROVIDER` y `ADMIN`); la sesión de cada petición se lee con `SessionContextHolder`; contraseñas con BCrypt |
 | [RS-02](../02-requerimientos/suplementarios/RS-02-privacidad-y-retencion-de-contacto-hasta-confirmacion.md): teléfono y ubicación exacta ocultos hasta la confirmación | **Privacidad:** el dato que no se debe ver no sale del servidor | Las entidades nunca llegan al frontend; los `Result` y los DTO de respuesta solo llevan los campos permitidos para el estado del servicio |
 | El procesador de pagos se simula en el PC3 y podría reemplazarse por uno real (CU-16, CU-17) | **Extensibilidad:** cambiar una integración externa sin tocar los casos de uso | Toda integración externa se define como una interfaz en `providers` |
 | Equipo de tres personas y un ciclo lectivo para construir 17 casos de uso | **Simplicidad y bajo costo:** una sola base de código que el equipo entienda y depure | Monolito en capas (sección 2) |
@@ -44,7 +44,7 @@ ChambApp es un **monolito particionado técnicamente**, es decir, una **arquitec
 
 | Cambio | Tipo | Archivos que se tocan |
 |--------|------|-----------------------|
-| Agregar la calificación del prestador (CU-06) de punta a punta | De dominio | **Todas las capas:** la vista del frontend; `api.controllers.CalificarPrestadorController`, `api.request.CalificarPrestadorRequest` y `api.responses.CalificacionResponse`; `handlers.commands.calificaciones.CalificarPrestadorHandler` y su implementación; `persistence.model.CalificacionEntity` y `persistence.repositories.CalificacionRepository`; un *changeset* nuevo de Liquibase registrado en `db.changelog-master.xml`; y sus pruebas |
+| Agregar la calificación del prestador (CU-06) de punta a punta | De dominio | **Todas las capas:** la vista del frontend; `api.controllers.RateServiceProviderController`, `api.request.RateServiceProviderRequest` y `api.responses.RatingResponse`; `handlers.commands.calificaciones.RateServiceProviderHandler` y su implementación; `persistence.model.RatingEntity` y `persistence.repositories.RatingRepository`; un *changeset* nuevo de Liquibase registrado en `db.changelog-master.xml`; y sus pruebas |
 | Cambiar PostgreSQL por otro motor relacional | Técnico | **Solo persistencia y configuración:** el *driver* en `build.gradle.kts`, la URL en `application.yml`, `docker-compose.yml` y los *changesets* que usan funciones propias de PostgreSQL, como `gen_random_uuid()` |
 
 ChambApp todavía va a crecer por dominio (cada caso de uso del PC3 es un cambio de dominio), y ese es su costo principal con este estilo. Se mitiga agrupando los *handlers* por componente lógico (sección 3) y con las reglas de ArchUnit, que impiden que el código se vuelva una gran bola de lodo.
@@ -93,7 +93,7 @@ Los nombres dicen lo que cada componente hace. Se evitó a propósito un "Gestor
 
 ### Asignación en el código
 
-Cada componente es una carpeta dentro de `handlers/commands` o `handlers/queries`. Por ejemplo, `handlers/commands/solicitudes/` contiene el CU-01 y `handlers/commands/seguimiento/` contiene el CU-05 y el CU-15. Los lineamientos del backend tienen la tabla completa de componentes y carpetas.
+Cada componente es una carpeta dentro de `handlers/commands` o `handlers/queries`. Por ejemplo, `handlers/commands/requests/` contiene el CU-01 y `handlers/commands/tracking/` contiene el CU-05 y el CU-15. Los lineamientos del backend tienen la tabla completa de componentes y carpetas.
 
 ### Vista lógica y acoplamiento
 
@@ -162,7 +162,7 @@ Fuera de las capas quedan dos tipos de piezas:
 
 ### Subsistemas e interfaces
 
-Cada caso de uso se ofrece como un **subsistema definido por su interfaz**. Por ejemplo, `PublicarSolicitudHandler` declara su `Command` (lo que recibe), su `Result` (todos los resultados posibles) y su único método `handle`. El controlador conoce solo esa interfaz, nunca la implementación ni la base de datos. De igual forma, los *handlers* conocen la interfaz `ProcesadorDePagosProvider` y no saben si el procesador es simulado o real.
+Cada caso de uso se ofrece como un **subsistema definido por su interfaz**. Por ejemplo, `PublishServiceRequestHandler` declara su `Command` (lo que recibe), su `Result` (todos los resultados posibles) y su único método `handle`. El controlador conoce solo esa interfaz, nunca la implementación ni la base de datos. De igual forma, los *handlers* conocen la interfaz `PaymentProcessorProvider` y no saben si el procesador es simulado o real.
 
 ### Casos de uso de frontera
 
@@ -176,7 +176,7 @@ Cada caso de uso se ofrece como un **subsistema definido por su interfaz**. Por 
 ### Seguridad y sesión
 
 - Las rutas `/api/public/**` son abiertas: salud, registro e inicio de sesión.
-- Las rutas `/api/private/**` exigen un JWT válido. Las subrutas `/api/private/cliente/**`, `/api/private/prestador/**` y `/api/private/admin/**` exigen además el rol correspondiente (RS-03, punto 2).
+- Las rutas `/api/private/**` exigen un JWT válido. Las subrutas `/api/private/client/**`, `/api/private/service-provider/**` y `/api/private/admin/**` exigen además el rol correspondiente (RS-03, punto 2).
 - En cada petición, `JwtRequestFilter` construye una `Session` con el identificador, el correo, los roles y un identificador de correlación. Si no hay token válido, la sesión es anónima.
 - Los controladores obtienen al usuario actual con `SessionContextHolder.getSession()`. Por eso el cliente que publica una solicitud nunca viaja en el cuerpo de la petición: se toma de la sesión.
 
@@ -191,35 +191,35 @@ Fuente editable: [`diagramas/realizacion-cu-01.mmd`](diagramas/realizacion-cu-01
 | Capa | Clase | Estereotipo | Responsabilidad en el CU-01 | Pasos |
 |------|-------|-------------|-----------------------------|-------|
 | Frontend | Vista Publicar solicitud | `<<boundary>>` | Muestra el formulario del prototipo y la confirmación | 1, 2, 14 |
-| Presentación | `PublicarSolicitudController` | `<<boundary>>` | Recibe `PublicarSolicitudRequest`, toma el cliente de la sesión, llama al *handler* y traduce cada `Result` a HTTP | 3, 4, 13 |
-| Aplicación | `PublicarSolicitudHandler` y `PublicarSolicitudHandlerImpl` | `<<control>>` | Valida los campos, verifica que la categoría esté activa, pide la reserva cuando el pago es con tarjeta, crea la solicitud y la guarda en una sola transacción | 5, 7, 9, 10, 12 |
-| Integraciones | `ProcesadorDePagosProvider` | `<<boundary>>` | Aprueba o rechaza la reserva por la tarifa máxima de la categoría | 7, 8 |
-| Persistencia | `CategoriaServicioRepository` | | Busca la categoría activa | 5, 6 |
-| Persistencia | `SolicitudEntity` | `<<entity>>` | Nace en estado "Pendiente" y copia la tarifa mínima, la máxima y la comisión vigentes, para que un cambio posterior de la categoría no la altere (RF-12) | 9 |
-| Persistencia | `SolicitudRepository` | | Guarda la solicitud | 10, 11 |
+| Presentación | `PublishServiceRequestController` | `<<boundary>>` | Recibe `PublishServiceRequestRequest`, toma el cliente de la sesión, llama al *handler* y traduce cada `Result` a HTTP | 3, 4, 13 |
+| Aplicación | `PublishServiceRequestHandler` y `PublishServiceRequestHandlerImpl` | `<<control>>` | Valida los campos, verifica que la categoría esté activa, pide la reserva cuando el pago es con tarjeta, crea la solicitud y la guarda en una sola transacción | 5, 7, 9, 10, 12 |
+| Integraciones | `PaymentProcessorProvider` | `<<boundary>>` | Aprueba o rechaza la reserva por la tarifa máxima de la categoría | 7, 8 |
+| Persistencia | `ServiceCategoryRepository` | | Busca la categoría activa | 5, 6 |
+| Persistencia | `ServiceRequestEntity` | `<<entity>>` | Nace en estado "Pendiente" y copia la tarifa mínima, la máxima y la comisión vigentes, para que un cambio posterior de la categoría no la altere (RF-12) | 9 |
+| Persistencia | `ServiceRequestRepository` | | Guarda la solicitud | 10, 11 |
 
 Contrato del caso de uso, en un solo archivo:
 
 ```java
-public interface PublicarSolicitudHandler {
+public interface PublishServiceRequestHandler {
 
     Result handle(Command command);
 
-    record Command(UUID clienteId, UUID categoriaId, String ubicacion, String descripcion,
-                   MetodoPago metodoPago, UUID tarjetaId) {
+    record Command(UUID clientId, UUID categoryId, String location, String description,
+                   PaymentMethod paymentMethod, UUID cardId) {
     }
 
     sealed interface Result {
-        record Publicada(UUID solicitudId, BigDecimal tarifaMinima, BigDecimal tarifaMaxima) implements Result {
+        record Published(UUID serviceRequestId, BigDecimal minFee, BigDecimal maxFee) implements Result {
         }
 
-        record CamposInvalidos(String... campos) implements Result {
+        record InvalidFields(String... fields) implements Result {
         }
 
-        record CategoriaNoDisponible(UUID categoriaId) implements Result {
+        record CategoryUnavailable(UUID categoryId) implements Result {
         }
 
-        record ReservaRechazada() implements Result {
+        record HoldRejected() implements Result {
         }
     }
 }
@@ -227,21 +227,21 @@ public interface PublicarSolicitudHandler {
 
 | Flujo | `Result` | Respuesta HTTP |
 |-------|----------|----------------|
-| Flujo principal | `Publicada` | `200 OK` con `SolicitudResponse` |
-| FA-01: falta la categoría o la ubicación | `CamposInvalidos` | `400 Bad Request` con `ErrorResponse` y los campos que faltan |
-| La categoría se desactivó mientras el cliente llenaba el formulario | `CategoriaNoDisponible` | `400 Bad Request` con `ErrorResponse` |
-| CU-16, FA-01: el procesador rechaza la reserva | `ReservaRechazada` | `400 Bad Request` con `ErrorResponse`. No se guarda ninguna solicitud |
+| Flujo principal | `Published` | `200 OK` con `ServiceRequestResponse` |
+| FA-01: falta la categoría o la ubicación | `InvalidFields` | `400 Bad Request` con `ErrorResponse` y los campos que faltan |
+| La categoría se desactivó mientras el cliente llenaba el formulario | `CategoryUnavailable` | `400 Bad Request` con `ErrorResponse` |
+| CU-16, FA-01: el procesador rechaza la reserva | `HoldRejected` | `400 Bad Request` con `ErrorResponse`. No se guarda ninguna solicitud |
 | FA-02 y FA-03: cambiar datos o cancelar | No llega al backend | Se resuelven en el frontend |
 
 ## 7. Estado de la configuración inicial
 
-En el PC2, el backend implementa la estructura completa de paquetes, la sesión, la seguridad y el *endpoint* de prueba `GET /api/public/salud`, que recorre las mismas capas que cualquier caso de uso:
+En el PC2, el backend implementa la estructura completa de paquetes, la sesión, la seguridad y el *endpoint* de prueba `GET /api/public/health`, que recorre las mismas capas que cualquier caso de uso:
 
 | Capa | Clase |
 |------|-------|
-| Presentación | `api.controllers.SaludController` |
-| Aplicación | `handlers.queries.salud.ConsultarSaludQuery` y su implementación |
-| Persistencia | `persistence.model.CategoriaServicioEntity` y `persistence.repositories.CategoriaServicioRepository` |
-| Base de datos | Tabla `categoria_servicio`, creada por los *changesets* 1 y 2 de Liquibase |
+| Presentación | `api.controllers.HealthController` |
+| Aplicación | `handlers.queries.health.GetHealthQuery` y su implementación |
+| Persistencia | `persistence.model.ServiceCategoryEntity` y `persistence.repositories.ServiceCategoryRepository` |
+| Base de datos | Tabla `service_categories`, creada por los *changesets* 1 y 2 de Liquibase y renombrada por el 3 |
 
 La respuesta incluye la cantidad de categorías activas, lo que demuestra que el frontend llega al backend y el backend llega a la base de datos. Los pasos para levantarlo están en el [ambiente de desarrollo](../06-configuracion/ambiente-de-desarrollo.md).

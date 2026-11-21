@@ -121,7 +121,7 @@ No se crean tablas a mano: las crea Liquibase cuando arranca el backend.
 
 ### Paso 4: Levantar el backend
 
-El backend aplica los *changesets* de Liquibase al arrancar. La primera vez crea la tabla `categoria_servicio` con las tres categorías iniciales.
+El backend aplica los *changesets* de Liquibase al arrancar. La primera vez crea la tabla `service_categories` con las tres categorías iniciales.
 
 **Desde IntelliJ IDEA:**
 
@@ -144,28 +144,28 @@ cd backend
 ./gradlew bootRun
 ```
 
-En ambos casos el backend toma los valores del `.env` de la raíz del repositorio. En la consola deben aparecer los dos *changesets* de Liquibase ejecutados y, al final, `Started ChambAppApplication`.
+En ambos casos el backend toma los valores del `.env` de la raíz del repositorio. En la consola deben aparecer los tres *changesets* de Liquibase ejecutados y, al final, `Started ChambAppApplication`.
 
 ### Paso 5: Verificar el backend
 
-Abra en el navegador [http://localhost:8080/api/public/salud](http://localhost:8080/api/public/salud). La respuesta debe ser:
+Abra en el navegador [http://localhost:8080/api/public/health](http://localhost:8080/api/public/health). La respuesta debe ser:
 
 ```json
 {
-  "estado": "OK",
-  "categoriasActivas": 3,
-  "fecha": "2026-10-21T08:00:00.000-06:00"
+  "status": "OK",
+  "activeCategories": 3,
+  "timestamp": "2026-10-21T08:00:00.000-06:00"
 }
 ```
 
-`categoriasActivas` en 3 confirma que el backend llegó a la base de datos y que la migración inicial se aplicó.
+`activeCategories` en 3 confirma que el backend llegó a la base de datos y que la migración inicial se aplicó.
 
 Para comprobar que las rutas privadas están protegidas, abra [http://localhost:8080/api/private/prueba](http://localhost:8080/api/private/prueba). Sin un JWT, la respuesta debe ser `401` con el mensaje "No autorizado".
 
 Para revisar la base de datos directamente con la opción A:
 
 ```powershell
-docker exec -it chambapp-db psql -U chambapp -d chambapp -c "SELECT nombre, tarifa_minima, tarifa_maxima, porcentaje_comision FROM categoria_servicio;"
+docker exec -it chambapp-db psql -U chambapp -d chambapp -c "SELECT name, min_fee, max_fee, commission_percentage FROM service_categories;"
 docker exec -it chambapp-db psql -U chambapp -d chambapp -c "SELECT id, author, filename FROM databasechangelog;"
 ```
 
@@ -195,7 +195,7 @@ npm run dev
 
 El frontend corre siempre en el puerto 5173, porque es el único origen que el backend acepta por CORS (`FRONTEND_URL`). Si ese puerto está ocupado, `npm run dev` se detiene con un error en lugar de usar otro puerto.
 
-Abra [http://localhost:5173](http://localhost:5173). La página debe mostrar "Estado del backend: OK" y "Categorías activas: 3", que es la respuesta de `GET /api/public/salud`. Eso confirma que el frontend llega al backend y el backend a la base de datos. Si se detiene el backend y se recarga la página, debe mostrar "No se pudo conectar con el servidor".
+Abra [http://localhost:5173](http://localhost:5173). La página debe mostrar "Estado del backend: OK" y "Categorías activas: 3", que es la respuesta de `GET /api/public/health`. Eso confirma que el frontend llega al backend y el backend a la base de datos. Si se detiene el backend y se recarga la página, debe mostrar "No se pudo conectar con el servidor".
 
 Para verificar los tipos y las convenciones del frontend:
 
