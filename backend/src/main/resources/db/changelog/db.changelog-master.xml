@@ -11,6 +11,18 @@ http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
         <sqlFile path="db/changelog/002-insertar-categorias-iniciales.sql"/>
     </changeSet>
 
+    <changeSet id="3" author="paolo1698">
+        <sqlFile path="db/changelog/003-rename-service-categories.sql"/>
+    </changeSet>
+
+    <changeSet id="4" author="jloria">
+        <sqlFile path="db/changelog/004-create-user-accounts-table.sql"/>
+    </changeSet>
+
+    <changeSet id="5" author="jloria">
+        <sqlFile path="db/changelog/005-insert-admin-account.sql"/>
+    </changeSet>
+
     <changeSet id="011-01" author="jloria">
         <sqlFile path="db/changelog/011-01-create-locations-tables.sql"/>
     </changeSet>

@@ -15,10 +15,11 @@ import java.util.function.Function;
 public class JwtProvider {
 
     private static final int MIN_KEY_BYTES = 64;
-    public static final long JWT_TOKEN_VALIDITY = 5 * 60 * 60 * 1000;
     private final SecretKey key;
+    private final long expiration;
 
-    public JwtProvider(String secret) {
+    public JwtProvider(String secret, long expiration) {
+        this.expiration = expiration;
         byte[] keyBytes = Base64.getDecoder().decode(secret);
         if (keyBytes.length < MIN_KEY_BYTES) {
             throw new IllegalArgumentException("JWT_SECRET debe tener al menos 64 bytes codificados en Base64");
@@ -58,7 +59,7 @@ public class JwtProvider {
                 .claims(claims)
                 .subject(subject)
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY))
+                .expiration(new Date(System.currentTimeMillis() + this.expiration))
                 .signWith(key, Jwts.SIG.HS512).compact();
     }
 

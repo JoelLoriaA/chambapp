@@ -1,3 +1,8 @@
-import { InicioPage } from '@/pages/InicioPage/InicioPage';
+import { AppRoutes } from '@/routes/AppRoutes';
+import { SessionProvider } from '@/stores/SessionProvider';
 
-export const App = () => <InicioPage />;
+export const App = () => (
+  <SessionProvider>
+    <AppRoutes />
+  </SessionProvider>
+);

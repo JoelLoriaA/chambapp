@@ -21,8 +21,8 @@ Feature: CU-09 — Iniciar sesión
     And la cuenta tiene 1 intento fallido consecutivo registrado
 
   Scenario: FA-01 — Correo electrónico sin cuenta registrada
-    Given no existe ninguna cuenta con el correo "andrea.chaves@correo.cr"
-    When una persona indica el correo "andrea.chaves@correo.cr" y la contraseña "Chamba2026"
+    Given no existe ninguna cuenta con el correo "andrea.chaves@gmail.com"
+    When una persona indica el correo "andrea.chaves@gmail.com" y la contraseña "Chamba2026"
     And confirma el inicio de sesión
     Then el sistema no inicia la sesión
     And el sistema muestra el mismo mensaje que cuando la contraseña es incorrecta
@@ -51,6 +51,14 @@ Feature: CU-09 — Iniciar sesión
     When indica el correo "andrea.chaves@correo.cr" y la contraseña "Chamba2026"
     And confirma el inicio de sesión
     Then la sesión queda iniciada y asociada a la cuenta de Andrea Chaves Rojas
+
+  Scenario: FA-03 — El contador de intentos fallidos se reinicia al expirar el bloqueo
+    Given la cuenta de Andrea Chaves Rojas estuvo bloqueada hasta las 9:15 a. m.
+    And son las 9:16 a. m.
+    When indica el correo "andrea.chaves@correo.cr" y la contraseña "Chamba2025"
+    And confirma el inicio de sesión
+    Then el sistema no inicia la sesión
+    And la cuenta tiene 1 intento fallido consecutivo registrado
 
   Scenario: FA-04 — Prestador con perfil pendiente de verificación inicia sesión
     Given Mario Solís Vega tiene un perfil de Prestador de Servicio en estado "Pendiente de verificación" con el correo "mario.solis@correo.cr" y la contraseña "Fletes2026"

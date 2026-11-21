@@ -9,6 +9,8 @@ public enum ErrorCode {
 
     // Security 2000 - 2999
     UNAUTHORIZED(401, "No autorizado"),
+    INVALID_CREDENTIALS(2001, "Correo electrónico o contraseña incorrectos"),
+    ACCOUNT_LOCKED(2002, "Cuenta bloqueada. Puede intentarlo en {0} minutos"),
 
     // Service requests 4000 - 4999
     SERVICE_CATEGORY_UNAVAILABLE(4001, "La categoría elegida no está disponible"),

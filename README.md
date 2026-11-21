@@ -40,5 +40,5 @@ En resumen:
 2. Levante la base de datos con Docker o con PostgreSQL instalado localmente
    (paso 3).
 3. Levante el backend y abra
-   [http://localhost:8080/api/public/salud](http://localhost:8080/api/public/salud):
-   debe responder `"estado": "OK"` con tres categorías activas.
+   [http://localhost:8080/api/public/health](http://localhost:8080/api/public/health):
+   debe responder `"status": "OK"` con tres categorías activas.

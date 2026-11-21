@@ -235,13 +235,13 @@ public interface PublicarSolicitudHandler {
 
 ## 7. Estado de la configuración inicial
 
-En el PC2, el backend implementa la estructura completa de paquetes, la sesión, la seguridad y el *endpoint* de prueba `GET /api/public/salud`, que recorre las mismas capas que cualquier caso de uso:
+En el PC2, el backend implementa la estructura completa de paquetes, la sesión, la seguridad y el *endpoint* de prueba `GET /api/public/health`, que recorre las mismas capas que cualquier caso de uso:
 
 | Capa | Clase |
 |------|-------|
-| Presentación | `api.controllers.SaludController` |
-| Aplicación | `handlers.queries.salud.ConsultarSaludQuery` y su implementación |
-| Persistencia | `persistence.model.CategoriaServicioEntity` y `persistence.repositories.CategoriaServicioRepository` |
-| Base de datos | Tabla `categoria_servicio`, creada por los *changesets* 1 y 2 de Liquibase |
+| Presentación | `api.controllers.HealthController` |
+| Aplicación | `handlers.queries.health.GetHealthQuery` y su implementación |
+| Persistencia | `persistence.model.ServiceCategoryEntity` y `persistence.repositories.ServiceCategoryRepository` |
+| Base de datos | Tabla `service_categories`, creada por los *changesets* 1 y 2 de Liquibase y renombrada por el 3 |
 
 La respuesta incluye la cantidad de categorías activas, lo que demuestra que el frontend llega al backend y el backend llega a la base de datos. Los pasos para levantarlo están en el [ambiente de desarrollo](../06-configuracion/ambiente-de-desarrollo.md).
