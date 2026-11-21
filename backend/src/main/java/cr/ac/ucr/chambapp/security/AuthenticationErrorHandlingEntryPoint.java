@@ -29,8 +29,8 @@ public class AuthenticationErrorHandlingEntryPoint implements AuthenticationEntr
             HttpServletResponse response,
             AuthenticationException authException) throws IOException {
         ErrorResponse errorResponse = new ErrorResponse(
-                ErrorCode.NO_AUTORIZADO.message(),
-                ErrorCode.NO_AUTORIZADO.code(),
+                ErrorCode.UNAUTHORIZED.message(),
+                ErrorCode.UNAUTHORIZED.code(),
                 SessionContextHolder.getSession().correlationId());
 
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
