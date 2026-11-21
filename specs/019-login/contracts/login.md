@@ -1,16 +1,16 @@
 # Contract: POST /api/public/auth/login
 
-**Feature**: CU-09 — Iniciar sesión | **Plan**: [plan.md](../plan.md)
+**Feature**: CU-09 — Login | **Plan**: [plan.md](../plan.md)
 
 ---
 
 ## Endpoint
 
-| Campo | Valor |
+| Field | Value |
 |-------|-------|
-| Método | `POST` |
-| Ruta | `/api/public/auth/login` |
-| Autenticación | Ninguna (ruta pública) |
+| Method | `POST` |
+| Path | `/api/public/auth/login` |
+| Authentication | None (public route) |
 | Content-Type | `application/json` |
 
 ---
@@ -24,16 +24,16 @@
 }
 ```
 
-| Campo | Tipo | Obligatorio | Descripción |
-|-------|------|-------------|-------------|
-| `email` | `string` | ✓ | Correo electrónico de la cuenta |
-| `password` | `string` | ✓ | Contraseña en texto plano (el backend la compara contra el hash BCrypt) |
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `email` | `string` | ✓ | Account email address |
+| `password` | `string` | ✓ | Plain-text password (the backend compares it against the stored BCrypt hash) |
 
 ---
 
 ## Responses
 
-### 200 OK — Login exitoso
+### 200 OK — Successful login
 
 ```json
 {
@@ -41,23 +41,23 @@
 }
 ```
 
-El JWT contiene los claims:
+The JWT payload contains:
 
-| Claim | Valor de ejemplo | Descripción |
-|-------|-----------------|-------------|
-| `id` | `"550e8400-e29b-..."` | UUID de la cuenta |
-| `username` | `"andrea.chaves@correo.cr"` | Correo electrónico |
-| `roles` | `"CLIENTE"` | Authority de Spring Security (`CLIENTE`, `PRESTADOR` o `ADMINISTRADOR`) |
-| `iat` | timestamp | Momento de emisión |
-| `exp` | timestamp | Momento de expiración (`iat + jwt.expiration`) |
+| Claim | Example value | Description |
+|-------|--------------|-------------|
+| `id` | `"550e8400-e29b-..."` | Account UUID |
+| `username` | `"andrea.chaves@correo.cr"` | Account email |
+| `roles` | `"CLIENT"` | Spring Security authority — one of `CLIENT`, `SERVICE_PROVIDER`, `ADMIN` |
+| `iat` | timestamp | Issued-at |
+| `exp` | timestamp | Expiry (`iat + jwt.expiration`) |
 
-El frontend extrae `id`, `username` y `roles` del payload del JWT decodificando en base64, y los almacena en `SessionUser`.
+The frontend decodes the JWT payload (base64, no signature verification) and builds a `SessionUser` from these claims.
 
 ---
 
-### 400 Bad Request — Credenciales inválidas (FA-01)
+### 400 Bad Request — Invalid credentials (FA-01)
 
-Mismo cuerpo cuando el correo no existe en el sistema O cuando la contraseña no coincide. El backend no diferencia cuál de los dos datos es incorrecto.
+Same body when the email does not exist **or** when the password does not match. The backend never reveals which field is wrong.
 
 ```json
 {
@@ -70,7 +70,7 @@ Mismo cuerpo cuando el correo no existe en el sistema O cuando la contraseña no
 
 ---
 
-### 400 Bad Request — Cuenta bloqueada (FA-02 / FA-03)
+### 400 Bad Request — Account locked (FA-02 / FA-03)
 
 ```json
 {
@@ -81,54 +81,71 @@ Mismo cuerpo cuando el correo no existe en el sistema O cuando la contraseña no
 }
 ```
 
-`params[0]` es el número de minutos restantes (string). El frontend muestra este mensaje directamente usando `obtenerMensajeDeError` o formatándolo con el valor de `params[0]`.
+`params[0]` is the number of minutes remaining (as a string). The frontend displays this information using `obtenerMensajeDeError` or by substituting `params[0]` into the message template.
 
 ---
 
-## Comportamiento del contador de intentos
+## Failed-attempt counter behaviour
 
-| Situación | Acción del backend |
-|-----------|--------------------|
-| Login exitoso | `failed_attempts = 0`, `locked_until = null` |
-| Login fallido (intentos 1–4) | `failed_attempts++` → 400 `CREDENCIALES_INVALIDAS` |
-| Login fallido (5to intento) | `failed_attempts = 5`, `locked_until = now + 15 min` → 400 `CUENTA_BLOQUEADA(15)` |
-| Intento con cuenta bloqueada | Sin cambio en DB → 400 `CUENTA_BLOQUEADA(minutos_restantes)` |
-| Bloqueo expirado, luego fallo | `failed_attempts = 0` primero (reset por expiración), luego `failed_attempts = 1` → 400 `CREDENCIALES_INVALIDAS` |
-
----
-
-## Comportamiento por rol tras login exitoso
-
-La respuesta es idéntica (200 + token) para todos los roles. Es el frontend quien, leyendo el claim `roles` del JWT, decide qué pantalla mostrar.
-
-| Rol en JWT | Pantalla inicial |
-|-----------|-----------------|
-| `CLIENTE` | Pantalla del Cliente (publicar solicitud, etc.) |
-| `PRESTADOR` | Pantalla del Prestador (estado del perfil si no está activo; solicitudes disponibles si está activo) |
-| `ADMINISTRADOR` | Pantalla del Administrador |
-
-**Nota sobre FA-04 (Prestador con perfil no activo)**: El login en sí siempre responde 200. El estado del perfil (`Pendiente de verificación`, `Rechazado`, `Activo`) se consulta en un endpoint separado (CU-10), no en el login. El frontend navega a la pantalla del Prestador y esta pantalla consulta el estado del perfil.
+| Situation | Backend action |
+|-----------|---------------|
+| Successful login | `failed_attempts = 0`, `locked_until = null` |
+| Failed login (attempts 1–4) | `failed_attempts++` → 400 `INVALID_CREDENTIALS` |
+| Failed login (5th attempt) | `failed_attempts = 5`, `locked_until = now + 15 min` → 400 `ACCOUNT_LOCKED(15)` |
+| Attempt while locked | No DB change → 400 `ACCOUNT_LOCKED(minutes_remaining)` |
+| Lock expired, then failed attempt | `failed_attempts = 0` first (reset on expiry), then `failed_attempts = 1` → 400 `INVALID_CREDENTIALS` |
 
 ---
 
-## Frontend: flujo tras 200 OK
+## Post-login behaviour by role
+
+The response is identical (200 + token) for all roles. The frontend reads the `roles` claim from the JWT and navigates to the appropriate screen.
+
+| Role in JWT | Initial route | Notes |
+|------------|--------------|-------|
+| `CLIENT` | `/client/...` | Full client feature set |
+| `SERVICE_PROVIDER` | `/service-provider/...` | Shows profile status if not `ACTIVE`; shows available requests only if `ACTIVE` |
+| `ADMIN` | `/admin/...` | Full admin feature set |
+
+**FA-04 — Service Provider with inactive profile**: The login endpoint always returns 200 OK for valid credentials. The profile status (`Pending verification`, `Rejected`, `Active`) is fetched by a separate endpoint (CU-10). The frontend navigates to the service-provider screen, which queries and displays the profile state.
+
+---
+
+## Frontend flow after 200 OK
 
 ```
-1. Decodificar payload del JWT (base64 sin verificar firma)
-2. Construir SessionUser { id, email, role, token }
-3. Guardar en localStorage ("chambapp_session")
-4. Actualizar SessionProvider context
-5. Navegar a la ruta inicial del rol
+1. Decode JWT payload (base64, no signature verification)
+2. Build SessionUser { id, email, role, token }
+3. Store in localStorage ("chambapp_session")
+4. Update SessionProvider context
+5. Navigate to role-based initial route
 ```
 
 ---
 
-## Frontend: uso del token en requests privadas
+## JWT usage on private requests
 
-El interceptor de request de Axios en `http.service.ts` agrega el header:
+The Axios request interceptor in `http.service.ts` adds:
 
 ```
 Authorization: Bearer <token>
 ```
 
-Solo para rutas que comienzan con `/api/private/`. Las rutas `/api/public/` no llevan token.
+Only for paths starting with `/api/private/`. Public paths (`/api/public/`) do not include the token.
+
+---
+
+## Route guards
+
+| Component | Behaviour |
+|-----------|-----------|
+| `RequireSession` | Redirects to `/login` if no valid session in context |
+| `RequireRole` | Redirects to home if the session role does not match the required role |
+
+Matching authority strings in `WebSecurityConfig`:
+
+| Route prefix | Required authority |
+|-------------|-------------------|
+| `/api/private/client/**` | `CLIENT` |
+| `/api/private/service-provider/**` | `SERVICE_PROVIDER` |
+| `/api/private/admin/**` | `ADMIN` |

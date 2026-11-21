@@ -1,4 +1,4 @@
-# Implementation Plan: CU-09 — Iniciar sesión
+# Implementation Plan: CU-09 — Login
 
 **Branch**: `feature/CU-09-login` | **Date**: 2026-11-20 | **Spec**: [spec.md](spec.md)
 
@@ -6,55 +6,56 @@
 
 ## Summary
 
-Implementar CU-09 (Iniciar sesión) como una rebanada delgada de punta a punta:
-migración de la tabla `user_accounts` + changeset de datos iniciales del Administrador,
-comando `IniciarSesionHandler` con lógica de bloqueo (5 intentos / 15 minutos),
-controlador `POST /api/public/auth/login` que devuelve un JWT,
-y la feature `auth` del frontend con formulario, hook de mutación y contexto de sesión.
-Reutiliza `JwtProvider`, `JwtRequestFilter`, `WebSecurityConfig`, `SessionContextHolder`
-y `AuthenticatedUser`. La única modificación a código existente de seguridad es hacer
-configurable la duración del JWT a través de `jwt.expiration` en `application.yml`.
+Implement CU-09 (Login) as a thin vertical slice:
+Liquibase migrations for `user_accounts` table (changeset 004) and admin seed data (changeset 005),
+`LoginHandler` command with account-lock logic (5 attempts / 15 minutes),
+`LoginController` at `POST /api/public/auth/login` returning a JWT,
+and the `auth` frontend feature with form, mutation hook, and session context.
+Reuses `JwtProvider`, `JwtRequestFilter`, `WebSecurityConfig`, `SessionContextHolder`,
+and `AuthenticatedUser`. The only modification to existing security code is making the
+JWT duration configurable through `jwt.expiration` in `application.yml`.
 
 ## Technical Context
 
 **Language/Version**: Java 26 (backend), TypeScript strict (frontend)
 
-**Primary Dependencies**: Spring Boot 4.1, Spring Security, jjwt (en classpath), BCrypt (bean ya en `WebSecurityConfig`), Liquibase 4.x, React 19, TanStack React Query, Axios
+**Primary Dependencies**: Spring Boot 4.1, Spring Security, jjwt (already in classpath), BCrypt (bean already in `WebSecurityConfig`), Liquibase 4.x, React 19, TanStack React Query, Axios, React Router 6 (approved — see Complexity Tracking)
 
-**Storage**: PostgreSQL 16 — tabla nueva `user_accounts`
+**Storage**: PostgreSQL 16 — new table `user_accounts`
 
 **Testing**: JUnit 5 + Mockito (backend), `npm run build` + `npm run lint` (frontend)
 
-**Target Platform**: Linux server / Docker (backend), navegador SPA (frontend)
+**Target Platform**: Linux server / Docker (backend), browser SPA (frontend)
 
 **Project Type**: web-service backend + SPA frontend
 
-**Performance Goals**: inicio de sesión completado en < 5 s bajo carga normal (SC-001 de la spec)
+**Performance Goals**: login completed in < 5 s under normal load (SC-001)
 
 **Constraints**:
-- No agregar dependencias nuevas
-- No modificar `StructureValidationTests`, `ArchUnitFacadeConstrains`, `GlobalExceptionHandler`
-- `WebSecurityConfig` solo se toca mínimamente (agregar `@Value("${jwt.expiration}")` en constructor para pasarlo a `JwtProvider`), lo que está justificado por FR-013
+- No new dependencies beyond React Router (already approved, issue #34, decision 5)
+- Do not modify `StructureValidationTests`, `ArchUnitFacadeConstrains`, `GlobalExceptionHandler`
+- `WebSecurityConfig` receives only a minimal change (`@Value("${jwt.expiration}")` in constructor to pass to `JwtProvider`), justified by FR-013
 
 ## Constitution Check
 
-| Principio | ¿Cumple? | Nota |
-|-----------|----------|------|
-| I — Un caso de uso, una spec/branch/PR | ✓ | specs/019-login, feature/CU-09-login |
-| II — Capas api → handlers → persistence (ArchUnit) | ✓ | Controlador en `api.controllers`, handler en `handlers.commands.acceso.impl`, entidad en `persistence.model` |
-| II — Command/Result como `record`/`sealed interface` | ✓ | `IniciarSesionHandler.Command(record)`, `Result` sellado con 3 variantes |
-| II — Solo un método público en `*HandlerImpl` (ArchUnit) | ✓ | Único método público: `handle(Command)` |
-| II — Validaciones en el handler, no en Bean Validation | ✓ | Verificación de credenciales y bloqueo son variantes de `Result` |
-| II — Entidades no salen de `handlers`; DTOs no entran | ✓ | `UserAccountEntity` solo en `IniciarSesionHandlerImpl`; `IniciarSesionRequest` no cruza a handlers |
-| III — Inglés en código, español en producto | ✓ | Paquetes/clases en inglés, mensajes de `ErrorCode` en español |
-| IV — Schema solo por Liquibase | ✓ | `003-crear-tabla-user-accounts.sql` y `004-datos-iniciales-admin.sql` como nuevos changesets |
-| V — Frontend por features (`features/auth`) | ✓ | Estructura `api/ hooks/ types/ components/ index.ts` |
-| VI — Solo lo que pide la spec | ✓ | No se agrega recuperación de contraseña ni registro de administrador por pantalla |
-| Security — `/api/public/` solo para login/signup/health | ✓ | `POST /api/public/auth/login` |
-| Security — Contraseñas con BCrypt, secreto en env var | ✓ | `PasswordEncoder` ya en `WebSecurityConfig`, `JWT_SECRET` en env, `ADMIN_PASSWORD_HASH` en env |
+| Principle | Status | Note |
+|-----------|--------|------|
+| I — One use case, one spec/branch/PR | ✓ | specs/019-login, feature/CU-09-login |
+| II — Layers api → handlers → persistence (ArchUnit) | ✓ | `LoginController` in `api.controllers`, `LoginHandlerImpl` in `handlers.commands.auth.impl`, entity in `persistence.model` |
+| II — Command/Result as `record`/`sealed interface` | ✓ | `LoginHandler.Command(record)`, sealed `Result` with 3 variants |
+| II — Single public method in `*HandlerImpl` (ArchUnit) | ✓ | Only public method: `handle(Command)` |
+| II — Validations in handler as Result variants, not Bean Validation | ✓ | Credential check and lock logic are `Result` variants |
+| II — Entities don't leave handlers; DTOs don't reach handlers | ✓ | `UserAccountEntity` only in `LoginHandlerImpl`; `LoginRequest` does not cross into handlers |
+| III — English code, Spanish product | ✓ | All class/package names in English; `ErrorCode` messages in Spanish |
+| IV — Schema only via Liquibase | ✓ | Changesets 004 and 005 |
+| V — Consistent frontend (features/auth) | ✓ | Structure `api/ hooks/ types/ components/ index.ts` |
+| VI — Only what the spec asks for | ✓ | No password recovery, no admin registration screen |
+| Security — `/api/public/` only for login/signup/health | ✓ | `POST /api/public/auth/login` |
+| Security — Passwords with BCrypt, secret in env var | ✓ | `PasswordEncoder` bean already in `WebSecurityConfig`, `JWT_SECRET` in env, `ADMIN_PASSWORD_HASH` in env |
 
-**Excepción documentada:**
-`WebSecurityConfig` recibe un cambio mínimo (un nuevo parámetro `@Value("${jwt.expiration}")` en el constructor para pasarlo a `JwtProvider`). Justificado porque FR-013 de la spec requiere que la duración de la sesión sea configurable sin cambiar el código.
+**Documented exception:**
+`WebSecurityConfig` receives a minimal constructor change to pass `jwt.expiration` to `JwtProvider`.
+Justified because FR-013 of the spec requires configurable session duration, and AGENTS.md allows changes "when the spec asks for it."
 
 ## Project Structure
 
@@ -62,13 +63,13 @@ configurable la duración del JWT a través de `jwt.expiration` en `application.
 
 ```text
 specs/019-login/
-├── plan.md         (este archivo)
+├── plan.md         (this file)
 ├── research.md     (Phase 0)
 ├── data-model.md   (Phase 1)
 ├── contracts/
 │   └── login.md   (Phase 1)
 ├── quickstart.md   (Phase 1)
-└── tasks.md        (/speckit-tasks — todavía no creado)
+└── tasks.md        (/speckit-tasks — not yet created)
 ```
 
 ### Source Code
@@ -78,71 +79,71 @@ specs/019-login/
 backend/src/main/java/cr/ac/ucr/chambapp/
 ├── api/
 │   ├── controllers/
-│   │   └── IniciarSesionController.java          (NUEVO)
+│   │   └── LoginController.java                  (NEW)
 │   ├── request/
-│   │   └── IniciarSesionRequest.java             (NUEVO)
+│   │   └── LoginRequest.java                     (NEW)
 │   └── responses/
-│       └── LoginResponse.java                    (NUEVO)
+│       └── LoginResponse.java                    (NEW)
 ├── handlers/
 │   └── commands/
-│       └── acceso/
-│           ├── IniciarSesionHandler.java         (NUEVO)
+│       └── auth/
+│           ├── LoginHandler.java                 (NEW)
 │           └── impl/
-│               └── IniciarSesionHandlerImpl.java (NUEVO)
+│               └── LoginHandlerImpl.java         (NEW)
 ├── persistence/
 │   ├── model/
-│   │   ├── UserRole.java                        (NUEVO — enum CLIENT/SERVICE_PROVIDER/ADMIN)
-│   │   └── UserAccountEntity.java               (NUEVO)
+│   │   ├── UserRole.java                        (NEW — enum CLIENT/SERVICE_PROVIDER/ADMIN)
+│   │   └── UserAccountEntity.java               (NEW)
 │   └── repositories/
-│       └── UserAccountRepository.java           (NUEVO)
+│       └── UserAccountRepository.java           (NEW)
 ├── exception/
-│   └── ErrorCode.java                           (MODIFICADO: +CREDENCIALES_INVALIDAS 2001, +CUENTA_BLOQUEADA 2002)
+│   └── ErrorCode.java                           (MODIFIED: +INVALID_CREDENTIALS 2001, +ACCOUNT_LOCKED 2002)
 └── security/
-    ├── JwtProvider.java                         (MODIFICADO: constructor acepta long expiration)
-    └── WebSecurityConfig.java                   (MODIFICADO: inyecta jwt.expiration → JwtProvider)
+    ├── JwtProvider.java                         (MODIFIED: constructor accepts long expiration)
+    └── WebSecurityConfig.java                   (MODIFIED: inject jwt.expiration → JwtProvider)
 
 backend/src/main/resources/
-├── application.yml                              (MODIFICADO: +jwt.expiration, +spring.liquibase.parameters.admin_password_hash)
+├── application.yml                              (MODIFIED: +jwt.expiration, +spring.liquibase.parameters.admin_password_hash)
 └── db/changelog/
-    ├── db.changelog-master.xml                  (MODIFICADO: +changeset 3 y 4)
-    ├── 003-crear-tabla-user-accounts.sql        (NUEVO)
-    └── 004-datos-iniciales-admin.sql            (NUEVO)
+    ├── db.changelog-master.xml                  (MODIFIED: +changeset 4 and 5)
+    ├── 004-create-user-accounts-table.sql       (NEW)
+    └── 005-insert-admin-account.sql             (NEW)
+
+backend/.env.example                             (MODIFIED: +ADMIN_PASSWORD_HASH demo value)
 
 backend/src/test/java/cr/ac/ucr/chambapp/
-└── tests/handlers/commands/acceso/
-    └── IniciarSesionHandlerTests.java           (NUEVO — 7 escenarios del .feature)
+└── tests/handlers/commands/auth/
+    └── LoginHandlerTests.java                   (NEW — 7 scenarios from .feature)
 
 # Frontend
 frontend/src/
 ├── features/auth/
-│   ├── index.ts                                 (NUEVO)
-│   ├── api/auth.service.ts                      (NUEVO)
-│   ├── hooks/useIniciarSesion.ts                (NUEVO)
-│   ├── types/auth.types.ts                      (NUEVO)
-│   └── components/IniciarSesionForm/
-│       ├── IniciarSesionForm.tsx                (NUEVO)
-│       └── IniciarSesionForm.module.css         (NUEVO)
+│   ├── index.ts                                 (NEW)
+│   ├── api/auth.service.ts                      (NEW)
+│   ├── hooks/useLogin.ts                        (NEW)
+│   ├── types/auth.types.ts                      (NEW)
+│   └── components/LoginForm/
+│       ├── LoginForm.tsx                        (NEW)
+│       └── LoginForm.module.css                 (NEW)
 ├── stores/
-│   ├── SessionProvider.tsx                      (NUEVO)
-│   └── useSession.ts                            (NUEVO)
+│   ├── SessionProvider.tsx                      (NEW)
+│   └── useSession.ts                            (NEW)
 ├── services/
-│   └── http.service.ts                         (MODIFICADO: +doPost, +interceptor JWT, +interceptor 401)
+│   └── http.service.ts                         (MODIFIED: +doPost, +JWT request interceptor, +401 response interceptor)
 ├── routes/
-│   ├── AppRoutes.tsx                            (NUEVO)
-│   └── RequireSession.tsx                       (NUEVO)
+│   ├── AppRoutes.tsx                            (NEW)
+│   └── RequireSession.tsx                       (NEW)
 └── pages/
     └── LoginPage/
-        └── LoginPage.tsx                        (NUEVO)
-App.tsx                                          (MODIFICADO: SessionProvider + AppRoutes)
-main.tsx                                         (SIN CAMBIOS — QueryClientProvider ya envuelve App)
+        └── LoginPage.tsx                        (NEW)
+App.tsx                                          (MODIFIED: SessionProvider + AppRoutes)
 ```
 
-**Structure Decision**: Web application, Option 2 (backend + frontend separados), que ya existe en el repositorio.
+**Structure Decision**: Web application (backend + frontend), already established in the repository.
 
 ## Complexity Tracking
 
-> No hay violaciones adicionales a las ya documentadas en Constitution Check.
-
-| Violación | Por qué se necesita | Alternativa más simple descartada porque |
-|-----------|--------------------|-----------------------------------------|
-| Modificar `WebSecurityConfig` | FR-013 pide duración configurable del JWT | Dejar `JWT_TOKEN_VALIDITY` hardcodeado en `JwtProvider` incumple el requerimiento funcional |
+| Exception | Why needed | Simpler alternative rejected because |
+|-----------|-----------|--------------------------------------|
+| Modify `WebSecurityConfig` | FR-013 requires configurable JWT duration | Leaving `JWT_TOKEN_VALIDITY` hardcoded in `JwtProvider` violates the functional requirement |
+| React Router (new dependency) | Navigation between login page, role-based home screens, and route guards (`RequireSession`) | Approved in issue #34, decision 5 — managing history via `window.location.href` throughout the app creates unmanageable coupling and breaks browser back-button behavior |

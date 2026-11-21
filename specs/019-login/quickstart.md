@@ -1,38 +1,54 @@
-# Quickstart: CU-09 — Iniciar sesión
+# Quickstart: CU-09 — Login
 
 **Date**: 2026-11-20 | **Contract**: [contracts/login.md](contracts/login.md)
 
-Guía de validación de punta a punta. Asume que el ambiente de desarrollo está levantado (ver `docs/06-configuracion/ambiente-de-desarrollo.md`).
+End-to-end validation guide. Assumes the development environment is running (see `docs/06-configuracion/ambiente-de-desarrollo.md`).
 
 ---
 
-## Prerrequisitos
+## Demo credentials
+
+The `.env.example` file includes a pre-generated BCrypt hash for local development:
+
+```
+# .env.example (backend)
+ADMIN_PASSWORD_HASH=$2a$12$KIp7sHyHHRH1X6b4c3I9WeoaSmzVuD0F4Hq2dkxCILvDe7xZ.LBma
+```
+
+| Account | Email | Password |
+|---------|-------|----------|
+| Admin (changeset 005) | `admin@chambapp.cr` | `Admin2026!` |
+
+> **Development only.** Never use these credentials in a staging or production environment.
+> To generate your own hash: `htpasswd -bnBC 12 "" <password> | tr -d ':\n'`
+
+---
+
+## Prerequisites
 
 ```bash
-# 1. BD corriendo
+# 1. Database running
 docker-compose up -d
 
-# 2. Variables de entorno requeridas (además de las ya existentes)
-#    Generar un hash BCrypt para la contraseña del admin:
-#    Con Python: python3 -c "import bcrypt; print(bcrypt.hashpw(b'Admin2026!', bcrypt.gensalt(12)).decode())"
-#    Con htpasswd: htpasswd -bnBC 12 "" Admin2026! | tr -d ':\n'
-export ADMIN_PASSWORD_HASH='$2a$12$...'   # hash resultante
+# 2. Copy .env.example and add missing vars
+cp backend/.env.example backend/.env
+# ADMIN_PASSWORD_HASH is already set in .env.example
 
-# 3. Backend (desde backend/)
-./gradlew build           # Checkstyle + ArchUnit + unit tests
+# 3. Backend (from backend/)
+./gradlew build           # Checkstyle + ArchUnit + unit tests (includes LoginHandlerTests)
 ./gradlew bootRun
 
-# 4. Frontend (desde frontend/)
-npm install               # si falta node_modules
+# 4. Frontend (from frontend/)
+npm install               # if node_modules is missing
 npm run build             # TypeScript check + build
 npm run dev
 ```
 
 ---
 
-## Escenario 1: Flujo principal — login exitoso (Cliente)
+## Scenario 1: Main flow — successful login (Client)
 
-Precondición: existe una cuenta de Cliente en la BD (creada por CU-08 o por un changeset de datos de prueba).
+Precondition: a Client account exists (created by CU-08 or a test data changeset).
 
 ```bash
 curl -s -X POST http://localhost:8080/api/public/auth/login \
@@ -40,19 +56,19 @@ curl -s -X POST http://localhost:8080/api/public/auth/login \
   -d '{"email":"andrea.chaves@correo.cr","password":"Chamba2026"}' | jq .
 ```
 
-**Esperado:**
+**Expected:**
 ```json
 { "token": "eyJhbGc..." }
 ```
 
-Verificar que:
-- El campo `token` está presente.
-- Decodificando el payload (base64): `roles = "CLIENTE"`, `username = "andrea.chaves@correo.cr"`.
-- `failed_attempts` en la BD volvió a 0.
+Verify:
+- `token` field is present.
+- Decoding the JWT payload (base64): `roles = "CLIENT"`, `username = "andrea.chaves@correo.cr"`.
+- `failed_attempts` in DB is 0.
 
 ---
 
-## Escenario 2: FA-01 — Contraseña incorrecta
+## Scenario 2: FA-01 — Wrong password
 
 ```bash
 curl -s -X POST http://localhost:8080/api/public/auth/login \
@@ -60,53 +76,52 @@ curl -s -X POST http://localhost:8080/api/public/auth/login \
   -d '{"email":"andrea.chaves@correo.cr","password":"Chamba2025"}' | jq .
 ```
 
-**Esperado:**
+**Expected:**
 ```json
 { "message": "Correo electrónico o contraseña incorrectos", "code": 2001, ... }
 ```
 
-Verificar que:
-- HTTP status = 400.
-- El mensaje es idéntico sin importar si el error está en el correo o en la contraseña (mismo texto).
-- `failed_attempts` en la BD incrementó en 1.
+Verify:
+- HTTP status 400.
+- Message is **identical** whether the error is in the email or the password.
+- `failed_attempts` incremented by 1 in DB.
 
 ---
 
-## Escenario 3: FA-01 — Correo inexistente
+## Scenario 3: FA-01 — Email not registered
 
 ```bash
 curl -s -X POST http://localhost:8080/api/public/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"nadie@correo.cr","password":"cualquiera"}' | jq .
+  -d '{"email":"nobody@correo.cr","password":"anything"}' | jq .
 ```
 
-**Esperado:** mismo cuerpo y code 2001 que el escenario 2.
+**Expected:** same body and code 2001 as Scenario 2.
 
 ---
 
-## Escenario 4: FA-02 — Bloqueo en el quinto intento
+## Scenario 4: FA-02 — Account locked on the fifth attempt
 
-Enviar 4 intentos fallidos sobre la misma cuenta (escenario 2 cuatro veces), luego un quinto:
+Send 4 failed attempts on the same account (Scenario 2 four times), then a fifth:
 
 ```bash
-# 5to intento fallido
 curl -s -X POST http://localhost:8080/api/public/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"andrea.chaves@correo.cr","password":"malo"}' | jq .
+  -d '{"email":"andrea.chaves@correo.cr","password":"wrong"}' | jq .
 ```
 
-**Esperado:**
+**Expected:**
 ```json
 { "message": "Cuenta bloqueada. Puede intentarlo en {0} minutos", "code": 2002, "params": ["15"], ... }
 ```
 
-Verificar en la BD que `locked_until ≈ now + 15 min`.
+Verify in DB: `locked_until ≈ now + 15 min`.
 
 ---
 
-## Escenario 5: FA-03 — Intento durante el bloqueo
+## Scenario 5: FA-03 — Attempt while locked
 
-Con la cuenta bloqueada, intentar con la contraseña correcta:
+With the account locked, attempt login with the correct password:
 
 ```bash
 curl -s -X POST http://localhost:8080/api/public/auth/login \
@@ -114,13 +129,13 @@ curl -s -X POST http://localhost:8080/api/public/auth/login \
   -d '{"email":"andrea.chaves@correo.cr","password":"Chamba2026"}' | jq .
 ```
 
-**Esperado:** HTTP 400, code 2002, `params[0]` ≈ minutos restantes (< 15).
+**Expected:** HTTP 400, code 2002, `params[0]` ≈ minutes remaining (< 15).
 
 ---
 
-## Escenario 6: FA-03 — Reset del contador al expirar el bloqueo
+## Scenario 6: FA-03 — Counter resets on lock expiry
 
-Actualizar `locked_until` en la BD a un timestamp pasado (simular que el bloqueo ya expiró), luego intentar con contraseña incorrecta:
+Simulate an expired lock by updating `locked_until` to the past, then attempt with a **wrong** password:
 
 ```sql
 UPDATE user_accounts
@@ -131,44 +146,44 @@ WHERE email = 'andrea.chaves@correo.cr';
 ```bash
 curl -s -X POST http://localhost:8080/api/public/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"andrea.chaves@correo.cr","password":"malo"}' | jq .
+  -d '{"email":"andrea.chaves@correo.cr","password":"wrong"}' | jq .
 ```
 
-**Esperado:** HTTP 400, code 2001 (no bloqueada). Verificar que `failed_attempts = 1` en la BD (no 6, confirmando que el contador se reinició al expirar el bloqueo).
+**Expected:** HTTP 400, code 2001 (not locked). Verify in DB: `failed_attempts = 1` (not 6), confirming the counter was reset on lock expiry.
 
 ---
 
-## Escenario 7: Login del Administrador
+## Scenario 7: Admin login
 
 ```bash
 curl -s -X POST http://localhost:8080/api/public/auth/login \
   -H "Content-Type: application/json" \
-  -d "{\"email\":\"admin@chambapp.cr\",\"password\":\"Admin2026!\"}" | jq .
+  -d '{"email":"admin@chambapp.cr","password":"Admin2026!"}' | jq .
 ```
 
-**Esperado:** HTTP 200, token con `roles = "ADMINISTRADOR"`.
+**Expected:** HTTP 200, JWT with `roles = "ADMIN"`.
 
 ---
 
-## Escenario 8: FA-04 — Prestador con perfil no activo (validación frontend)
+## Scenario 8: FA-04 — Service Provider with inactive profile (frontend validation)
 
-Precondición: cuenta de Prestador de Servicio con perfil en estado "Pendiente de verificación".
+Precondition: a Service Provider account with profile status "Pending verification".
 
-1. Navegar a `http://localhost:5173/login`
-2. Ingresar las credenciales del Prestador y confirmar.
-3. **Esperado:** sesión iniciada, se navega a la pantalla del Prestador, se muestra el estado "Pendiente de verificación", no hay solicitudes disponibles.
+1. Navigate to `http://localhost:5173/login`
+2. Enter the Service Provider's credentials and submit.
+3. **Expected:** session starts, navigated to the service-provider screen, profile status "Pendiente de verificación" is shown, no available requests listed.
 
-> **Nota:** el backend responde 200 OK igualmente. El estado del perfil se consulta en un endpoint aparte (CU-10, fuera del alcance de este caso de uso).
+> **Note:** the backend always returns 200 OK for valid credentials. The profile status is fetched by a separate endpoint (CU-10, out of scope here).
 
 ---
 
-## Verificación de seguridad (RS-03)
+## Security checks (RS-03)
 
 ```bash
-# Sin token — debe devolver 401 en rutas privadas
-curl -s -X GET http://localhost:8080/api/private/cliente/solicitudes | jq .
+# No token — must return 401 on private routes
+curl -s -X GET http://localhost:8080/api/private/client/solicitudes | jq .
 
-# Token de un Cliente intentando ruta de Admin — debe devolver 403
+# Client token attempting admin route — must return 403
 TOKEN=$(curl -s -X POST http://localhost:8080/api/public/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"andrea.chaves@correo.cr","password":"Chamba2026"}' | jq -r .token)
@@ -179,14 +194,14 @@ curl -s -X GET http://localhost:8080/api/private/admin/categorias \
 
 ---
 
-## Verificación del build
+## Build verification
 
 ```bash
-# Backend
-cd backend && ./gradlew build
-# Debe pasar: Checkstyle, ArchUnit, IniciarSesionHandlerTests (7 métodos)
+# Backend — from backend/
+./gradlew build
+# Must pass: Checkstyle, ArchUnit, LoginHandlerTests (7 test methods)
 
-# Frontend
-cd frontend && npm run build && npm run lint
-# Debe terminar sin errores ni advertencias
+# Frontend — from frontend/
+npm run build && npm run lint
+# Must finish with no errors or warnings
 ```

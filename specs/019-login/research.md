@@ -1,99 +1,97 @@
-# Research: CU-09 — Iniciar sesión
+# Research: CU-09 — Login
 
 **Date**: 2026-11-20 | **Plan**: [plan.md](plan.md)
 
-No quedaron `NEEDS CLARIFICATION` en la spec; este archivo documenta las decisiones de diseño que surgen de cruzar la spec con el código existente.
+No `NEEDS CLARIFICATION` markers remained in the spec. This file documents design decisions that arise from crossing the spec with the existing codebase.
 
 ---
 
-## D-01: Mapeo de roles de DB a autoridades de Spring Security
+## D-01: No role mapping needed — JWT carries role values directly
 
-**Decision**: Los valores del CHECK constraint de la tabla (`CLIENT`, `SERVICE_PROVIDER`, `ADMIN`) se mapean a las authority strings que ya espera `WebSecurityConfig` (`CLIENTE`, `PRESTADOR`, `ADMINISTRADOR`).
+**Decision**: The JWT `roles` claim carries the enum value directly (`CLIENT`, `SERVICE_PROVIDER`, or `ADMIN`). No translation step in the handler.
 
-**Rationale**: `WebSecurityConfig` ya tiene `ROL_CLIENTE = "CLIENTE"`, `ROL_PRESTADOR = "PRESTADOR"` y `ROL_ADMINISTRADOR = "ADMINISTRADOR"` usando `hasAuthority(...)`. Los claims del JWT deben llevar esos strings exactos. No se puede cambiar `WebSecurityConfig`.
+**Rationale**: `WebSecurityConfig` already defines `ROLE_CLIENT = "CLIENT"`, `ROLE_SERVICE_PROVIDER = "SERVICE_PROVIDER"`, and `ROLE_ADMIN = "ADMIN"`, and enforces them with `hasAuthority(...)`. The DB `CHECK` constraint uses the same strings. `UserRole.name()` returns the string directly — no additional mapping method needed on the enum.
+
+**Where this matters**: `LoginHandlerImpl` builds the `AuthenticatedUser` with `new SimpleGrantedAuthority(entity.getRole().name())`. The JWT `roles` claim then matches what `WebSecurityConfig` checks on private routes.
+
+---
+
+## D-02: JWT duration — `jwt.expiration` in `application.yml`
+
+**Decision**: Add `jwt.expiration: 18000000` (5 hours in ms, equal to the current hardcoded value) as the default in `application.yml`. The `JwtProvider` constructor accepts a second parameter `long expiration`. `WebSecurityConfig.jwtProvider()` injects it with `@Value("${jwt.expiration}")`.
+
+**Rationale**: FR-013 of the spec requires the duration to be configurable without code changes. The current value (5 h) becomes the `application.yml` default; environments that need a different value override it with an env var.
 
 **Alternatives considered**:
-- Usar los mismos valores en DB y JWT (`CLIENT`, etc.): requeriría cambiar `WebSecurityConfig`, que está en la lista de archivos protegidos.
-- Crear un enum DB diferente con los valores de Spring Security: rompe el contrato del CHECK en la spec.
-
-**Where the mapping lives**: método privado en `IniciarSesionHandlerImpl` y método `toAuthority()` en `UserRole` enum.
-
-```
-UserRole.CLIENT           → JWT authority "CLIENTE"
-UserRole.SERVICE_PROVIDER → JWT authority "PRESTADOR"
-UserRole.ADMIN            → JWT authority "ADMINISTRADOR"
-```
+- Making `JwtProvider` a `@Component` with `@Value` itself: would conflict with the existing `@Bean` in `WebSecurityConfig`.
+- Leaving the value hardcoded: violates FR-013.
 
 ---
 
-## D-02: Duración del JWT — `jwt.expiration` en `application.yml`
+## D-03: Admin password via Liquibase parameter substitution
 
-**Decision**: Añadir `jwt.expiration: 18000000` (5 horas en ms, igual al valor actual hardcodeado) como valor por defecto en `application.yml`. El constructor de `JwtProvider` acepta un segundo parámetro `long expiration`. `WebSecurityConfig.jwtProvider()` lo inyecta con `@Value("${jwt.expiration}")`.
+**Decision**: Changeset `005-insert-admin-account.sql` uses `${admin_password_hash}` Liquibase substitution syntax. Spring Boot exposes the value via `spring.liquibase.parameters.admin_password_hash: ${ADMIN_PASSWORD_HASH}` in `application.yml`. A demo BCrypt hash of `Admin2026!` is committed to `.env.example` for local development.
 
-**Rationale**: FR-013 de la spec requiere que la duración sea configurable sin cambiar el código. El valor actual (5 h) se convierte en el default de `application.yml`; los entornos que necesiten otro valor lo sobreescriben con una variable de ambiente.
+**Rationale**: The env var value must be a pre-generated BCrypt hash — never a plain-text password. Liquibase 4.x substitutes `${parameter}` tokens in SQL files referenced by `sqlFile`. Demo value in `.env.example` lets the team start the app immediately without generating a hash.
 
 **Alternatives considered**:
-- Hacer `JwtProvider` un `@Component` con `@Value` propio: crearía conflicto con el `@Bean` de `WebSecurityConfig` que ya lo instancia.
-- Dejar el valor hardcodeado y solo documentarlo: incumple FR-013.
+- Hashing in Java at startup if the table is empty: mixes migration logic with application startup, violating single-responsibility.
+- XML changeset with `<property>`: more verbose and inconsistent with the project's `.sql` changeset style.
+
+**Setup required by deployer (non-demo environments)**:
+1. Generate a BCrypt hash of the chosen password: `htpasswd -bnBC 12 "" <password> | tr -d ':\n' | sed 's/^$//'`
+2. Export: `ADMIN_PASSWORD_HASH=<bcrypt-hash>`
 
 ---
 
-## D-03: Contraseña del Administrador via Liquibase
+## D-04: Counter reset on lock expiry (spec decision A)
 
-**Decision**: El changeset `004-datos-iniciales-admin.sql` usa la sintaxis `${admin_password_hash}` de sustitución de Liquibase. Spring Boot expone el valor como `spring.liquibase.parameters.admin_password_hash: ${ADMIN_PASSWORD_HASH}` en `application.yml`.
+**Decision**: In `LoginHandlerImpl`, before verifying the password, if `lockedUntil != null && lockedUntil <= now()`, call `entity.resetCounter()` and save. Then continue with credential verification. A subsequent failed attempt counts as the first of a new sequence.
 
-**Rationale**: La contraseña ya debe estar hasheada con BCrypt antes de pasarla (el valor de `ADMIN_PASSWORD_HASH` que se configura en el entorno es un hash BCrypt de la contraseña real, nunca la contraseña en texto plano). Liquibase 4.x reemplaza `${parameter}` en archivos SQL referenciados desde `sqlFile`.
+**Rationale**: Decision A agreed by the team (see `spec.md` and `docs/03-casos-de-uso/CU-09-iniciar-sesion.md` FA-03 note). The reset happens on time expiry, independent of whether the next attempt succeeds.
+
+---
+
+## D-05: `correlationId` on the public login endpoint
+
+**Decision**: `JwtRequestFilter` is a `@Component` extending `OncePerRequestFilter`, so Spring Boot registers it as a servlet filter for **all** requests including `/api/public/**`. For requests with no valid token it always creates an anonymous session with `UUID.randomUUID()` as `correlationId`. The `LoginController` can use `SessionContextHolder.getSession().correlationId()` for `ErrorResponse` even though the user is not yet authenticated.
+
+**Rationale**: The filter always runs first. Anonymous sessions always carry a fresh `correlationId`. No need to generate a UUID manually in the controller.
+
+---
+
+## D-06: JWT storage on the frontend — `localStorage`
+
+**Decision**: The JWT is stored in `localStorage` under the key `chambapp_session`. `SessionProvider` initialises the context from `localStorage` on mount and clears it on logout or 401.
+
+**Rationale**: Without `localStorage` persistence, the session is lost on page reload even when the JWT is still valid. `sessionStorage` loses the session when the tab is closed, which is too restrictive.
 
 **Alternatives considered**:
-- Hash calculado en código Java al arrancar si la tabla está vacía: requeriría lógica de arranque fuera del workflow de Liquibase, mezclando migración con lógica de aplicación.
-- XML changeset con `<property>`: más verboso y rompe la consistencia del proyecto (todos los changesets usan `.sql`).
+- Context only (no `localStorage`): session lost on every reload.
+- `HttpOnly` cookies: more secure against XSS but require backend coordination (out of scope for CU-09).
 
-**Setup required by deployer**:
-1. Generar hash BCrypt del password elegido (p.ej. con `htpasswd -bnBC 12 "" <password>`)
-2. Exportar como env var: `ADMIN_PASSWORD_HASH=<bcrypt-hash>`
+**Security note**: Token in `localStorage` is accessible to same-origin JS. Acceptable for this scope; can be migrated to cookies in a future iteration.
 
 ---
 
-## D-04: Reset del contador al expirar el bloqueo (decisión #A de la spec)
+## D-07: 401 interceptor in Axios
 
-**Decision**: En `IniciarSesionHandlerImpl`, antes de verificar la contraseña, si `lockedUntil != null && lockedUntil <= now()`, se resetean `failedAttempts = 0` y `lockedUntil = null` y se guarda la entidad. Luego se sigue con la verificación de contraseña normalmente. Un fallo posterior contará como el primer intento de una nueva secuencia.
+**Decision**: `http.service.ts` adds a response interceptor that, on a `401`, clears `localStorage`, calls a `logout` callback provided by `SessionProvider`, and redirects to `/login` via `window.location.href` (not `useNavigate`, since the interceptor lives outside the React tree).
 
-**Rationale**: Decisión A acordada con el equipo (ver spec.md). El reset ocurre por expiración de tiempo, independientemente de si el siguiente intento es exitoso.
-
----
-
-## D-05: `correlationId` en el endpoint público `/api/public/auth/login`
-
-**Decision**: `JwtRequestFilter` es un `@Component` que `OncePerRequestFilter` registra para TODAS las requests (incluidas `/api/public/**`). Para requests sin token válido siempre construye una sesión anónima con `UUID.randomUUID()` como `correlationId`. El controlador usa `SessionContextHolder.getSession().correlationId()` para los `ErrorResponse`.
-
-**Rationale**: El filtro corre antes del controlador. Las requests públicas sin JWT siempre tienen una sesión anónima disponible con un correlationId fresco. No hay que generar UUID manualmente en el controlador.
+**Rationale**: Frontend guidelines section 5 state that a response interceptor handles 401 and closes the session. `window.location.href` is the correct mechanism from outside a React component.
 
 ---
 
-## D-06: Almacenamiento del JWT en el frontend
+## D-08: `updated_at` — managed by JPA, not a DB trigger
 
-**Decision**: El token JWT se guarda en `localStorage` bajo la clave `chambapp_session`. `SessionProvider` inicializa el contexto desde `localStorage` al montar, y lo limpia cuando el token expira o el usuario cierra sesión.
+**Decision**: `UserAccountEntity` uses `@PrePersist` and `@PreUpdate` lifecycle callbacks to manage `createdAt` and `updatedAt`. No PostgreSQL trigger is created.
 
-**Rationale**: Sin persistencia en `localStorage`, al recargar la página el usuario pierde la sesión aunque el JWT siga siendo válido. `sessionStorage` pierde la sesión al cerrar la pestaña, que es demasiado restrictivo para el flujo de trabajo.
-
-**Alternatives considered**:
-- Solo en Context (sin localStorage): la sesión se pierde en cada recarga de página.
-- Cookies HttpOnly: más seguras contra XSS, pero requieren coordinación con el backend para configurarlas (fuera del alcance de este caso de uso).
-
-**Security note**: El token en `localStorage` es accesible por JS de la misma origin. Riesgo aceptable para este alcance; se puede migrar a cookies en el futuro.
+**Rationale**: No existing table in the project uses triggers. JPA lifecycle callbacks are consistent with the project's simple-first approach.
 
 ---
 
-## D-07: Interceptor Axios para 401
+## D-09: React Router — approved new dependency
 
-**Decision**: `http.service.ts` agrega un interceptor de respuesta que, ante un `401`, limpia `localStorage`, invoca `SessionProvider.logout()` y redirige a `/login` usando `window.location.href` (no `useNavigate`, ya que el interceptor está fuera del árbol React).
+**Decision**: React Router 6 is added to the frontend.
 
-**Rationale**: El lineamiento de frontend sección 5 indica que un interceptor de respuesta atiende el 401 y cierra la sesión. `window.location.href` es el mecanismo correcto desde fuera de un componente React.
-
----
-
-## D-08: `updated_at` — gestión en JPA, no en DB
-
-**Decision**: `UserAccountEntity` usa `@PrePersist` y `@PreUpdate` para gestionar `created_at` y `updated_at`. No se crea un trigger en PostgreSQL.
-
-**Rationale**: El proyecto no tiene triggers en ninguna tabla existente. JPA lifecycle callbacks son consistentes con el enfoque simple-first del proyecto.
+**Rationale**: Approved in issue #34, decision 5. Required for declarative route guards (`RequireSession`, `RequireRole`), role-based navigation after login, and correct browser back-button behavior. Using `window.location.href` throughout would create unmanageable coupling. Documented in `plan.md` Complexity Tracking.
