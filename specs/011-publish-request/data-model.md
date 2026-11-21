@@ -1,4 +1,4 @@
-# Data Model: CU-01 — Publish service request
+﻿# Data Model: CU-01 — Publish service request
 
 **Date**: 2026-11-20 | **Plan**: [plan.md](plan.md)
 
@@ -183,7 +183,9 @@ public interface CancelServiceRequestHandler {
     Result handle(Command command);
     record Command(UUID clientId, UUID requestId) {}
     sealed interface Result {
-        record Cancelled(UUID id, String requestNumber, String status) implements Result {}
+        record Cancelled(UUID id, String requestNumber, String categoryName, String provinceName,
+                         String cantonName, String addressDetail, String description, String status,
+                         BigDecimal minFee, BigDecimal maxFee, OffsetDateTime createdAt) implements Result {}
         record NotFound() implements Result {}
         record NotCancellable() implements Result {}
     }
