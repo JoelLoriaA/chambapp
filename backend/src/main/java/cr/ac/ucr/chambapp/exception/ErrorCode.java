@@ -10,7 +10,15 @@ public enum ErrorCode {
     // Security 2000 - 2999
     UNAUTHORIZED(401, "No autorizado"),
     INVALID_CREDENTIALS(2001, "Correo electrónico o contraseña incorrectos"),
-    ACCOUNT_LOCKED(2002, "Cuenta bloqueada. Puede intentarlo en {0} minutos");
+    ACCOUNT_LOCKED(2002, "Cuenta bloqueada. Puede intentarlo en {0} minutos"),
+
+    // Service requests 4000 - 4999
+    SERVICE_CATEGORY_UNAVAILABLE(4001, "La categoría elegida no está disponible"),
+    INVALID_LOCATION(4002, "La ubicación elegida no es válida"),
+    ADDRESS_TOO_LONG(4003, "El detalle de la dirección no puede tener más de 200 caracteres"),
+    DESCRIPTION_TOO_LONG(4004, "La descripción no puede tener más de 500 caracteres"),
+    SERVICE_REQUEST_NOT_FOUND(4005, "La solicitud no existe"),
+    SERVICE_REQUEST_NOT_CANCELLABLE(4006, "Solo se puede cancelar una solicitud pendiente");
 
     private final int code;
     private final String message;
