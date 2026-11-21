@@ -18,7 +18,12 @@ public enum ErrorCode {
     ADDRESS_TOO_LONG(4003, "El detalle de la dirección no puede tener más de 200 caracteres"),
     DESCRIPTION_TOO_LONG(4004, "La descripción no puede tener más de 500 caracteres"),
     SERVICE_REQUEST_NOT_FOUND(4005, "La solicitud no existe"),
-    SERVICE_REQUEST_NOT_CANCELLABLE(4006, "Solo se puede cancelar una solicitud pendiente");
+    SERVICE_REQUEST_NOT_CANCELLABLE(4006, "Solo se puede cancelar una solicitud pendiente"),
+
+    // Hiring 5000 - 5999
+    SERVICE_REQUEST_ALREADY_HIRED(5001, "La solicitud ya tiene un prestador contratado"),
+    SERVICE_REQUEST_NOT_HIREABLE(5002, "Solo se puede contratar en una solicitud pendiente"),
+    REPLY_NOT_AVAILABLE(5003, "El prestador seleccionado ya no está disponible");
 
     private final int code;
     private final String message;

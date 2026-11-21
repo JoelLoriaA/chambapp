@@ -39,4 +39,20 @@ http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
         <sqlFile path="db/changelog/011-04-insert-demo-client.sql"/>
     </changeSet>
 
+    <changeSet id="014-01" author="jloria">
+        <sqlFile path="db/changelog/014-01-create-service-request-replies-table.sql"/>
+    </changeSet>
+
+    <changeSet id="014-02" author="jloria">
+        <sqlFile path="db/changelog/014-02-create-services-table.sql"/>
+    </changeSet>
+
+    <changeSet id="014-03" author="jloria">
+        <sqlFile path="db/changelog/014-03-add-hired-status-to-service-requests.sql"/>
+    </changeSet>
+
+    <changeSet id="014-04" author="jloria" context="demo">
+        <sqlFile path="db/changelog/014-04-insert-demo-provider-and-reply.sql"/>
+    </changeSet>
+
 </databaseChangeLog>

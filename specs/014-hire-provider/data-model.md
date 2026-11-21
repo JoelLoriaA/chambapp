@@ -101,7 +101,7 @@ WHERE c.name = 'Reparación de urgencia';
 INSERT INTO service_request_replies (request_id, provider_id, proposed_fee, status)
 VALUES ((SELECT id FROM service_requests
           WHERE client_id = (SELECT id FROM user_accounts WHERE email = 'andrea.chaves@correo.cr')
-            AND status = 'PENDING' ORDER BY created_at DESC LIMIT 1),
+            AND address_detail = 'Frente a la iglesia de Paraíso'),
         (SELECT id FROM user_accounts WHERE email = 'jorge.brenes@correo.cr'),
         30000, 'PENDING');
 ```
