@@ -55,7 +55,7 @@ Pantallas del prototipo de baja fidelidad:
 ![Prototipo](prototipos/CU-05.png)
 
 ## Requerimientos Especiales
-- El sistema registra y muestra cada cambio de estado al Cliente y al Prestador de Servicio en un plazo no mayor a 5 segundos ([RF-06](../02-requerimientos/funcionales/RF-06-registrar-y-mostrar-estado-del-servicio.md)).
+- El sistema registra y muestra cada cambio de estado al Cliente y al Prestador de Servicio en un plazo no mayor a 10 segundos ([RF-06](../02-requerimientos/funcionales/RF-06-registrar-y-mostrar-estado-del-servicio.md)).
 - El Cliente recibe una notificación ante cada cambio de estado (criterio de aceptación de [RF-06](../02-requerimientos/funcionales/RF-06-registrar-y-mostrar-estado-del-servicio.md)).
 - Al pasar el servicio a "Completado", si el pago era con tarjeta, el sistema cobra la tarifa final y libera la diferencia entre la reserva y la tarifa final ([CU-16](CU-16-pagar-servicio.md)); si era en efectivo, no realiza ningún cobro.
 - Al pasar el servicio a "Completado", el sistema calcula la comisión con el porcentaje de la categoría y la registra como retenida, si el pago fue con tarjeta, o como saldo pendiente del Prestador de Servicio, si fue en efectivo ([RF-14](../02-requerimientos/funcionales/RF-14-calcular-comision-de-la-plataforma.md)).
@@ -65,9 +65,9 @@ Detalle Gherkin en [`../04-pruebas/CU-05-seguir-estado-del-servicio.feature`](..
 
 | Entrada | Salida Esperada |
 |---------|-----------------|
-| **Flujo Principal (1 de 3):** Con el servicio de SOL-0217 "Confirmado", Jorge Brenes Campos registra "En camino". | En menos de 5 segundos, Jorge y Andrea Chaves Rojas ven "En camino" y Andrea recibe una notificación con ese cambio. |
-| **Flujo Principal (2 de 3):** Con el servicio de SOL-0217 "En camino", Jorge registra "En ejecución". | En menos de 5 segundos, Jorge y Andrea ven "En ejecución" y Andrea recibe una notificación con ese cambio. |
-| **Flujo Principal (3 de 3):** Con el servicio de SOL-0217 "En ejecución", tarifa final ₡30 000 y reserva de ₡45 000 en la Visa terminada en 4821, Jorge registra "Completado". | En menos de 5 segundos, Jorge y Andrea ven "Completado" y Andrea recibe la notificación; se cobran ₡30 000 y se liberan ₡15 000; la comisión de ₡4 500 queda retenida; el comprobante de SOL-0217 queda generado. |
+| **Flujo Principal (1 de 3):** Con el servicio de SOL-0217 "Confirmado", Jorge Brenes Campos registra "En camino". | En menos de 10 segundos, Jorge y Andrea Chaves Rojas ven "En camino" y Andrea recibe una notificación con ese cambio. |
+| **Flujo Principal (2 de 3):** Con el servicio de SOL-0217 "En camino", Jorge registra "En ejecución". | En menos de 10 segundos, Jorge y Andrea ven "En ejecución" y Andrea recibe una notificación con ese cambio. |
+| **Flujo Principal (3 de 3):** Con el servicio de SOL-0217 "En ejecución", tarifa final ₡30 000 y reserva de ₡45 000 en la Visa terminada en 4821, Jorge registra "Completado". | En menos de 10 segundos, Jorge y Andrea ven "Completado" y Andrea recibe la notificación; se cobran ₡30 000 y se liberan ₡15 000; la comisión de ₡4 500 queda retenida; el comprobante de SOL-0217 queda generado. |
 | **FA-01:** Jorge intenta registrar "Completado" en el servicio de SOL-0217, que está "Confirmado". | El cambio no se registra, el estado sigue "Confirmado" y el sistema informa que el siguiente estado permitido es "En camino". |
 
 ---

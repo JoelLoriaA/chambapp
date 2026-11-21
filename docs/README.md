@@ -116,3 +116,7 @@ de su documento.
 ## 06. Configuración
 
 - [Ambiente de desarrollo](06-configuracion/ambiente-de-desarrollo.md)
+
+## 07. Construcción
+
+- [Brechas de requerimientos](07-construccion/brechas-de-requerimientos.md)

@@ -67,7 +67,7 @@ Pantallas del prototipo de baja fidelidad:
 
 ## Requerimientos Especiales
 - Toda cancelación, sin importar quién la origine, queda registrada con marca de tiempo (criterio de aceptación de RF-06).
-- El cambio a "Cancelado" se muestra a ambas partes en un plazo no mayor a 5 segundos (RF-06).
+- El cambio a "Cancelado" se muestra a ambas partes en un plazo no mayor a 10 segundos (RF-06).
 - Un servicio cancelado no genera comprobante (criterio de aceptación de RF-08) ni comisión ([RF-14](../02-requerimientos/funcionales/RF-14-calcular-comision-de-la-plataforma.md)).
 - Si el pago era con tarjeta, la reserva se libera completa ([CU-16](CU-16-pagar-servicio.md), FA-04).
 - [RS-03](../02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md): solo el Cliente y el Prestador de Servicio que participan en el servicio pueden cancelarlo.

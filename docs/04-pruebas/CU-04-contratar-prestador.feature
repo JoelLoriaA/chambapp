@@ -33,6 +33,8 @@ Feature: CU-04 — Contratar prestador
     Then el sistema informa que aún no hay prestadores que hayan respondido
     And la solicitud SOL-0220 sigue en estado "Pendiente"
 
+  # Cobertura provisional: "ya no está disponible" equivale a que la respuesta del prestador ya no está pendiente
+  # o no pertenece a la solicitud. La comprobación del horario de disponibilidad se difiere a CU-14 (brecha 5).
   Scenario: FA-03 — El prestador seleccionado ya no está disponible
     Given SOL-0217 está en estado "Pendiente" con las respuestas de Luis Mora Solano, Jorge Brenes Campos y Marco Solís Vega
     And Jorge Brenes Campos cambió su disponibilidad a no disponible después de responder

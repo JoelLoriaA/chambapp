@@ -10,7 +10,7 @@ Feature: CU-15 — Cancelar servicio
     And confirma la cancelación
     Then el servicio de SOL-0250 queda en estado "Cancelado" con la marca de tiempo 2026-10-21 09:42 y cancelado por la Cliente
     And el sistema solicita al procesador de pagos la liberación de los ₡45 000 reservados
-    And en menos de 5 segundos Andrea y Jorge ven el servicio en estado "Cancelado"
+    And en menos de 10 segundos Andrea y Jorge ven el servicio en estado "Cancelado"
     And Jorge recibe una notificación de la cancelación
     And no se cobra nada a la tarjeta Visa terminada en 4821
     And no se genera comisión ni comprobante para SOL-0250

@@ -7,20 +7,20 @@ Feature: CU-05 — Seguir estado del servicio
   Scenario: Flujo Principal (1 de 3) — Prestador registra "En camino" y la Cliente lo sigue
     Given el servicio de SOL-0217 está en estado "Confirmado"
     When Jorge registra el estado "En camino"
-    Then en menos de 5 segundos Jorge y Andrea ven el servicio de SOL-0217 en estado "En camino"
+    Then en menos de 10 segundos Jorge y Andrea ven el servicio de SOL-0217 en estado "En camino"
     And Andrea recibe una notificación que informa el cambio a "En camino"
 
   Scenario: Flujo Principal (2 de 3) — Prestador registra "En ejecución" y la Cliente lo sigue
     Given el servicio de SOL-0217 está en estado "En camino"
     When Jorge registra el estado "En ejecución"
-    Then en menos de 5 segundos Jorge y Andrea ven el servicio de SOL-0217 en estado "En ejecución"
+    Then en menos de 10 segundos Jorge y Andrea ven el servicio de SOL-0217 en estado "En ejecución"
     And Andrea recibe una notificación que informa el cambio a "En ejecución"
 
   Scenario: Flujo Principal (3 de 3) — Prestador registra "Completado" y se cobra el servicio
     Given el servicio de SOL-0217 está en estado "En ejecución" con tarifa final ₡30 000
     And SOL-0217 se publicó con pago con la tarjeta Visa terminada en 4821 y una reserva aprobada de ₡45 000
     When Jorge registra el estado "Completado"
-    Then en menos de 5 segundos Jorge y Andrea ven el servicio de SOL-0217 en estado "Completado"
+    Then en menos de 10 segundos Jorge y Andrea ven el servicio de SOL-0217 en estado "Completado"
     And Andrea recibe una notificación que informa el cambio a "Completado"
     And el sistema cobra ₡30 000 a la tarjeta Visa terminada en 4821 y libera ₡15 000 de la reserva
     And la comisión de ₡4 500 queda registrada como retenida

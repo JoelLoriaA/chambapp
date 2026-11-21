@@ -1,27 +1,27 @@
 sequenceDiagram
     autonumber
-    actor C as Cliente
-    participant V as Vista Publicar solicitud<br/>«boundary»
-    participant PC as PublicarSolicitudController<br/>«boundary»
-    participant H as PublicarSolicitudHandlerImpl<br/>«control»
-    participant CR as CategoriaServicioRepository
-    participant PP as ProcesadorDePagosProvider<br/>«boundary»
-    participant S as SolicitudEntity<br/>«entity»
-    participant SR as SolicitudRepository
+    actor C as Client
+    participant V as Publish Service Request View<br/>«boundary»
+    participant PC as PublishServiceRequestController<br/>«boundary»
+    participant H as PublishServiceRequestHandlerImpl<br/>«control»
+    participant CR as ServiceCategoryRepository
+    participant PP as PaymentProcessorProvider<br/>«boundary»
+    participant S as ServiceRequestEntity<br/>«entity»
+    participant SR as ServiceRequestRepository
 
     C->>V: Indica categoría, ubicación, descripción y método de pago
-    V->>PC: POST /api/private/cliente/solicitudes (JWT)
+    V->>PC: POST /api/private/client/service-requests (JWT)
     PC->>PC: Arma el Command con el cliente de la sesión
     PC->>H: handle(Command)
-    H->>CR: findByIdAndActivaTrue(categoriaId)
-    CR-->>H: CategoriaServicioEntity
+    H->>CR: findByIdAndActiveTrue(categoryId)
+    CR-->>H: ServiceCategoryEntity
     alt Pago con tarjeta
-        H->>PP: reservar(Reserva)
-        PP-->>H: Reserva aprobada
+        H->>PP: placeHold(Hold)
+        PP-->>H: Hold approved
     end
-    H->>S: new SolicitudEntity(cliente, categoría, ubicación, descripción, pago)
-    H->>SR: save(solicitud)
-    SR-->>H: SolicitudEntity guardada
-    H-->>PC: Result.Publicada
-    PC-->>V: 200 OK con SolicitudResponse
+    H->>S: new ServiceRequestEntity(client, category, location, description, payment)
+    H->>SR: save(serviceRequest)
+    SR-->>H: ServiceRequestEntity guardada
+    H-->>PC: Result.Published
+    PC-->>V: 200 OK con ServiceRequestResponse
     V-->>C: Confirmación con estado "Pendiente" y rango de tarifa

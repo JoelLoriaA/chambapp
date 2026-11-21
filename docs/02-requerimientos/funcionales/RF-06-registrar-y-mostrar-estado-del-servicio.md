@@ -9,7 +9,7 @@
 
 ## Descripción
 
-El sistema debe registrar y mostrar, en un plazo no mayor a 5 segundos después de cada cambio, tanto al Cliente como al Prestador de Servicio, el estado del servicio: Confirmado, En camino, En ejecución, Completado o Cancelado.
+El sistema debe registrar cada cambio del estado del servicio (Confirmado, En camino, En ejecución, Completado o Cancelado) en el momento en que ocurre, y mostrarlo al Cliente y al Prestador de Servicio en la lista de la aplicación en un plazo no mayor a 10 segundos después del cambio. Las listas se actualizan solas cada 5 segundos; el intervalo es un parámetro de configuración del sistema y nunca debe superar el plazo de 10 segundos.
 
 ## Actores
 

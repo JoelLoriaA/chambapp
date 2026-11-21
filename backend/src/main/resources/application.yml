@@ -12,15 +12,19 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: none
+      ddl-auto: validate
   liquibase:
     change-log: classpath:/db/changelog/db.changelog-master.xml
+    parameters:
+      admin_password_hash: ${ADMIN_PASSWORD_HASH}
+    contexts: ${LIQUIBASE_CONTEXTS:default,demo}
 
 server:
   port: ${BACKEND_PORT:8080}
 
 jwt:
   secret: ${JWT_SECRET}
+  expiration: ${JWT_EXPIRATION:18000000}
 
 chambapp:
   frontend-url: ${FRONTEND_URL:http://localhost:5173}
