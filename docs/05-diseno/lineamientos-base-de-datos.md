@@ -13,16 +13,16 @@ Reglas que el grupo sigue al diseñar y construir la base de datos relacional de
 
 ## 2. Convenciones de nombres
 
-**Regla:** todos los objetos de la base de datos usan español y `snake_case`.
+**Regla:** todos los objetos de la base de datos usan inglés y `snake_case`.
 
-- **Tablas:** sustantivo en singular (por ejemplo, `categoria_servicio`, `solicitud`, `cuenta`). No se permiten plurales.
-- **Columnas:** descriptivas y directas (`tarifa_minima`, `porcentaje_comision`). Las llaves foráneas terminan en `_id` (`cliente_id`).
+- **Tablas:** sustantivo en plural (por ejemplo, `service_categories`, `requests`, `accounts`). No se permiten nombres singulares.
+- **Columnas:** descriptivas y directas (`min_fee`, `commission_percentage`). Las llaves foráneas terminan en `_id` (`cliente_id`).
 
 **Prefijos para restricciones e índices:** toda restricción o índice debe tener un nombre explícito con el siguiente formato:
 
 | Tipo | Prefijo | Formato | Ejemplo |
 |------|---------|---------|---------|
-| Llave primaria | `pk_` | `pk_<tabla>` | `pk_categoria_servicio` |
+| Llave primaria | `pk_` | `pk_<tabla>` | `pk_service_categories` |
 | Llave foránea | `fk_` | `fk_<tabla>_<columna>` | `fk_solicitud_cliente_id` |
 | Única | `uq_` | `uq_<tabla>_<columna>` | `uq_cuenta_correo` |
 | Verificación | `ck_` | `ck_<tabla>_<regla>` | `ck_calificacion_puntaje` |
@@ -37,24 +37,24 @@ Reglas que el grupo sigue al diseñar y construir la base de datos relacional de
 - **Porcentajes:** tipo `NUMERIC(5, 2)` (por ejemplo, la comisión de la plataforma).
 - **Fechas y auditoría:** tipo `TIMESTAMPTZ` (fecha y hora con zona horaria). Las tablas transaccionales (`solicitud`, `servicio`, `pago`, `calificacion`) llevan `creado_en` y `actualizado_en` con `DEFAULT CURRENT_TIMESTAMP`. Como este valor solo se llena al insertar, el backend es responsable de actualizar `actualizado_en` usando `@UpdateTimestamp` en la entidad.
 - **Estados:** se guardan como texto (`VARCHAR(30)`) con el mismo nombre del `enum` del backend, que los guarda con `@Enumerated(EnumType.STRING)`, y con una restricción `CHECK` que limita los valores permitidos.
-- **Eliminación lógica:** las tablas que se desactivan en lugar de borrarse físicamente (por ejemplo, `categoria_servicio` en el CU-11, FA-02) usan una columna `activa BOOLEAN NOT NULL DEFAULT TRUE`.
+- **Eliminación lógica:** las tablas que se desactivan en lugar de borrarse físicamente (por ejemplo, `service_categories` en el CU-11, FA-02) usan una columna `active BOOLEAN NOT NULL DEFAULT TRUE`.
 - **Datos sensibles (RS-03):** la contraseña de la cuenta se guarda únicamente como un *hash* (BCrypt). Los datos de la tarjeta nunca se guardan en la base de datos; solo se guarda la referencia que devuelve el procesador de pagos.
 
 **Ejemplo 1 (tabla de configuración, CU-11):** es la migración `001` que ya está en el repositorio.
 
 ```sql
-CREATE TABLE categoria_servicio (
-    id                  UUID           NOT NULL DEFAULT gen_random_uuid(),
-    nombre              VARCHAR(80)    NOT NULL,
-    tarifa_minima       NUMERIC(12, 2) NOT NULL,
-    tarifa_maxima       NUMERIC(12, 2) NOT NULL,
-    porcentaje_comision NUMERIC(5, 2)  NOT NULL,
-    activa              BOOLEAN        NOT NULL DEFAULT TRUE,
-    CONSTRAINT pk_categoria_servicio PRIMARY KEY (id),
-    CONSTRAINT uq_categoria_servicio_nombre UNIQUE (nombre),
-    CONSTRAINT ck_categoria_servicio_tarifa_minima CHECK (tarifa_minima > 0),
-    CONSTRAINT ck_categoria_servicio_rango_tarifa CHECK (tarifa_maxima >= tarifa_minima),
-    CONSTRAINT ck_categoria_servicio_porcentaje_comision CHECK (porcentaje_comision BETWEEN 0 AND 100)
+CREATE TABLE service_categories (
+    id                   UUID           NOT NULL DEFAULT gen_random_uuid(),
+    name                 VARCHAR(80)    NOT NULL,
+    min_fee              NUMERIC(12, 2) NOT NULL,
+    max_fee              NUMERIC(12, 2) NOT NULL,
+    commission_percentage NUMERIC(5, 2)  NOT NULL,
+    active               BOOLEAN        NOT NULL DEFAULT TRUE,
+    CONSTRAINT pk_service_categories PRIMARY KEY (id),
+    CONSTRAINT uq_service_categories_name UNIQUE (name),
+    CONSTRAINT ck_service_categories_min_fee CHECK (min_fee > 0),
+    CONSTRAINT ck_service_categories_fee_range CHECK (max_fee >= min_fee),
+    CONSTRAINT ck_service_categories_commission_percentage CHECK (commission_percentage BETWEEN 0 AND 100)
 );
 ```
 
@@ -86,9 +86,9 @@ CREATE TABLE servicio (
 
 | Regla protegida | Restricción | Caso de uso o RF |
 |-----------------|-------------|------------------|
-| Nombre de categoría único | `uq_categoria_servicio_nombre` | CU-11, FA-04 |
-| Rango de tarifas válido (máxima ≥ mínima) | `ck_categoria_servicio_rango_tarifa` | RF-12, CU-11 |
-| Porcentaje de comisión entre 0 y 100 | `ck_categoria_servicio_porcentaje_comision` | RF-12, CU-11 |
+| Nombre de categoría único | `uq_service_categories_name` | CU-11, FA-04 |
+| Rango de tarifas válido (máxima ≥ mínima) | `ck_service_categories_fee_range` | RF-12, CU-11 |
+| Porcentaje de comisión entre 0 y 100 | `ck_service_categories_commission_percentage` | RF-12, CU-11 |
 | Correo electrónico único | `uq_cuenta_correo` | CU-08, FA-03 |
 | Identificación única del prestador | `uq_prestador_identificacion` | CU-02 |
 | Una solicitud se contrata una sola vez | `uq_servicio_solicitud_id` | CU-04 |
@@ -103,5 +103,5 @@ CREATE TABLE servicio (
 
 Ejemplos de lo que **no** se protege en la base de datos:
 
-- **Tarifa propuesta dentro del rango (RF-15, CU-03):** que la tarifa propuesta por un prestador no sea menor que la `tarifa_minima` ni mayor que la `tarifa_maxima` de su categoría no se valida en la base de datos. La tabla `respuesta` solo guarda el monto. `ResponderSolicitudHandlerImpl` consulta la categoría, compara el rango y, si no se cumple, devuelve la variante `Result.TarifaFueraDeRango`.
+- **Tarifa propuesta dentro del rango (RF-15, CU-03):** que la tarifa propuesta por un prestador no sea menor que la `min_fee` ni mayor que la `max_fee` de su categoría no se valida en la base de datos. La tabla `respuesta` solo guarda el monto. `ResponderSolicitudHandlerImpl` consulta la categoría, compara el rango y, si no se cumple, devuelve la variante `Result.TarifaFueraDeRango`.
 - **Límite de saldo pendiente (RF-03, RF-14):** un prestador cuyo saldo pendiente supera ₡30 000 no recibe solicitudes con pago en efectivo. Calcular ese saldo exige sumar comisiones y liquidaciones de varias tablas, así que es una validación del *handler*.
