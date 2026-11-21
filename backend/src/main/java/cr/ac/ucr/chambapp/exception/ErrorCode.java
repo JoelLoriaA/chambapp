@@ -20,6 +20,12 @@ public enum ErrorCode {
     SERVICE_REQUEST_NOT_FOUND(4005, "La solicitud no existe"),
     SERVICE_REQUEST_NOT_CANCELLABLE(4006, "Solo se puede cancelar una solicitud pendiente"),
 
+    // Service tracking 4010 - 4019
+    INVALID_SERVICE_STATUS_TRANSITION(4010, "El estado no corresponde a la secuencia permitida"),
+    SERVICE_NOT_FOUND(4011, "El servicio no existe o no tiene acceso a él"),
+    SERVICE_ALREADY_COMPLETED(4012, "El servicio ya ha sido completado"),
+    SERVICE_ALREADY_CANCELLED(4013, "El servicio ya ha sido cancelado"),
+
     // Hiring 5000 - 5999
     SERVICE_REQUEST_ALREADY_HIRED(5001, "La solicitud ya tiene un prestador contratado"),
     SERVICE_REQUEST_NOT_HIREABLE(5002, "Solo se puede contratar en una solicitud pendiente"),

@@ -27,61 +27,62 @@ Backend tasks T001–T022 have **no blockers**: repositories are mocked in tests
 
 ## Phase 1: Setup — Enum, Entities, Repositories and DTOs (Jorge Paolo)
 
-- [ ] T001 [Jorge Paolo] Add to `backend/src/main/java/cr/ac/ucr/chambapp/exception/ErrorCode.java`, in a new block `// Service tracking 4010 - 4019` after the CU-04 block, keeping `;` only after the last constant:
+- [X] T001 [Jorge Paolo] Add to `backend/src/main/java/cr/ac/ucr/chambapp/exception/ErrorCode.java`, in a new block `// Service tracking 4010 - 4019` after the CU-04 block, keeping `;` only after the last constant:
   - `INVALID_SERVICE_STATUS_TRANSITION(4010, "El estado no corresponde a la secuencia permitida")`
   - `SERVICE_NOT_FOUND(4011, "El servicio no existe o no tiene acceso a él")`
   - `SERVICE_ALREADY_COMPLETED(4012, "El servicio ya ha sido completado")`
   - `SERVICE_ALREADY_CANCELLED(4013, "El servicio ya ha sido cancelado")`
   - `REQUIRED_FIELDS (1002)` is reused. Do **not** add `PAYMENT_CHARGE_FAILED`; 5002 belongs to CU-04.
-- [ ] T002 [P] [Jorge Paolo] **Modify** `persistence/model/ServiceStatus.java` (today `CONFIRMED`): add `ON_THE_WAY, IN_PROGRESS, COMPLETED, CANCELLED` and `nextAllowedStatus()` (null for `COMPLETED` and `CANCELLED`)
-- [ ] T003 [P] [Jorge Paolo] **Modify** `persistence/model/ServiceEntity.java`: add `advanceTo(ServiceStatus)`, `getUpdatedAt()`, `isProvidedBy(UUID)` and `isOwnedBy(UUID)`. Keep every existing field, constructor and getter as CU-04 wrote them
-- [ ] T004 [P] [Jorge Paolo] Create `persistence/model/ServiceStatusHistoryEntity.java` (`@Table(name = "service_status_history")`; fields, protected no-arg constructor and public constructor `(service, fromStatus, toStatus, changedBy)` as in `data-model.md`; `@PrePersist` / `@PreUpdate` timestamps; getters only) — depends on T002
-- [ ] T005 [Jorge Paolo] In `persistence/repositories/ServiceRepository.java` add only `@Lock(LockModeType.PESSIMISTIC_WRITE) Optional<ServiceEntity> findWithLockById(UUID id);` (existing list methods untouched); create `ServiceStatusHistoryRepository.java` with `findAllByServiceIdOrderByCreatedAtAsc(UUID)`; no `@Repository` — depends on T003, T004
-- [ ] T006 [P] [Jorge Paolo] Create the DTO records: `api/request/UpdateServiceStatusRequest.java` (`ServiceStatus targetStatus`, no annotations); in `api/responses/`: `UpdateServiceStatusResponse(UUID id, String requestNumber, ServiceStatus previousStatus, ServiceStatus currentStatus, OffsetDateTime updatedAt)` and `ServiceTrackingResponse(UUID id, String requestNumber, String categoryName, String provinceName, String cantonName, BigDecimal finalFee, ServiceStatus status, ServiceStatus allowedNextStatus, String clientEmail, String providerEmail, String addressDetail, OffsetDateTime createdAt, OffsetDateTime updatedAt)`
+- [X] T002 [P] [Jorge Paolo] **Modify** `persistence/model/ServiceStatus.java` (today `CONFIRMED`): add `ON_THE_WAY, IN_PROGRESS, COMPLETED, CANCELLED` and `nextAllowedStatus()` (null for `COMPLETED` and `CANCELLED`)
+- [X] T003 [P] [Jorge Paolo] **Modify** `persistence/model/ServiceEntity.java`: add `advanceTo(ServiceStatus)`, `getUpdatedAt()`, `isProvidedBy(UUID)` and `isOwnedBy(UUID)`. Keep every existing field, constructor and getter as CU-04 wrote them
+- [X] T004 [P] [Jorge Paolo] Create `persistence/model/ServiceStatusHistoryEntity.java` (`@Table(name = "service_status_history")`; fields, protected no-arg constructor and public constructor `(service, fromStatus, toStatus, changedBy)` as in `data-model.md`; `@PrePersist` / `@PreUpdate` timestamps; getters only) — depends on T002
+- [X] T005 [Jorge Paolo] In `persistence/repositories/ServiceRepository.java` add only `@Lock(LockModeType.PESSIMISTIC_WRITE) Optional<ServiceEntity> findWithLockById(UUID id);` (existing list methods untouched); create `ServiceStatusHistoryRepository.java` with `findAllByServiceIdOrderByCreatedAtAsc(UUID)`; no `@Repository` — depends on T003, T004
+- [X] T006 [P] [Jorge Paolo] Create the DTO records: `api/request/UpdateServiceStatusRequest.java` (`String targetStatus`, no annotations); in `api/responses/`: `UpdateServiceStatusResponse(UUID id, String requestNumber, String previousStatus, String currentStatus, OffsetDateTime updatedAt)` and `ServiceTrackingResponse(UUID id, String requestNumber, String categoryName, String provinceName, String cantonName, BigDecimal finalFee, String status, String allowedNextStatus, String clientEmail, String providerEmail, String addressDetail, OffsetDateTime createdAt, OffsetDateTime updatedAt)`
 
 ---
 
 ## Phase 2: Database Changesets (Jorge Paolo)
 
-- [ ] T007 [Jorge Paolo] Create `backend/src/main/resources/db/changelog/015-01-extend-service-status-check.sql`: drop `ck_services_status` and re-add it with the five states, exactly as in `data-model.md` (do not edit `014-02`)
-- [ ] T008 [Jorge Paolo] Create `015-02-create-service-status-history-table.sql` with the DDL of `data-model.md` (table, `pk_`, `uq_service_status_history_service_id_to_status`, two foreign keys, three `CHECK` constraints, `idx_service_status_history_changed_by`)
-- [ ] T009 [Jorge Paolo] Register `015-01` and `015-02` in `db.changelog-master.xml` after `014-04`, `author="jloria"` like the others (no `context`; there is no demo changeset in CU-05) — depends on T007, T008
+- [X] T007 [Jorge Paolo] Create `backend/src/main/resources/db/changelog/015-01-extend-service-status-check.sql`: drop `ck_services_status` and re-add it with the five states, exactly as in `data-model.md` (do not edit `014-02`)
+- [X] T008 [Jorge Paolo] Create `015-02-create-service-status-history-table.sql` with the DDL of `data-model.md` (table, `pk_`, `uq_service_status_history_service_id_to_status`, two foreign keys, three `CHECK` constraints, `idx_service_status_history_changed_by`)
+- [X] T009 [Jorge Paolo] Register `015-01` and `015-02` in `db.changelog-master.xml` after `014-04`, `author="jloria"` like the others (no `context`; there is no demo changeset in CU-05) — depends on T007, T008
 - [ ] T010 [Jorge Paolo] Verify the database builds from scratch with all changesets (`docker compose` + application start), and that hiring Jorge with CU-04 followed by an `UPDATE` to each state is accepted by `ck_services_status`
+  - Partial (2026-11-21): 015-01 and 015-02 applied over the existing local database (no reset), schema checked with `\d` and `pg_get_constraintdef`, and the CU-04 demo service advanced to `COMPLETED` through the API. **Not** yet verified from an empty database.
 
 ---
 
 ## Phase 3: Domain Commands, Queries and Events (Jorge Paolo)
 
-- [ ] T011 [P] [Jorge Paolo] Create `handlers/commands/services/events/ServiceCompletedEvent.java` record (`UUID serviceId, UUID requestId, UUID clientId, UUID providerId, BigDecimal finalFee`)
-- [ ] T012 [P] [Jorge Paolo] Create log-only listeners in `handlers/commands/services/events/`: `RegisterCommissionCompletedServiceListener.java` (RF-14) and `GenerateReceiptCompletedServiceListener.java` (CU-13), both `@EventListener` on `ServiceCompletedEvent`. They only log; what they stand for is deferred (commission: `@diferido-CU-16 @diferido-RF-14`; receipt: `@diferido-CU-13`, same tags as the `.feature`) and no test asserts a commission or a receipt. No card-charge listener (`@diferido-CU-16`)
-- [ ] T013 [US1, US2, US3, US4] [Jorge Paolo] Create `handlers/commands/services/UpdateServiceStatusHandler.java` with `Command(UUID providerId, UUID serviceId, ServiceStatus targetStatus)` and sealed `Result` (`Updated`, `MissingField`, `ServiceNotFound`, `InvalidStatusTransition`, `ServiceAlreadyCompleted`, `ServiceCancelled`)
-- [ ] T014 [US1, US2, US3, US4] [Jorge Paolo] Implement `handlers/commands/services/impl/UpdateServiceStatusHandlerImpl.java` (`@Component`, `@Transactional`): order and rules exactly as in `data-model.md` (missing target, `findWithLockById` + `isProvidedBy`, completed / cancelled, sequence check, then `advanceTo`, save the `ServiceStatusHistoryEntity` and publish `ServiceCompletedEvent` on `COMPLETED`); a rejected call writes no history and publishes nothing
-- [ ] T015 [US1, US2, US5] [Jorge Paolo] Create `handlers/queries/services/GetServiceTrackingQuery.java` with `Query(UUID accountId, UUID serviceId)`, sealed `Result` (`Found`, `ServiceNotFound`) and `ServiceTrackingDetails`
-- [ ] T016 [US1, US2, US5] [Jorge Paolo] Implement `handlers/queries/services/impl/GetServiceTrackingQueryImpl.java` (`@Component`, `@Transactional(readOnly = true)`): find the service, accept only `provider_id` or `client_id`, read the e-mails with `UserAccountRepository.findAllById`, fill `clientEmail` and `addressDetail` only for the provider, `providerEmail` always; return `ServiceNotFound` for strangers
+- [X] T011 [P] [Jorge Paolo] Create `handlers/commands/services/events/ServiceCompletedEvent.java` record (`UUID serviceId, UUID requestId, UUID clientId, UUID providerId, BigDecimal finalFee`)
+- [X] T012 [P] [Jorge Paolo] Create log-only listeners in `handlers/commands/services/events/`: `RegisterCommissionCompletedServiceListener.java` (RF-14) and `GenerateReceiptCompletedServiceListener.java` (CU-13), both `@EventListener` on `ServiceCompletedEvent`. They only log; what they stand for is deferred (commission: `@diferido-CU-16 @diferido-RF-14`; receipt: `@diferido-CU-13`, same tags as the `.feature`) and no test asserts a commission or a receipt. No card-charge listener (`@diferido-CU-16`)
+- [X] T013 [US1, US2, US3, US4] [Jorge Paolo] Create `handlers/commands/services/UpdateServiceStatusHandler.java` with `Command(UUID providerId, UUID serviceId, String targetStatus)` (status as `String` outside `impl`, see `data-model.md`) and sealed `Result` (`Updated`, `MissingField`, `ServiceNotFound`, `InvalidStatusTransition`, `ServiceAlreadyCompleted`, `ServiceCancelled`)
+- [X] T014 [US1, US2, US3, US4] [Jorge Paolo] Implement `handlers/commands/services/impl/UpdateServiceStatusHandlerImpl.java` (`@Component`, `@Transactional`): order and rules exactly as in `data-model.md` (missing target, `findWithLockById` + `isProvidedBy`, completed / cancelled, sequence check, then `advanceTo`, save the `ServiceStatusHistoryEntity` and publish `ServiceCompletedEvent` on `COMPLETED`); a rejected call writes no history and publishes nothing
+- [X] T015 [US1, US2, US5] [Jorge Paolo] Create `handlers/queries/services/GetServiceTrackingQuery.java` with `Query(UUID accountId, UUID serviceId)`, sealed `Result` (`Found`, `ServiceNotFound`) and `ServiceTrackingDetails`
+- [X] T016 [US1, US2, US5] [Jorge Paolo] Implement `handlers/queries/services/impl/GetServiceTrackingQueryImpl.java` (`@Component`, `@Transactional(readOnly = true)`): find the service, accept only `provider_id` or `client_id`, read the e-mails with `UserAccountRepository.findAllById`, fill `clientEmail` and `addressDetail` only for the provider, `providerEmail` always; return `ServiceNotFound` for strangers
 
 ---
 
 ## Phase 4: API Controllers (Jorge Paolo)
 
-- [ ] T017 [US1, US2, US3, US4] [Jorge Paolo] Create `api/controllers/UpdateServiceStatusController.java`: `@RequestMapping("/api/private/service-provider/services")`, `PATCH /{id}/status`; account id from `SessionContextHolder.getSession().id()`; map every `Result` exhaustively to `200` or `400` with `ErrorResponse` per the table in `data-model.md` (4010 carries `allowedNextStatus` in `params`; `MissingField` uses `REQUIRED_FIELDS`)
-- [ ] T018 [US1, US5] [Jorge Paolo] Create `api/controllers/ProviderServiceTrackingQueriesController.java`: `GET /api/private/service-provider/services/{id}/tracking` → `ServiceTrackingResponse` or `400` 4011
-- [ ] T019 [US2, US5] [Jorge Paolo] Create `api/controllers/ClientServiceTrackingQueriesController.java`: `GET /api/private/client/services/{id}/tracking` → `ServiceTrackingResponse` or `400` 4011. Existing CU-04 controllers are not edited
+- [X] T017 [US1, US2, US3, US4] [Jorge Paolo] Create `api/controllers/UpdateServiceStatusController.java`: `@RequestMapping("/api/private/service-provider/services")`, `PATCH /{id}/status`; account id from `SessionContextHolder.getSession().id()`; map every `Result` exhaustively to `200` or `400` with `ErrorResponse` per the table in `data-model.md` (4010 carries `allowedNextStatus` in `params`; `MissingField` uses `REQUIRED_FIELDS`)
+- [X] T018 [US1, US5] [Jorge Paolo] Create `api/controllers/ProviderServiceTrackingQueriesController.java`: `GET /api/private/service-provider/services/{id}/tracking` → `ServiceTrackingResponse` or `400` 4011
+- [X] T019 [US2, US5] [Jorge Paolo] Create `api/controllers/ClientServiceTrackingQueriesController.java`: `GET /api/private/client/services/{id}/tracking` → `ServiceTrackingResponse` or `400` 4011. Existing CU-04 controllers are not edited
 
 ---
 
 ## Phase 5: Backend Unit Tests (Jorge Paolo)
 
-- [ ] T020 [US1, US2] [Jorge Paolo] Create `backend/src/test/java/cr/ac/ucr/chambapp/tests/handlers/commands/services/UpdateServiceStatusHandlerTests.java`:
+- [X] T020 [US1, US2] [Jorge Paolo] Create `backend/src/test/java/cr/ac/ucr/chambapp/tests/handlers/commands/services/UpdateServiceStatusHandlerTests.java`:
   - Confirmado → En camino and En camino → En ejecución return `Updated`, change the status and save one history row with the previous status, the new status and `changedBy = providerId`
-- [ ] T021 [US3] [Jorge Paolo] Add to the same file: En ejecución → Completado returns `Updated`, publishes exactly one `ServiceCompletedEvent` and saves the history row; the other transitions publish nothing
-- [ ] T022 [US4] [Jorge Paolo] Add FA-01 tests to the same file (each also verifies that nothing is saved to history and nothing is published):
+- [X] T021 [US3] [Jorge Paolo] Add to the same file: En ejecución → Completado returns `Updated`, publishes exactly one `ServiceCompletedEvent` and saves the history row; the other transitions publish nothing
+- [X] T022 [US4] [Jorge Paolo] Add FA-01 tests to the same file (each also verifies that nothing is saved to history and nothing is published):
   - Confirmado → Completado returns `InvalidStatusTransition` with allowed next = `ON_THE_WAY`
   - En camino → Completado returns `InvalidStatusTransition` with allowed next = `IN_PROGRESS`
   - Reverse transition (En camino → Confirmado) returns `InvalidStatusTransition`
   - `COMPLETED` service returns `ServiceAlreadyCompleted`; `CANCELLED` service returns `ServiceCancelled`
   - Service of another provider, and unknown id, return `ServiceNotFound`
   - Null `targetStatus` returns `MissingField("targetStatus")`
-- [ ] T023 [US1, US2, US5] [Jorge Paolo] Create `backend/src/test/java/cr/ac/ucr/chambapp/tests/handlers/queries/services/GetServiceTrackingQueryTests.java`:
+- [X] T023 [US1, US2, US5] [Jorge Paolo] Create `backend/src/test/java/cr/ac/ucr/chambapp/tests/handlers/queries/services/GetServiceTrackingQueryTests.java`:
   - Provider sees the client e-mail and the exact address
   - Client sees the provider e-mail and no `clientEmail` / `addressDetail`
   - Third-party account and unknown id get `ServiceNotFound`
@@ -91,7 +92,7 @@ Backend tasks T001–T022 have **no blockers**: repositories are mocked in tests
 
 ## Phase 6: Backend Verification (Jorge Paolo)
 
-- [ ] T024 [Jorge Paolo] Run `.\gradlew.bat build` from `backend/`: all tests, Checkstyle and ArchUnit pass with zero warnings and zero errors. Re-run the existing CU-04 tests (`HireProviderHandlerTests`, `GetClientServicesQueryTests`, `GetProviderServicesQueryTests`) to confirm the enum and entity changes did not break them
+- [X] T024 [Jorge Paolo] Run `.\gradlew.bat build` from `backend/`: all tests, Checkstyle and ArchUnit pass with zero warnings and zero errors. Re-run the existing CU-04 tests (`HireProviderHandlerTests`, `GetClientServicesQueryTests`, `GetProviderServicesQueryTests`) to confirm the enum and entity changes did not break them
 
 ---
 

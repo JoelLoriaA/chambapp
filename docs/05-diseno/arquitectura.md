@@ -93,7 +93,7 @@ Los nombres dicen lo que cada componente hace. Se evitó a propósito un "Gestor
 
 ### Asignación en el código
 
-Cada componente es una carpeta dentro de `handlers/commands` o `handlers/queries`. Por ejemplo, `handlers/commands/requests/` contiene el CU-01 y `handlers/commands/tracking/` contiene el CU-05 y el CU-15. Los lineamientos del backend tienen la tabla completa de componentes y carpetas.
+Cada componente es una carpeta dentro de `handlers/commands` o `handlers/queries`. Por ejemplo, `handlers/commands/requests/` contiene el CU-01 y `handlers/commands/services/` contiene el CU-04, el CU-05 y el CU-15. Los lineamientos del backend tienen la tabla completa de componentes y carpetas.
 
 ### Vista lógica y acoplamiento
 

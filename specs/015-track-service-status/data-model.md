@@ -135,6 +135,15 @@ For the handler a lock is taken to avoid two simultaneous transitions: `@Lock(PE
 
 ---
 
+## Status as `String` outside `impl` (ArchUnit)
+
+The status travels as a `String` (the enum constant name, e.g. `"ON_THE_WAY"`) in every Command, Result, query details record and API DTO. Two ArchUnit rules force it:
+
+- `VALIDATE_HANDLER_CONTRACTS_WITHOUT_ENTITIES`: handler contracts (everything in `handlers.commands..` / `handlers.queries..` outside `impl`) must not depend on `persistence`, where `ServiceStatus` lives.
+- The layered rule: `persistence` may only be used by `handlers`, `security` and tests, so `api.request` / `api.responses` cannot use the enum either.
+
+The enum `ServiceStatus` is used **only** in the `impl` classes (`UpdateServiceStatusHandlerImpl`, `GetServiceTrackingQueryImpl`) and in the entities. The handler converts the incoming text with `ServiceStatus.values()` and returns `status.name()`. CU-04 already did the same (`Hired.status` is a `String`).
+
 ## Command Contract: `UpdateServiceStatusHandler`
 
 Package: `cr.ac.ucr.chambapp.handlers.commands.services` (next to `HireProviderHandler`)
@@ -144,14 +153,14 @@ public interface UpdateServiceStatusHandler {
 
     Result handle(Command command);
 
-    record Command(UUID providerId, UUID serviceId, ServiceStatus targetStatus) {}
+    record Command(UUID providerId, UUID serviceId, String targetStatus) {}
 
     sealed interface Result {
-        record Updated(UUID id, String requestNumber, ServiceStatus previousStatus,
-                       ServiceStatus currentStatus, OffsetDateTime updatedAt) implements Result {}
+        record Updated(UUID id, String requestNumber, String previousStatus,
+                       String currentStatus, OffsetDateTime updatedAt) implements Result {}
         record MissingField(String field) implements Result {}
         record ServiceNotFound() implements Result {}
-        record InvalidStatusTransition(ServiceStatus currentStatus, ServiceStatus allowedNextStatus) implements Result {}
+        record InvalidStatusTransition(String currentStatus, String allowedNextStatus) implements Result {}
         record ServiceAlreadyCompleted() implements Result {}
         record ServiceCancelled() implements Result {}
     }
@@ -159,11 +168,11 @@ public interface UpdateServiceStatusHandler {
 ```
 
 **Handler business logic** (first failure wins, nothing is saved):
-1. `targetStatus` null → `MissingField("targetStatus")` (same style as CU-04; `REQUIRED_FIELDS` 1002).
+1. `targetStatus` null or blank → `MissingField("targetStatus")` (same style as CU-04; `REQUIRED_FIELDS` 1002).
 2. `findWithLockById(serviceId)` empty, or `!service.isProvidedBy(providerId)` → `ServiceNotFound`.
 3. Status `COMPLETED` → `ServiceAlreadyCompleted`; `CANCELLED` → `ServiceCancelled`.
-4. `targetStatus != status.nextAllowedStatus()` → `InvalidStatusTransition(status, status.nextAllowedStatus())`.
-5. In one transaction: `previous = status`; `service.advanceTo(target)`; save `new ServiceStatusHistoryEntity(service, previous, target, providerId)`.
+4. `targetStatus` is not the name of `status.nextAllowedStatus()` → `InvalidStatusTransition(status.name(), status.nextAllowedStatus().name())`. A text that is not a `ServiceStatus` at all (e.g. `"FINISHED"`) falls here too.
+5. In one transaction: `previous = status`; `service.advanceTo(target)`; `serviceRepository.saveAndFlush(service)` (so `@PreUpdate` sets the new `updatedAt` before it is returned); save `new ServiceStatusHistoryEntity(service, previous, target, providerId)`.
 6. If `target == COMPLETED`, publish `ServiceCompletedEvent` with `ApplicationEventPublisher` (listeners run in the same transaction; a failing listener rolls everything back, FR-010).
 7. Return `Updated`.
 
@@ -190,8 +199,8 @@ public interface GetServiceTrackingQuery {
             String provinceName,
             String cantonName,
             BigDecimal finalFee,
-            ServiceStatus status,
-            ServiceStatus allowedNextStatus,
+            String status,
+            String allowedNextStatus,        // null when COMPLETED or CANCELLED
             String clientEmail,
             String providerEmail,
             String addressDetail,
@@ -203,7 +212,9 @@ public interface GetServiceTrackingQuery {
 
 **Query logic**: find by `serviceId`; if absent or `accountId` is neither `service.getProviderId()` nor `service.getClientId()` → `ServiceNotFound` (RS-03, also for a stranger's service). The contact data is what CU-04 already exposes: `clientEmail` and `addressDetail` are filled only when `accountId` is the provider (RS-02: a client never gets the exact address of anyone else; it is their own, so it is simply not needed); `providerEmail` is always filled. Emails come from `UserAccountRepository.findAllById`; province, canton and category come from `service.getRequest()`.
 
-`allowedNextStatus` is `status.nextAllowedStatus()` (null when `COMPLETED` / `CANCELLED`).
+`allowedNextStatus` is `status.nextAllowedStatus().name()` (null when `COMPLETED` / `CANCELLED`).
+
+**API DTOs** (`api.request` / `api.responses`) carry the status as `String` too: `UpdateServiceStatusRequest(String targetStatus)`, `UpdateServiceStatusResponse(..., String previousStatus, String currentStatus, ...)` and `ServiceTrackingResponse(..., String status, String allowedNextStatus, ...)`. The JSON is the same as with the enum (`"ON_THE_WAY"`), so the frontend types below do not change.
 The status history is stored but **not** returned by this query (no screen of CU-05 shows it; CU-12 / CU-15 will read it with `findAllByServiceIdOrderByCreatedAtAsc`).
 Phone and name are not returned: they do not exist yet (CU-04 FR-017); no placeholder fields.
 

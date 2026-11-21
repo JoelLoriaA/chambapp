@@ -40,8 +40,7 @@ cr.ac.ucr.chambapp
 | Catálogo de categorías | `commands/categories`, `queries/categories` | CU-11 |
 | Publicación de solicitudes | `commands/requests`, `queries/requests` | CU-01 |
 | Respuesta a solicitudes | `commands/replies`, `queries/replies` | CU-03 |
-| Contratación | `commands/hiring` | CU-04 |
-| Seguimiento del servicio | `commands/tracking`, `queries/tracking` | CU-05, CU-15 |
+| Contratación y seguimiento del servicio | `commands/services`, `queries/services` | CU-04, CU-05, CU-15 |
 | Calificación | `commands/ratings` | CU-06 |
 | Historial y comprobantes | `queries/history` | CU-12, CU-13 |
 | Pagos | `commands/payments` | CU-16 |
@@ -307,24 +306,24 @@ El único `switch` sobre el método de pago queda en la fábrica, y es exhaustiv
 
 ### Observer: reaccionar cuando un servicio se completa (CU-05)
 
-**Problema:** al completarse un servicio hay que cobrar la tarjeta (CU-16), registrar la comisión (RF-14) y generar el comprobante (CU-13). Si `CompleteServiceHandlerImpl` llamara a los tres, el componente Seguimiento dependería de Pagos, Comisiones e Historial (ver el análisis de acoplamiento en la [arquitectura](arquitectura.md#decisión-el-seguimiento-no-debe-saber-demasiado)).
+**Problema:** al completarse un servicio hay que cobrar la tarjeta (CU-16), registrar la comisión (RF-14) y generar el comprobante (CU-13). Si `UpdateServiceStatusHandlerImpl` llamara a los tres, el componente Seguimiento dependería de Pagos, Comisiones e Historial (ver el análisis de acoplamiento en la [arquitectura](arquitectura.md#decisión-el-seguimiento-no-debe-saber-demasiado)).
 
-**Solución:** el *handler* publica un evento y cada componente interesado lo escucha por su cuenta.
+**Solución:** el *handler* publica un evento y cada componente interesado lo escucha por su cuenta. El evento y sus suscriptores viven en `handlers/commands/services/events/`.
 
 ```java
-public record ServiceCompletedEvent(UUID serviceId, UUID serviceProviderId, BigDecimal finalFee,
-                                     PaymentMethod paymentMethod) {
+public record ServiceCompletedEvent(UUID serviceId, UUID requestId, UUID clientId, UUID providerId,
+                                    BigDecimal finalFee) {
 }
 ```
 
 | Suscriptor | Componente | Reacción |
 |------------|------------|----------|
-| `ChargeCompletedService` | Pagos | Cobra la tarifa final y libera el resto de la reserva (CU-16) |
-| `RecordCommissionOnServiceCompleted` | Comisiones | Usa la fábrica y la estrategia de comisión (RF-14) |
-| `GenerateReceiptOnServiceCompleted` | Historial y comprobantes | Genera el comprobante (CU-13) |
+| `RegisterCommissionCompletedServiceListener` | Comisiones | Usa la fábrica y la estrategia de comisión (RF-14). Hoy es un *stub* que solo registra en bitácora |
+| `GenerateReceiptCompletedServiceListener` | Historial y comprobantes | Genera el comprobante (CU-13). Hoy es un *stub* que solo registra en bitácora |
+| Suscriptor de cobro (pendiente, CU-16) | Pagos | Cobrará la tarifa final y liberará el resto de la reserva cuando exista el pago con tarjeta; entonces el evento sumará el método de pago |
 
 - El evento se publica con `ApplicationEventPublisher` de Spring y se escucha con `@EventListener`. Los suscriptores corren dentro de la misma transacción, así que si el cobro falla, la `BusinessException` revierte también el cambio de estado.
-- Cada suscriptor se nombra con la reacción que produce, para que buscar "ServiceCompleted" muestre todo lo que pasa al completar un servicio.
+- Cada suscriptor se nombra con la reacción que produce y el sufijo `CompletedServiceListener`, para que buscar "CompletedService" muestre todo lo que pasa al completar un servicio.
 
 ### Builder: crear objetos con muchos datos en un estado válido
 
