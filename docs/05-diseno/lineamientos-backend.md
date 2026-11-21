@@ -14,7 +14,7 @@ cr.ac.ucr.chambapp
 │   ├── controllers          # <<boundary>> @RestController
 │   ├── request              # DTO de entrada
 │   ├── responses            # DTO de salida, incluido ErrorResponse
-│   └── tareas               # <<boundary>> del actor Tiempo (@Scheduled)
+│   └── tasks                # <<boundary>> del actor Tiempo (@Scheduled)
 ├── handlers                 # <<control>> un caso de uso por interfaz
 │   ├── commands
 │   │   └── <componente>/    # interfaces de comandos
@@ -33,20 +33,20 @@ cr.ac.ucr.chambapp
 
 | Componente lógico | Carpeta en `handlers` | Casos de uso |
 |-------------------|-----------------------|--------------|
-| Acceso | `commands/acceso` | CU-09 |
-| Registro de clientes | `commands/clientes` | CU-08 |
-| Perfiles de prestador | `commands/prestadores` | CU-02, CU-14 |
-| Verificación de prestadores | `commands/verificacion`, `queries/verificacion` | CU-10 |
-| Catálogo de categorías | `commands/categorias`, `queries/categorias` | CU-11 |
-| Publicación de solicitudes | `commands/solicitudes` | CU-01 |
-| Respuesta a solicitudes | `commands/respuestas`, `queries/respuestas` | CU-03 |
-| Contratación | `commands/contratacion` | CU-04 |
-| Seguimiento del servicio | `commands/seguimiento`, `queries/seguimiento` | CU-05, CU-15 |
-| Calificación | `commands/calificaciones` | CU-06 |
-| Historial y comprobantes | `queries/historial` | CU-12, CU-13 |
-| Pagos | `commands/pagos` | CU-16 |
-| Comisiones | `commands/comisiones`, `queries/comisiones` | CU-07 |
-| Liquidación semanal | `commands/liquidaciones`, `queries/liquidaciones` | CU-17 |
+| Acceso | `commands/access` | CU-09 |
+| Registro de clientes | `commands/clients` | CU-08 |
+| Perfiles de prestador | `commands/serviceproviders` | CU-02, CU-14 |
+| Verificación de prestadores | `commands/verification`, `queries/verification` | CU-10 |
+| Catálogo de categorías | `commands/categories`, `queries/categories` | CU-11 |
+| Publicación de solicitudes | `commands/requests`, `queries/requests` | CU-01 |
+| Respuesta a solicitudes | `commands/replies`, `queries/replies` | CU-03 |
+| Contratación | `commands/hiring` | CU-04 |
+| Seguimiento del servicio | `commands/tracking`, `queries/tracking` | CU-05, CU-15 |
+| Calificación | `commands/ratings` | CU-06 |
+| Historial y comprobantes | `queries/history` | CU-12, CU-13 |
+| Pagos | `commands/payments` | CU-16 |
+| Comisiones | `commands/commissions`, `queries/commissions` | CU-07 |
+| Liquidación semanal | `commands/settlements`, `queries/settlements` | CU-17 |
 
 **Justificación:** la capa arriba es la arquitectura de referencia del curso, y la verifica ArchUnit. El componente debajo responde a la idea de que la carpeta es arquitectura: al abrir `handlers/commands/` se ve qué hace ChambApp, y el issue de un caso de uso cae en una sola carpeta de componente.
 
@@ -55,7 +55,7 @@ cr.ac.ucr.chambapp
 ## 2. Controladores (`<<boundary>>`)
 
 **Hacen:**
-- Recibir un DTO de `api.request`, validado con Bean Validation (`@Valid`), y como máximo un identificador UUID de la ruta **(ArchUnit)**.
+- Recibir un DTO de `api.request` **sin Bean Validation** (sin `@Valid`) y, como máximo, un identificador UUID de la ruta **(ArchUnit)**. La validación se hace en el *handler* (sección 3).
 - Tomar al usuario actual de `SessionContextHolder.getSession()`, nunca del cuerpo de la petición.
 - Armar el `Command` o `Query` y llamar al *handler* **por su interfaz**.
 - Traducir cada variante del `Result` a HTTP con un `switch` exhaustivo, y devolver un DTO de `api.responses` o un `ResponseEntity` **(ArchUnit)**.
@@ -68,33 +68,35 @@ cr.ac.ucr.chambapp
 
 **Organización:** un controlador por comando y un controlador de consultas por recurso, como en el proyecto base (`RegisterUserController`, `UserQueriesController`).
 
+**Referencia real:** `HealthController` (`GET /api/public/health`) es el controlador más pequeño que cumple todas las reglas: recibe `GetHealthQuery` por constructor, llama a `query()` y traduce el `Result` con un `switch` exhaustivo sin `default`.
+
 **Ejemplo (CU-03, Responder a solicitud disponible):** el controlador no sabe que la tarifa debe estar dentro del rango de la categoría. Solo traduce los resultados que el *handler* le devuelve.
 
 ```java
 @RestController
-@RequestMapping("/api/private/prestador/solicitudes")
-public class ResponderSolicitudController {
+@RequestMapping("/api/private/service-provider/service-requests")
+public class RespondToServiceRequestController {
 
-    private final ResponderSolicitudHandler handler;
+    private final RespondToServiceRequestHandler handler;
 
-    public ResponderSolicitudController(ResponderSolicitudHandler handler) {
+    public RespondToServiceRequestController(RespondToServiceRequestHandler handler) {
         this.handler = handler;
     }
 
-    @PostMapping("/{solicitudId}/respuestas")
-    public ResponseEntity<?> responder(@PathVariable UUID solicitudId,
-                                       @Valid @RequestBody ResponderSolicitudRequest request) {
+    @PostMapping("/{requestId}/replies")
+    public ResponseEntity<?> respond(@PathVariable UUID requestId,
+                                       @RequestBody RespondToServiceRequestRequest request) {
         var session = SessionContextHolder.getSession();
-        var result = handler.handle(new ResponderSolicitudHandler.Command(
-                session.id(), solicitudId, request.tarifaPropuesta()));
+        var result = handler.handle(new RespondToServiceRequestHandler.Command(
+                session.id(), requestId, request.proposedFee()));
         return switch (result) {
-            case ResponderSolicitudHandler.Result.Registrada registrada ->
-                    ResponseEntity.ok(new RespuestaResponse(registrada.respuestaId()));
-            case ResponderSolicitudHandler.Result.TarifaFueraDeRango fuera ->
-                    ResponseEntity.badRequest().body(ErrorResponse.of(ErrorCode.TARIFA_FUERA_DE_RANGO,
-                            session.correlationId(), fuera.minima().toString(), fuera.maxima().toString()));
-            case ResponderSolicitudHandler.Result.SolicitudNoDisponible ignored ->
-                    ResponseEntity.badRequest().body(ErrorResponse.of(ErrorCode.SOLICITUD_NO_DISPONIBLE,
+            case RespondToServiceRequestHandler.Result.Registered registered ->
+                    ResponseEntity.ok(new ReplyResponse(registered.replyId()));
+            case RespondToServiceRequestHandler.Result.FeeOutOfRange outOfRange ->
+                    ResponseEntity.badRequest().body(ErrorResponse.of(ErrorCode.FEE_OUT_OF_RANGE,
+                            session.correlationId(), outOfRange.min().toString(), outOfRange.max().toString()));
+            case RespondToServiceRequestHandler.Result.ServiceRequestUnavailable ignored ->
+                    ResponseEntity.badRequest().body(ErrorResponse.of(ErrorCode.SERVICE_REQUEST_UNAVAILABLE,
                             session.correlationId()));
         };
     }
@@ -107,16 +109,16 @@ public class ResponderSolicitudController {
 |-----------|--------|--------|
 | Resultado exitoso | `200 OK` | DTO de `api.responses` |
 | Resultado esperado de un flujo alternativo | `400 Bad Request` | `ErrorResponse` con su `ErrorCode` |
-| Sin token o con token inválido en `/api/private/**` | `401 Unauthorized` | `ErrorResponse` con `NO_AUTORIZADO` |
+| Sin token o con token inválido en `/api/private/**` | `401 Unauthorized` | `ErrorResponse` con `UNAUTHORIZED` |
 | Rol que no corresponde a la ruta (RS-03, punto 2) | `403 Forbidden` | Vacío |
 | `BusinessException` que revirtió una operación | `500 Internal Server Error` | `ErrorResponse` con su `ErrorCode` |
 
-**Frontera del actor Tiempo:** el CU-17 lo inicia el cierre semanal. Su *boundary* es una clase con `@Scheduled` en `api.tareas`, que cumple las mismas reglas que un controlador: no tiene lógica y llama a un solo *handler*.
+**Frontera del actor Tiempo:** el CU-17 lo inicia el cierre semanal. Su *boundary* es una clase con `@Scheduled` en `api.tasks`, que cumple las mismas reglas que un controlador: no tiene lógica y llama a un solo *handler*.
 
 ```java
 @Scheduled(cron = "0 0 4 * * MON", zone = "America/Costa_Rica")
-public void cerrarSemana() {
-    liquidarGananciasHandler.handle(new LiquidarGananciasHandler.Command(LocalDate.now()));
+public void closeWeek() {
+    settleEarningsHandler.handle(new SettleEarningsHandler.Command(LocalDate.now()));
 }
 ```
 
@@ -133,7 +135,11 @@ public void cerrarSemana() {
 - La interfaz y su `Command`, `Query` y `Result` no pueden usar clases de `persistence` **(ArchUnit)**. Las entidades nunca salen del método `handle`: se convierten explícitamente en las variantes del `Result`.
 - Las dependencias se inyectan por constructor.
 
-**Justificación:** un servicio por entidad, como un `SolicitudService` con los CU-01, CU-03, CU-04, CU-05 y CU-15, tendría cinco razones para cambiar (cohesión baja) y obligaría a todos sus consumidores a depender de métodos que no usan (incumple la segregación de interfaces). Con una interfaz por caso de uso, cada contrato tiene un solo método y el issue `CU-04` lleva directamente a `ContratarPrestadorHandler`.
+**Justificación:** un servicio por entidad, como un `ServiceRequestService` con los CU-01, CU-03, CU-04, CU-05 y CU-15, tendría cinco razones para cambiar (cohesión baja) y obligaría a todos sus consumidores a depender de métodos que no usan (incumple la segregación de interfaces). Con una interfaz por caso de uso, cada contrato tiene un solo método y el issue `CU-04` lleva directamente a `HireServiceProviderHandler`.
+
+**Validaciones:** se hacen en el *handler* y se devuelven como variantes del `Result` (por ejemplo `InvalidFields` → `REQUIRED_FIELDS`). No se usa Bean Validation (`@Valid`, `@NotBlank`, etc.) en los `Request` ni en los controladores (decisión 6 del issue #34 y principio II de la constitución del proyecto).
+
+**Referencia real:** `GetHealthQuery` declara su único `Result` (`Available`) dentro de la interfaz, y `GetHealthQueryImpl` vive en `handlers.queries.health.impl`.
 
 **Transacciones:** se delimitan con `@Transactional` en el método `handle` de la implementación, y con `@Transactional(readOnly = true)` en el método `query` de las consultas.
 
@@ -141,26 +147,26 @@ public void cerrarSemana() {
 
 ```java
 @Component
-public class ContratarPrestadorHandlerImpl implements ContratarPrestadorHandler {
+public class HireServiceProviderHandlerImpl implements HireServiceProviderHandler {
 
-    private final SolicitudRepository solicitudRepository;
+    private final ServiceRequestRepository serviceRequestRepository;
 
-    public ContratarPrestadorHandlerImpl(SolicitudRepository solicitudRepository) {
-        this.solicitudRepository = solicitudRepository;
+    public HireServiceProviderHandlerImpl(ServiceRequestRepository serviceRequestRepository) {
+        this.serviceRequestRepository = serviceRequestRepository;
     }
 
     @Override
     @Transactional
     public Result handle(Command command) {
-        var solicitud = solicitudRepository.findByIdAndClienteId(command.solicitudId(), command.clienteId());
-        if (solicitud.isEmpty()) {
-            return new Result.SolicitudNoEncontrada();
+        var serviceRequest = serviceRequestRepository.findByIdAndClientId(command.serviceRequestId(), command.clientId());
+        if (serviceRequest.isEmpty()) {
+            return new Result.ServiceRequestNotFound();
         }
-        if (!solicitud.get().estaPendiente()) {
-            return new Result.SolicitudYaContratada();
+        if (!serviceRequest.get().isPending()) {
+            return new Result.ServiceRequestAlreadyHired();
         }
-        solicitud.get().contratar(command.respuestaId());
-        return new Result.Contratada(solicitud.get().getId(), command.respuestaId());
+        serviceRequest.get().hire(command.replyId());
+        return new Result.Hired(serviceRequest.get().getId(), command.replyId());
     }
 }
 ```
@@ -169,14 +175,16 @@ public class ContratarPrestadorHandlerImpl implements ContratarPrestadorHandler 
 
 ### Entidades
 
-- Una entidad por tabla en `persistence.model`, con el sufijo `Entity`: `SolicitudEntity`, `CategoriaServicioEntity`.
+- Una entidad por tabla en `persistence.model`, con el sufijo `Entity`. La tabla va en plural y los nombres de tablas y columnas están en inglés (`ServiceCategoryEntity` → `service_categories`, con columnas como `min_fee` y `commission_percentage`): `ServiceRequestEntity`, `ServiceCategoryEntity`.
 - **Identificador UUID** con `@GeneratedValue(strategy = GenerationType.UUID)`.
 - Los estados son `enum` guardados como texto (`@Enumerated(EnumType.STRING)`).
 - Los montos se manejan como `BigDecimal`.
 - Constructor `protected` sin argumentos para JPA, y un constructor público o un *builder* (ver [Builder](#builder-crear-objetos-con-muchos-datos-en-un-estado-válido)) que deja la entidad en un estado válido.
 - Las reglas que solo dependen del estado de la entidad viven en la entidad, en métodos que nombran la acción del caso de uso, en lugar de *setters* públicos.
 
-**Ejemplo (CU-10, Verificar prestador):** RF-11 indica que solo se aprueban o rechazan perfiles en estado "Pendiente de verificación". `PrestadorEntity` expone `estaPendienteDeVerificacion()`, `aprobar()` y `rechazar(motivo)`. Así, `VerificarPrestadorHandlerImpl` devuelve `Result.PerfilYaVerificado` sin conocer el detalle de los estados.
+**Ejemplo (CU-10, Verificar prestador):** RF-11 indica que solo se aprueban o rechazan perfiles en estado "Pendiente de verificación". `ServiceProviderEntity` expone `isPendingVerification()`, `approve()` y `reject(reason)`. Así, `VerifyServiceProviderHandlerImpl` devuelve `Result.ProfileAlreadyVerified` sin conocer el detalle de los estados.
+
+**Referencia real:** `ServiceCategoryEntity` tiene identificador UUID, constructor `protected` sin argumentos para JPA, un constructor público que deja `active = true` y solo *getters*.
 
 ### Repositorios
 
@@ -187,17 +195,17 @@ public class ContratarPrestadorHandlerImpl implements ContratarPrestadorHandler 
 **Ejemplo (configuración inicial y CU-01):**
 
 ```java
-public interface CategoriaServicioRepository extends JpaRepository<CategoriaServicioEntity, UUID> {
+public interface ServiceCategoryRepository extends JpaRepository<ServiceCategoryEntity, UUID> {
 
-    long countByActivaTrue();
+    long countByActiveTrue();
 
-    Optional<CategoriaServicioEntity> findByIdAndActivaTrue(UUID id);
+    Optional<ServiceCategoryEntity> findByIdAndActiveTrue(UUID id);
 }
 ```
 
 ### Migraciones
 
-- Cada cambio de esquema es un **nuevo** *changeset* de Liquibase registrado en `db.changelog-master.xml`, con su archivo SQL numerado (`003-crear-tabla-solicitud.sql`).
+- Cada cambio de esquema es un **nuevo** *changeset* de Liquibase registrado en `db.changelog-master.xml`, con su archivo SQL numerado (`004-create-service-requests-table.sql`).
 - Un *changeset* que ya se aplicó nunca se edita.
 - Las convenciones de nombres de tablas y restricciones están en los [lineamientos de base de datos](lineamientos-base-de-datos.md).
 
@@ -205,14 +213,14 @@ public interface CategoriaServicioRepository extends JpaRepository<CategoriaServ
 
 | Objeto | Dónde vive | Cruza |
 |--------|------------|-------|
-| `...Request` (`record`, con Bean Validation) | `api.request` | Frontend → controlador |
+| `...Request` (`record`, sin Bean Validation) | `api.request` | Frontend → controlador |
 | `Command` / `Query` (`record`) | Dentro de la interfaz del *handler* | Controlador → *handler* |
 | `Result` (`sealed interface` con `record`) | Dentro de la interfaz del *handler* | *Handler* → controlador |
 | `...Response` (`record`) y `ErrorResponse` | `api.responses` | Controlador → frontend |
 | `...Entity` | `persistence.model` | Nunca sale de `handlers` |
 
 **Por qué las entidades no se exponen:**
-1. **Privacidad (RS-02):** en el CU-03, el prestador ve una solicitud pendiente sin el teléfono ni la ubicación exacta del cliente. `SolicitudDisponibleResponse` simplemente no tiene esos campos. Si se devolviera `SolicitudEntity`, bastaría un descuido para exponerlos.
+1. **Privacidad (RS-02):** en el CU-03, el prestador ve una solicitud pendiente sin el teléfono ni la ubicación exacta del cliente. `AvailableServiceRequestResponse` simplemente no tiene esos campos. Si se devolviera `ServiceRequestEntity`, bastaría un descuido para exponerlos.
 2. **Seguridad (RS-03, punto 5):** la entidad de la cuenta guarda el *hash* de la contraseña, y ningún `Result` ni `Response` lo incluye.
 3. **Estabilidad del contrato:** un cambio en una tabla no rompe al frontend mientras el DTO se mantenga.
 
@@ -220,49 +228,49 @@ public interface CategoriaServicioRepository extends JpaRepository<CategoriaServ
 
 **Regla: los resultados primero, las excepciones solo para *rollback*.**
 
-- Todo resultado **esperado** de un caso de uso es una variante del `Result`, nunca una excepción ni `null`. Los flujos alternativos de los casos de uso son exactamente esas variantes.
+- Todo resultado **esperado** de un caso de uso, incluida la entrada inválida, es una variante del `Result`, nunca una excepción ni `null`. Los flujos alternativos de los casos de uso son exactamente esas variantes.
 - `BusinessException` (no verificada, con un `ErrorCode`, un constructor y un *builder*) se lanza **solo** para revertir una operación que ya estaba en curso.
-- Un único `GlobalExceptionHandler` atrapa `BusinessException` (500) y cualquier otro error (400 con `ERROR_DESCONOCIDO`), siempre con el identificador de correlación de la sesión.
+- Un único `GlobalExceptionHandler` atrapa `BusinessException` (500) y cualquier otro error (400 con `UNKNOWN_ERROR`), siempre con el identificador de correlación de la sesión.
 
 | Flujo del caso de uso | Cómo se modela |
 |-----------------------|----------------|
-| CU-08, FA-03: el correo ya pertenece a otra cuenta | `Result.CorreoEnUso` → 400 con `CORREO_EN_USO` |
-| CU-09, FA-01: correo o contraseña incorrectos | `Result.CredencialesInvalidas` → 400 con `CREDENCIALES_INVALIDAS` |
-| CU-11, FA-04: el nombre de la categoría ya existe | `Result.NombreDuplicado` → 400 con `CATEGORIA_DUPLICADA` |
-| CU-16, FA-01: el procesador rechaza la reserva | `Result.ReservaRechazada` → 400 con `RESERVA_RECHAZADA` |
-| Al completar un servicio (CU-05), el cobro con tarjeta falla después de cambiar el estado | `BusinessException(COBRO_FALLIDO)`: la transacción se revierte y el servicio no queda completado sin cobrar |
+| CU-08, FA-03: el correo ya pertenece a otra cuenta | `Result.EmailInUse` → 400 con `EMAIL_IN_USE` |
+| CU-09, FA-01: correo o contraseña incorrectos | `Result.InvalidCredentials` → 400 con `INVALID_CREDENTIALS` |
+| CU-11, FA-04: el nombre de la categoría ya existe | `Result.DuplicateName` → 400 con `DUPLICATE_CATEGORY` |
+| CU-16, FA-01: el procesador rechaza la reserva | `Result.HoldRejected` → 400 con `HOLD_REJECTED` |
+| Al completar un servicio (CU-05), el cobro con tarjeta falla después de cambiar el estado | `BusinessException(CHARGE_FAILED)`: la transacción se revierte y el servicio no queda completado sin cobrar |
 
-**Códigos (`ErrorCode`):** se agrupan por rangos, con el mensaje en español.
+**Códigos (`ErrorCode`):** el nombre de la constante va en inglés y el mensaje que ve el usuario en español, como en `ErrorCode.java` (`UNAUTHORIZED(401, "No autorizado")`). Se agrupan por rangos.
 
 | Rango | Uso |
 |-------|-----|
-| 1000 – 1999 | Validaciones generales (`CAMPOS_REQUERIDOS`, `ERROR_DESCONOCIDO`) |
-| 2000 – 2999 | Acceso y cuentas (`CORREO_EN_USO`, `CREDENCIALES_INVALIDAS`, `CUENTA_BLOQUEADA`) |
-| 3000 – 3999 | Prestadores y categorías (`PERFIL_YA_VERIFICADO`, `CATEGORIA_DUPLICADA`) |
-| 4000 – 4999 | Solicitudes y servicios (`TARIFA_FUERA_DE_RANGO`, `SOLICITUD_NO_DISPONIBLE`) |
-| 5000 – 5999 | Pagos y liquidaciones (`RESERVA_RECHAZADA`, `COBRO_FALLIDO`) |
+| 1000 – 1999 | Validaciones generales (`REQUIRED_FIELDS`, `UNKNOWN_ERROR`) |
+| 2000 – 2999 | Acceso y cuentas (`EMAIL_IN_USE`, `INVALID_CREDENTIALS`, `ACCOUNT_LOCKED`) |
+| 3000 – 3999 | Prestadores y categorías (`PROFILE_ALREADY_VERIFIED`, `DUPLICATE_CATEGORY`) |
+| 4000 – 4999 | Solicitudes y servicios (`FEE_OUT_OF_RANGE`, `SERVICE_REQUEST_UNAVAILABLE`) |
+| 5000 – 5999 | Pagos y liquidaciones (`HOLD_REJECTED`, `CHARGE_FAILED`) |
 
 ## 7. Integraciones externas (`providers`)
 
 **Regla:** toda dependencia externa se define como una interfaz propia en `providers`, y los *handlers* dependen solo de esa interfaz. La implementación concreta se inyecta.
 
 ```java
-public interface ProcesadorDePagosProvider {
+public interface PaymentProcessorProvider {
 
-    Reserva reservar(UUID tarjetaId, BigDecimal monto);
+    Hold placeHold(UUID cardId, BigDecimal amount);
 
-    void cobrar(UUID reservaId, BigDecimal monto);
+    void charge(UUID holdId, BigDecimal amount);
 
-    void liberar(UUID reservaId);
+    void release(UUID holdId);
 
-    void transferir(String cuentaBancaria, BigDecimal monto);
+    void transfer(String bankAccount, BigDecimal amount);
 
-    record Reserva(UUID reservaId, boolean aprobada) {
+    record Hold(UUID holdId, boolean approved) {
     }
 }
 ```
 
-En el PC3, `ProcesadorDePagosSimulado` implementa esta interfaz. Un procesador real se agrega como otra implementación, sin cambiar `PublicarSolicitudHandlerImpl` (CU-01, CU-16) ni `LiquidarGananciasHandlerImpl` (CU-17). Esto aplica la **inversión de dependencias**: el *handler* (alto nivel) y el procesador (bajo nivel) dependen de la misma abstracción.
+En el PC3, `SimulatedPaymentProcessor` implementa esta interfaz. Un procesador real se agrega como otra implementación, sin cambiar `PublishServiceRequestHandlerImpl` (CU-01, CU-16) ni `SettleEarningsHandlerImpl` (CU-17). Esto aplica la **inversión de dependencias**: el *handler* (alto nivel) y el procesador (bajo nivel) dependen de la misma abstracción.
 
 ## 8. Patrones de diseño
 
@@ -273,24 +281,24 @@ Se aplican solo donde resuelven un problema concreto del proyecto.
 **Problema:** cuando un servicio se completa, la comisión se registra de dos formas distintas. Con tarjeta queda retenida del cobro; en efectivo se suma al saldo pendiente del prestador. Un `if` o `switch` sobre el método de pago dentro del *handler* sería cohesión lógica y acoplamiento de control, y obligaría a modificar el *handler* cuando aparezca otro método de pago (Abierto/Cerrado).
 
 ```java
-public interface RegistroDeComision {
-    void registrar(UUID servicioId, UUID prestadorId, BigDecimal comision);
+public interface CommissionRecorder {
+    void record(UUID serviceId, UUID serviceProviderId, BigDecimal commission);
 }
 
-public class ComisionRetenida implements RegistroDeComision { /* pago con tarjeta */ }
+public class WithheldCommission implements CommissionRecorder { /* pago con tarjeta */ }
 
-public class ComisionASaldoPendiente implements RegistroDeComision { /* pago en efectivo */ }
+public class PendingBalanceCommission implements CommissionRecorder { /* pago en efectivo */ }
 ```
 
 ### Factory: elegir la estrategia de comisión
 
-**Problema:** decidir qué estrategia crear según el método de pago no debe mezclarse con la lógica del cálculo. `RegistroDeComisionFactory.para(metodoPago)` encapsula esa decisión, y `RegistrarComisionHandlerImpl` no conoce las clases concretas.
+**Problema:** decidir qué estrategia crear según el método de pago no debe mezclarse con la lógica del cálculo. `CommissionRecorderFactory.forMethod(paymentMethod)` encapsula esa decisión, y `RecordCommissionHandlerImpl` no conoce las clases concretas.
 
 ```java
-public RegistroDeComision para(MetodoPago metodoPago) {
-    return switch (metodoPago) {
-        case TARJETA -> comisionRetenida;
-        case EFECTIVO -> comisionASaldoPendiente;
+public CommissionRecorder forMethod(PaymentMethod paymentMethod) {
+    return switch (paymentMethod) {
+        case CARD -> withheldCommission;
+        case CASH -> pendingBalanceCommission;
     };
 }
 ```
@@ -299,24 +307,24 @@ El único `switch` sobre el método de pago queda en la fábrica, y es exhaustiv
 
 ### Observer: reaccionar cuando un servicio se completa (CU-05)
 
-**Problema:** al completarse un servicio hay que cobrar la tarjeta (CU-16), registrar la comisión (RF-14) y generar el comprobante (CU-13). Si `CompletarServicioHandlerImpl` llamara a los tres, el componente Seguimiento dependería de Pagos, Comisiones e Historial (ver el análisis de acoplamiento en la [arquitectura](arquitectura.md#decisión-el-seguimiento-no-debe-saber-demasiado)).
+**Problema:** al completarse un servicio hay que cobrar la tarjeta (CU-16), registrar la comisión (RF-14) y generar el comprobante (CU-13). Si `CompleteServiceHandlerImpl` llamara a los tres, el componente Seguimiento dependería de Pagos, Comisiones e Historial (ver el análisis de acoplamiento en la [arquitectura](arquitectura.md#decisión-el-seguimiento-no-debe-saber-demasiado)).
 
 **Solución:** el *handler* publica un evento y cada componente interesado lo escucha por su cuenta.
 
 ```java
-public record ServicioCompletadoEvent(UUID servicioId, UUID prestadorId, BigDecimal tarifaFinal,
-                                      MetodoPago metodoPago) {
+public record ServiceCompletedEvent(UUID serviceId, UUID serviceProviderId, BigDecimal finalFee,
+                                     PaymentMethod paymentMethod) {
 }
 ```
 
 | Suscriptor | Componente | Reacción |
 |------------|------------|----------|
-| `CobrarServicioCompletado` | Pagos | Cobra la tarifa final y libera el resto de la reserva (CU-16) |
-| `RegistrarComisionDeServicioCompletado` | Comisiones | Usa la fábrica y la estrategia de comisión (RF-14) |
-| `GenerarComprobanteDeServicioCompletado` | Historial y comprobantes | Genera el comprobante (CU-13) |
+| `ChargeCompletedService` | Pagos | Cobra la tarifa final y libera el resto de la reserva (CU-16) |
+| `RecordCommissionOnServiceCompleted` | Comisiones | Usa la fábrica y la estrategia de comisión (RF-14) |
+| `GenerateReceiptOnServiceCompleted` | Historial y comprobantes | Genera el comprobante (CU-13) |
 
 - El evento se publica con `ApplicationEventPublisher` de Spring y se escucha con `@EventListener`. Los suscriptores corren dentro de la misma transacción, así que si el cobro falla, la `BusinessException` revierte también el cambio de estado.
-- Cada suscriptor se nombra con la reacción que produce, para que buscar "ServicioCompletado" muestre todo lo que pasa al completar un servicio.
+- Cada suscriptor se nombra con la reacción que produce, para que buscar "ServiceCompleted" muestre todo lo que pasa al completar un servicio.
 
 ### Builder: crear objetos con muchos datos en un estado válido
 
@@ -325,14 +333,14 @@ public record ServicioCompletadoEvent(UUID servicioId, UUID prestadorId, BigDeci
 **Solución:** la clase expone un *builder* que nombra cada dato y valida todo en `build()`, igual que `BusinessException` y `Session` en el proyecto base.
 
 ```java
-SolicitudEntity solicitud = SolicitudEntity.builder()
-        .clienteId(command.clienteId())
-        .categoria(categoria)
-        .descripcion(command.descripcion())
-        .ubicacion(command.ubicacion())
-        .tarifaPropuesta(command.tarifaPropuesta())
-        .metodoPago(command.metodoPago())
-        .reservaId(reserva.reservaId())
+ServiceRequestEntity serviceRequest = ServiceRequestEntity.builder()
+        .clientId(command.clientId())
+        .category(category)
+        .description(command.description())
+        .location(command.location())
+        .proposedFee(command.proposedFee())
+        .paymentMethod(command.paymentMethod())
+        .holdId(hold.holdId())
         .build();
 ```
 
@@ -343,8 +351,8 @@ SolicitudEntity solicitud = SolicitudEntity.builder()
 
 ## 9. Seguridad y sesión
 
-- Las rutas nuevas van bajo `/api/public/` solo si no requieren identificación: registro (CU-08), inicio de sesión (CU-09) y salud.
-- Todas las demás van bajo `/api/private/<rol>/`, y el rol lo valida `WebSecurityConfig` (RS-03, punto 2): `cliente`, `prestador` o `admin`.
+- Las rutas nuevas van bajo `/api/public/` solo si no requieren identificación: registro (CU-08), inicio de sesión (CU-09) y `health`.
+- Todas las demás van bajo `/api/private/<rol>/`, y el rol lo valida `WebSecurityConfig` (RS-03, punto 2): `client` (rol `CLIENT`), `service-provider` (rol `SERVICE_PROVIDER`) o `admin` (rol `ADMIN`).
 - El usuario actual siempre se obtiene de `SessionContextHolder.getSession()`. Un *handler* nunca confía en un identificador de usuario que venga en el cuerpo de la petición.
 - Las contraseñas se guardan con el `PasswordEncoder` (BCrypt) definido en `WebSecurityConfig` (RS-03, punto 5).
 - El secreto del JWT se lee de la variable de ambiente `JWT_SECRET` y nunca se sube al repositorio.
@@ -353,17 +361,17 @@ SolicitudEntity solicitud = SolicitudEntity.builder()
 
 | Elemento | Convención | Ejemplo |
 |----------|------------|---------|
-| Idioma | Español para el dominio. Se conservan en inglés los sufijos y nombres técnicos del proyecto base (`Controller`, `Handler`, `Query`, `Command`, `Result`, `Entity`, `Repository`, `Provider`, `Request`, `Response`) | `PublicarSolicitudHandler` |
-| Comando | Verbo en infinitivo + objeto + `Handler`, igual al nombre del caso de uso | `ContratarPrestadorHandler` (CU-04) |
-| Consulta | `Consultar` + objeto + `Query` | `ConsultarHistorialQuery` (CU-12) |
-| Controlador | Nombre del comando + `Controller`, o recurso + `QueriesController` | `PublicarSolicitudController`, `SolicitudQueriesController` |
-| Entidad | Concepto en singular + `Entity` | `SolicitudEntity` |
-| Repositorio | Concepto + `Repository` | `SolicitudRepository` |
-| *Provider* | Integración + `Provider` | `ProcesadorDePagosProvider` |
-| Rutas | `/api/public/<recurso>` o `/api/private/<rol>/<recurso>`, con el recurso en plural y en minúsculas | `POST /api/private/cliente/solicitudes` (CU-01), `POST /api/private/prestador/solicitudes/{id}/respuestas` (CU-03) |
-| JSON | Atributos en *camelCase* | `tarifaMinima`, `porcentajeComision` |
-| Constantes | `UPPER_SNAKE_CASE`, sin números mágicos | `MAX_INTENTOS_FALLIDOS = 5` (RS-03, punto 4) |
-| Pruebas | Clase + `Tests`; métodos en *camelCase* que describen el escenario del `.feature` | `ResponderSolicitudHandlerTests.tarifaMayorQueLaMaximaDebeSerRechazada` |
+| Idioma | Código en inglés: clases, paquetes, tablas, columnas, rutas y `ErrorCode`. Los textos que ve el usuario (incluidos los mensajes de `ErrorCode`) y los documentos van en español | `PublishServiceRequestHandler` |
+| Comando | Verbo en infinitivo + objeto + `Handler`, igual al nombre del caso de uso | `HireServiceProviderHandler` (CU-04) |
+| Consulta | `Get` + objeto + `Query` | `GetServiceHistoryQuery` (CU-12) |
+| Controlador | Nombre del comando + `Controller`, o recurso + `QueriesController` | `PublishServiceRequestController`, `ServiceRequestQueriesController` |
+| Entidad | Concepto en singular + `Entity` | `ServiceRequestEntity` |
+| Repositorio | Concepto + `Repository` | `ServiceRequestRepository` |
+| *Provider* | Integración + `Provider` | `PaymentProcessorProvider` |
+| Rutas | `/api/public/<recurso>` o `/api/private/<rol>/<recurso>`, con el recurso en plural, en minúsculas y con guiones si tiene varias palabras | `POST /api/private/client/service-requests` (CU-01), `POST /api/private/service-provider/service-requests/{id}/replies` (CU-03) |
+| JSON | Atributos en *camelCase* | `minFee`, `commissionPercentage` |
+| Constantes | `UPPER_SNAKE_CASE`, sin números mágicos | `MAX_FAILED_ATTEMPTS = 5` (RS-03, punto 4) |
+| Pruebas | Clase + `Tests`; métodos en inglés y en *camelCase* que describen el escenario del `.feature` | `RespondToServiceRequestHandlerTests.tarifaMayorQueLaMaximaDebeSerRechazada` |
 
 **Estilo de código:** convenciones de Sun verificadas con Checkstyle en cada compilación. Las líneas tienen como máximo 120 caracteres; no se usan importaciones con `*`; todo `if` lleva llaves; y no se dejan comentarios `TODO`.
 
@@ -373,4 +381,4 @@ SolicitudEntity solicitud = SolicitudEntity.builder()
 - `StructureValidationTests` (ArchUnit) verifica las reglas de capas y de nombres en cada compilación.
 - `gradlew build` corre Checkstyle, las pruebas unitarias y las de arquitectura. Ningún PR se fusiona si falla.
 - Cada historia de usuario del PC3 se construye como una **rebanada delgada de punta a punta**: pantalla, *endpoint*, *handler* y base de datos. No se construye una capa completa para todos los casos de uso antes de pasar a la siguiente.
-- Los requisitos de seguridad de RS-03 se prueban aparte del flujo feliz, **llamando a la API directamente** sin sesión o con un rol que no corresponde. Por ejemplo, para el CU-11 se verifica que una petición de un Cliente a `/api/private/admin/categorias` recibe `403` y que el catálogo no cambia.
+- Los requisitos de seguridad de RS-03 se prueban aparte del flujo feliz, **llamando a la API directamente** sin sesión o con un rol que no corresponde. Por ejemplo, para el CU-11 se verifica que una petición de un Cliente a `/api/private/admin/categories` recibe `403` y que el catálogo no cambia.
