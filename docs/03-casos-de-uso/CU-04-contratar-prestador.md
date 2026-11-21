@@ -61,6 +61,8 @@ Issue de construcción: [#14](https://github.com/JoelLoriaA/chambapp-if6100/issu
 3. El sistema muestra nuevamente la lista con los prestadores restantes y la solicitud continúa en estado "Pendiente".
 4. El caso de uso continúa en el paso 3 del flujo principal.
 
+**Nota (cobertura provisional):** en la construcción actual, "el prestador seleccionado ya no está disponible" significa que su respuesta ya no está pendiente o no pertenece a la solicitud. La comprobación del horario de disponibilidad del perfil queda diferida a [CU-14](CU-14-editar-disponibilidad.md) (brecha 5 de [brechas-de-requerimientos.md](../07-construccion/brechas-de-requerimientos.md)).
+
 ### FA-04: El Cliente intenta contratar a un segundo prestador
 1. El **Cliente** abre una solicitud que ya tiene un prestador contratado e intenta contratar a otro prestador para la misma solicitud.
 2. El sistema impide la contratación e informa que la solicitud ya tiene un prestador contratado.
@@ -77,6 +79,9 @@ Pantallas del prototipo de baja fidelidad:
 - Al contratar, el servicio pasa a estado "Confirmado", el sistema notifica al prestador contratado y descarta las respuestas de los demás prestadores (criterio de aceptación de [RF-05](../02-requerimientos/funcionales/RF-05-contratar-prestador.md)).
 - [RS-02](../02-requerimientos/suplementarios/RS-02-privacidad-y-retencion-de-contacto-hasta-confirmacion.md): el teléfono y la ubicación exacta del Cliente y del Prestador de Servicio permanecen enmascarados hasta que el servicio cambie a estado "Confirmado".
 - [RS-03](../02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md), punto 6: el nombre completo y la fotografía de perfil que ve el Cliente son los que verificó el Administrador de la Plataforma ([CU-10](CU-10-verificar-prestador.md)).
+- **Datos de contacto en la construcción actual (cobertura provisional):** mientras no existan los perfiles del Cliente ([CU-08](CU-08-registrar-cuenta-de-cliente.md)) y del Prestador de Servicio ([CU-02](CU-02-registrar-perfil-de-prestador.md)), el Cliente y el Prestador contratado ven el correo electrónico de la cuenta del otro, y el Prestador ve además la ubicación exacta de la solicitud (cantón y detalle de la dirección). El nombre, la fotografía, la calificación y el teléfono se agregan cuando existan esos perfiles.
+- **Aviso al prestador (decisión 4e del issue #34):** el aviso de la contratación es una lista dentro de la aplicación que se refresca sola; el Prestador de Servicio ve el servicio confirmado en su lista de servicios sin recargar. No hay notificaciones push ni correo.
+- La respuesta de cada prestador se registra en [CU-03](CU-03-responder-a-solicitud-disponible.md); al contratar, la respuesta elegida queda aceptada, las demás quedan descartadas y la solicitud pasa a estado "Contratada" (deja de estar "Pendiente").
 
 ## Escenarios de Prueba
 Detalle Gherkin en [`../04-pruebas/CU-04-contratar-prestador.feature`](../04-pruebas/CU-04-contratar-prestador.feature).

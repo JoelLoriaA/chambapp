@@ -81,3 +81,18 @@ Feature: CU-01 — Publicar solicitud de servicio
     When selecciona la tarjeta Visa terminada en 4821
     Then la reserva de ₡45 000 en la tarjeta Visa terminada en 4821 se aprueba
     And la solicitud queda registrada en estado "Pendiente" con pago con la tarjeta Visa terminada en 4821
+
+  Scenario: FA-06a — Cliente cancela una solicitud pendiente
+    Given la solicitud SOL-0245 de Andrea está en estado "Pendiente"
+    When Andrea cancela la solicitud SOL-0245
+    Then la solicitud SOL-0245 queda en estado "Cancelada"
+    And la solicitud SOL-0245 sigue en la lista de solicitudes de Andrea
+    And la solicitud SOL-0245 deja de estar visible para los prestadores
+
+  Scenario: FA-06b — Cliente no puede cancelar una solicitud contratada
+    Given la solicitud SOL-0217 de Andrea está en estado "Contratada" con Jorge Brenes Campos
+    When Andrea intenta cancelar la solicitud SOL-0217
+    Then el sistema no permite la cancelación
+    And el sistema informa que solo se puede cancelar una solicitud pendiente
+    And la solicitud SOL-0217 sigue en estado "Contratada"
+    And el servicio de SOL-0217 sigue en estado "Confirmado" con Jorge Brenes Campos
