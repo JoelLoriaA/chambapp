@@ -2,6 +2,8 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { MainLayout } from '@/layouts/MainLayout';
 import { HomePage } from '@/pages/HomePage/HomePage';
 import { LoginPage } from '@/pages/LoginPage/LoginPage';
+import { MyServiceRequestsPage } from '@/pages/MyServiceRequestsPage/MyServiceRequestsPage';
+import { PublishServiceRequestPage } from '@/pages/PublishServiceRequestPage/PublishServiceRequestPage';
 import { ServiceCategoriesPage } from '@/pages/ServiceCategoriesPage/ServiceCategoriesPage';
 import { ServiceProviderHomePage } from '@/pages/ServiceProviderHomePage/ServiceProviderHomePage';
 import { RequireRole } from '@/routes/RequireRole';
@@ -16,6 +18,8 @@ export const AppRoutes = () => (
       <Route element={<RequireSession />}>
         <Route element={<MainLayout />}>
           <Route element={<RequireRole allowedRole="CLIENT" />}>
+            <Route path="/client/service-requests/new" element={<PublishServiceRequestPage />} />
+            <Route path="/client/service-requests" element={<MyServiceRequestsPage />} />
             <Route path="/client/*" element={<p>Inicio del Cliente</p>} />
           </Route>
           <Route element={<RequireRole allowedRole="SERVICE_PROVIDER" />}>

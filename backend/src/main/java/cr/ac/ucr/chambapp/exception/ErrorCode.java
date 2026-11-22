@@ -18,7 +18,15 @@ public enum ErrorCode {
     INVALID_FEE_RANGE(3003, "La tarifa máxima no puede ser menor que la tarifa mínima"),
     COMMISSION_OUT_OF_RANGE(3004, "El porcentaje de comisión debe estar entre 0 % y 100 %"),
     NAME_TOO_LONG(3005, "El nombre no puede tener más de 80 caracteres"),
-    TOO_MANY_DECIMALS(3006, "Las tarifas y el porcentaje de comisión admiten como máximo 2 decimales");
+    TOO_MANY_DECIMALS(3006, "Las tarifas y el porcentaje de comisión admiten como máximo 2 decimales"),
+
+    // Service requests 4000 - 4999
+    SERVICE_CATEGORY_UNAVAILABLE(4001, "La categoría elegida no está disponible"),
+    INVALID_LOCATION(4002, "La ubicación elegida no es válida"),
+    ADDRESS_TOO_LONG(4003, "El detalle de la dirección no puede tener más de 200 caracteres"),
+    DESCRIPTION_TOO_LONG(4004, "La descripción no puede tener más de 500 caracteres"),
+    SERVICE_REQUEST_NOT_FOUND(4005, "La solicitud no existe"),
+    SERVICE_REQUEST_NOT_CANCELLABLE(4006, "Solo se puede cancelar una solicitud pendiente");
 
     private final int code;
     private final String message;

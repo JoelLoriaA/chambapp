@@ -50,6 +50,54 @@ Feature: CU-01 — Publicar solicitud de servicio
     And el sistema informa que falta el método de pago
     And no se registra ninguna solicitud
 
+  Scenario: FA-01d — Falta la descripción al confirmar la publicación
+    Given Andrea eligió la categoría "Flete", el cantón Turrialba, el detalle de dirección "Turrialba centro" y pagar en efectivo
+    And no escribió ninguna descripción
+    When confirma la publicación
+    Then el sistema no permite confirmar la solicitud
+    And el sistema informa que falta la descripción
+    And no se registra ninguna solicitud
+
+  Scenario: FA-01e — Falta el detalle de la dirección al confirmar la publicación
+    Given Andrea eligió la categoría "Flete", el cantón Turrialba, describió "Traslado de un sofá y una refrigeradora" y eligió pagar en efectivo
+    And no escribió el detalle de la dirección
+    When confirma la publicación
+    Then el sistema no permite confirmar la solicitud
+    And el sistema informa que falta el detalle de la dirección
+    And no se registra ninguna solicitud
+
+  Scenario: FA-01f — El cantón no pertenece al catálogo
+    Given Andrea eligió la categoría "Flete", escribió el detalle de dirección "Turrialba centro", describió "Traslado de un sofá y una refrigeradora" y eligió pagar en efectivo
+    And el cantón enviado no pertenece al catálogo de ubicaciones
+    When confirma la publicación
+    Then el sistema no permite confirmar la solicitud
+    And el sistema informa que la ubicación no es válida
+    And no se registra ninguna solicitud
+
+  Scenario Outline: FA-01g — Un texto excede su límite
+    Given Andrea eligió la categoría "Flete", el cantón Turrialba y pagar en efectivo
+    And escribió un <campo> de <largo> caracteres
+    When confirma la publicación
+    Then el sistema no permite confirmar la solicitud
+    And el sistema informa que <mensaje>
+    And no se registra ninguna solicitud
+
+    Examples:
+      | campo                      | largo | mensaje                                                               |
+      | detalle de la dirección    | 201   | el detalle de la dirección no puede tener más de 200 caracteres       |
+      | descripción                | 501   | la descripción no puede tener más de 500 caracteres                   |
+
+  Scenario Outline: FA-01h — Un texto de exactamente el máximo es válido
+    Given Andrea eligió la categoría "Flete", el cantón Turrialba y pagar en efectivo
+    And escribió un <campo> de <largo> caracteres
+    When confirma la publicación
+    Then la solicitud queda registrada en estado "Pendiente" con pago en efectivo
+
+    Examples:
+      | campo                      | largo |
+      | detalle de la dirección    | 200   |
+      | descripción                | 500   |
+
   Scenario: FA-02 — Cliente cambia la categoría después de ver la tarifa
     Given Andrea eligió la categoría "Flete" y ve el rango "₡25 000 a ₡50 000"
     When cambia la categoría a "Limpieza de tanque séptico"
@@ -81,3 +129,22 @@ Feature: CU-01 — Publicar solicitud de servicio
     When selecciona la tarjeta Visa terminada en 4821
     Then la reserva de ₡45 000 en la tarjeta Visa terminada en 4821 se aprueba
     And la solicitud queda registrada en estado "Pendiente" con pago con la tarjeta Visa terminada en 4821
+
+  Scenario: FA-06a — Cliente cancela una solicitud pendiente
+    Given Andrea tiene la solicitud SOL-0245 en estado "Pendiente"
+    When cancela la solicitud SOL-0245
+    Then la solicitud SOL-0245 queda en estado "Cancelada"
+    And la solicitud SOL-0245 sigue visible en la lista de solicitudes de Andrea
+    And la solicitud SOL-0245 deja de estar disponible para los prestadores
+
+  Scenario: FA-06b — Cliente intenta cancelar una solicitud que no está pendiente
+    Given Andrea tiene la solicitud SOL-0245 en estado "Cancelada"
+    When intenta cancelar la solicitud SOL-0245
+    Then el sistema informa que solo se puede cancelar una solicitud pendiente
+    And la solicitud SOL-0245 sigue en estado "Cancelada"
+
+  Scenario: FA-06c — Cliente intenta cancelar la solicitud de otra Cliente
+    Given existe una solicitud en estado "Pendiente" que pertenece a otra Cliente
+    When Andrea intenta cancelar esa solicitud
+    Then el sistema informa que la solicitud no existe
+    And la solicitud sigue en estado "Pendiente"

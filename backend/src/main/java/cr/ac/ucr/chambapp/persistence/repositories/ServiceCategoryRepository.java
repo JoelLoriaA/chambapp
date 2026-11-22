@@ -13,4 +13,6 @@ public interface ServiceCategoryRepository extends JpaRepository<ServiceCategory
     boolean existsByNameIgnoreCase(String name);
 
     List<ServiceCategoryEntity> findAllByOrderByNameAsc();
+
+    List<ServiceCategoryEntity> findAllByActiveTrueOrderByNameAsc();
 }

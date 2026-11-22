@@ -17,6 +17,7 @@ spring:
     change-log: classpath:/db/changelog/db.changelog-master.xml
     parameters:
       admin_password_hash: ${ADMIN_PASSWORD_HASH}
+    contexts: ${LIQUIBASE_CONTEXTS:default,demo}
 
 server:
   port: ${BACKEND_PORT:8080}

@@ -23,4 +23,20 @@ http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
         <sqlFile path="db/changelog/005-insert-admin-account.sql"/>
     </changeSet>
 
+    <changeSet id="011-01" author="jloria">
+        <sqlFile path="db/changelog/011-01-create-locations-tables.sql"/>
+    </changeSet>
+
+    <changeSet id="011-02" author="jloria">
+        <sqlFile path="db/changelog/011-02-create-service-requests-table.sql"/>
+    </changeSet>
+
+    <changeSet id="011-03" author="jloria">
+        <sqlFile path="db/changelog/011-03-insert-provinces-and-cantons.sql"/>
+    </changeSet>
+
+    <changeSet id="011-04" author="jloria" context="demo">
+        <sqlFile path="db/changelog/011-04-insert-demo-client.sql"/>
+    </changeSet>
+
 </databaseChangeLog>
