@@ -3,4 +3,5 @@ import type { RequestStatus } from '@/features/service-requests/types/service-re
 export const REQUEST_STATUS_LABELS: Record<RequestStatus, string> = {
   PENDING: 'Pendiente',
   CANCELLED: 'Cancelada',
+  HIRED: 'Contratada',
 };

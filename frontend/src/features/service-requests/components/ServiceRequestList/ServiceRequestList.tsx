@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { REQUEST_STATUS_LABELS } from '@/features/service-requests/serviceRequestStatusLabels';
 import type { ServiceRequestResponse } from '@/features/service-requests/types/service-requests.types';
 import { formatFeeRange } from '@/utils/formatColones';
@@ -35,14 +36,17 @@ export const ServiceRequestList = ({ requests, onCancel, isCancelling }: Service
           <td>{formatFeeRange(request.minFee, request.maxFee)}</td>
           <td>
             {request.status === 'PENDING' && (
-              <button
-                className={styles.button}
-                type="button"
-                disabled={isCancelling}
-                onClick={() => onCancel(request.id)}
-              >
-                Cancelar solicitud
-              </button>
+              <>
+                <Link to={`/client/service-requests/${request.id}/replies`}>Ver respuestas</Link>{' '}
+                <button
+                  className={styles.button}
+                  type="button"
+                  disabled={isCancelling}
+                  onClick={() => onCancel(request.id)}
+                >
+                  Cancelar solicitud
+                </button>
+              </>
             )}
           </td>
         </tr>

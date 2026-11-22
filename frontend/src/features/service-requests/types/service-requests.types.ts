@@ -1,4 +1,4 @@
-export type RequestStatus = 'PENDING' | 'CANCELLED';
+export type RequestStatus = 'PENDING' | 'CANCELLED' | 'HIRED';
 
 export interface ActiveServiceCategory {
   id: string;
