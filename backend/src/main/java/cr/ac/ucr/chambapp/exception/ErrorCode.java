@@ -12,6 +12,14 @@ public enum ErrorCode {
     INVALID_CREDENTIALS(2001, "Correo electrónico o contraseña incorrectos"),
     ACCOUNT_LOCKED(2002, "Cuenta bloqueada. Puede intentarlo en {0} minutos"),
 
+    // Service categories 3000 - 3999
+    DUPLICATE_SERVICE_CATEGORY(3001, "El nombre de la categoría ya está en uso"),
+    INVALID_MIN_FEE(3002, "La tarifa mínima debe ser mayor que ₡0"),
+    INVALID_FEE_RANGE(3003, "La tarifa máxima no puede ser menor que la tarifa mínima"),
+    COMMISSION_OUT_OF_RANGE(3004, "El porcentaje de comisión debe estar entre 0 % y 100 %"),
+    NAME_TOO_LONG(3005, "El nombre no puede tener más de 80 caracteres"),
+    TOO_MANY_DECIMALS(3006, "Las tarifas y el porcentaje de comisión admiten como máximo 2 decimales"),
+
     // Service requests 4000 - 4999
     SERVICE_CATEGORY_UNAVAILABLE(4001, "La categoría elegida no está disponible"),
     INVALID_LOCATION(4002, "La ubicación elegida no es válida"),

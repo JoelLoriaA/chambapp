@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { SESSION_STORAGE_KEY } from '@/services/http.service';
 import { SessionContext } from '@/stores/SessionContext';
 import { isUserRole, type SessionUser } from '@/stores/session.types';
@@ -34,6 +35,7 @@ const readStoredSession = (): SessionUser | null => {
 };
 
 export const SessionProvider = ({ children }: SessionProviderProps) => {
+  const queryClient = useQueryClient();
   const [session, setSession] = useState<SessionUser | null>(readStoredSession);
 
   const login = useCallback((user: SessionUser) => {
@@ -43,8 +45,9 @@ export const SessionProvider = ({ children }: SessionProviderProps) => {
 
   const logout = useCallback(() => {
     localStorage.removeItem(SESSION_STORAGE_KEY);
+    queryClient.clear();
     setSession(null);
-  }, []);
+  }, [queryClient]);
 
   const value = useMemo(() => ({ session, login, logout }), [session, login, logout]);
 

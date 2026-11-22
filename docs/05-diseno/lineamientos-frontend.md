@@ -150,7 +150,7 @@ export const useHealth = () =>
   useQuery({ queryKey: ['health'], queryFn: getHealth, retry: false });
 ```
 
-**Ejemplo (CU-01, FA-01):** `useSolicitudForm` valida con una función pura, `validarSolicitud(datos)`, que devuelve qué dato obligatorio falta: categoría, ubicación o método de pago. La descripción no es obligatoria en el caso de uso, así que no se valida. Como la validación es una función pura, se prueba sin React. El backend valida lo mismo (`Result.CamposInvalidos`); la validación del frontend es para avisar antes, no para proteger.
+**Ejemplo (CU-01, FA-01):** `useSolicitudForm` valida con una función pura, `validarSolicitud(datos)`, que devuelve qué dato obligatorio falta: categoría, ubicación, descripción o método de pago. La descripción es obligatoria (máximo 500 caracteres), así que `validarSolicitud` también informa cuando falta. Como la validación es una función pura, se prueba sin React. El backend valida lo mismo (`Result.CamposInvalidos`); la validación del frontend es para avisar antes, no para proteger.
 
 **Justificación:** cada hook tiene cohesión funcional (hace una sola cosa) y la página queda como composición de hooks, que es lo que la guía del curso hace con `TasksPage`.
 

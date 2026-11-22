@@ -40,7 +40,9 @@ Una publicación de solicitud que capture categoría, ubicación y descripción,
 ## Criterios de Aceptación
 
 - El sistema no permite publicar una solicitud a una persona sin sesión iniciada como Cliente.
-- El sistema no permite confirmar la solicitud si la categoría o la ubicación no están definidas.
+- El sistema no permite confirmar la solicitud si la categoría, la ubicación o la descripción no están definidas.
+- La ubicación se elige del catálogo de provincias y cantones y lleva un detalle de la dirección obligatorio de máximo 200 caracteres.
+- La descripción es obligatoria y tiene un máximo de 500 caracteres; una descripción de solo espacios cuenta como faltante.
 - La solicitud publicada queda asociada a la cuenta del Cliente que la publicó.
 - El sistema no permite confirmar la solicitud sin un método de pago elegido: una tarjeta registrada o efectivo (RF-16).
 - La solicitud queda visible para los prestadores en un plazo no mayor a 30 segundos después de confirmarse.
