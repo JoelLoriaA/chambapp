@@ -149,3 +149,16 @@ Merge notes: `ErrorCode.java` and `db.changelog-master.xml` are edited by other 
 | New request status `HIRED` and a new changeset that replaces its `CHECK` | The request must stop being available and cancellable after hiring | Joining `services` in every pending-request query of CU-03 and CU-01 |
 | Provider-side list of services in CU-04 | Provider must see the client's contact (postcondition, RS-02) and learn of the hire (step 10) | Leaving the provider with no way to see anything until CU-05 |
 | Pessimistic lock when loading the request | FR-007: two simultaneous hires must produce one service | Relying only on the `UNIQUE (request_id)` violation, which surfaces as a generic error |
+
+## Decisiones de implementación
+
+Decisiones del frontend tomadas al implementar (T036–T046) que no estaban en la spec; aprobadas por el ingeniero.
+
+1. **Categoría en el resumen:** la respuesta de `/replies` no trae `categoryName`; `ServiceRequestRepliesPage` lo toma de `useClientServiceRequests`, así `service-hiring` no importa de otra feature.
+2. **Solicitud no pendiente:** si `requestStatus !== 'PENDING'`, la página muestra "Esta solicitud ya no admite contratar prestadores." y oculta la lista.
+3. **Props de `ServiceList`:** unión discriminada por `perspective` (`'client'` | `'provider'`) en vez de un array de tipo mixto.
+4. **Etiqueta del estado de servicio:** `SERVICE_STATUS_LABELS` (`Confirmado`) en `serviceStatusLabels.ts`, con el mismo patrón que `REQUEST_STATUS_LABELS`.
+5. **Link "Ver respuestas":** va en el componente `ServiceRequestList` del CU-01 (no en la página), solo en filas pendientes.
+6. **Mensaje de error:** se usa `getErrorMessage` (nombre real en `services/apiError.ts`), no `obtenerMensajeDeError`.
+7. **Reintento tras error al contratar:** se limpia la selección y se hace refetch de la lista; al seleccionar otra respuesta se borra el error anterior.
+8. **Navegación:** no se agregan menús; `/client/services` y `/service-provider/services` se alcanzan solo por URL (`MyServicesPage` enlaza a "Mis solicitudes").
