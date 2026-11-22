@@ -8,7 +8,9 @@ public enum ErrorCode {
     UNKNOWN_ERROR(1003, "Error desconocido"),
 
     // Security 2000 - 2999
-    UNAUTHORIZED(401, "No autorizado");
+    UNAUTHORIZED(401, "No autorizado"),
+    INVALID_CREDENTIALS(2001, "Correo electrónico o contraseña incorrectos"),
+    ACCOUNT_LOCKED(2002, "Cuenta bloqueada. Puede intentarlo en {0} minutos");
 
     private final int code;
     private final String message;
