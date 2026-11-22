@@ -55,7 +55,17 @@ Feature: CU-11 — Mantener categorías de servicio
     Then el sistema no guarda la categoría
     And el sistema informa que falta la tarifa máxima
 
-  Scenario: FA-04 — El nombre ya pertenece a otra categoría
+  Scenario: FA-03e — El nombre tiene más de 80 caracteres
+    When Laura intenta crear una categoría con un nombre de 81 caracteres, la tarifa mínima ₡30 000, la tarifa máxima ₡60 000 y la comisión 12 %
+    Then el sistema no guarda la categoría
+    And el sistema informa que el nombre no puede tener más de 80 caracteres
+
+  Scenario: FA-03f — Una tarifa tiene más de 2 decimales
+    When Laura intenta crear la categoría "Mudanza local" con la tarifa mínima ₡30 000, la tarifa máxima ₡60 000,555 y la comisión 12 %
+    Then el sistema no guarda la categoría
+    And el sistema informa que las tarifas y el porcentaje de comisión admiten como máximo 2 decimales
+
+  Scenario: FA-04— El nombre ya pertenece a otra categoría
     When Laura intenta crear la categoría "Flete" con la tarifa mínima ₡30 000, la tarifa máxima ₡60 000 y la comisión 10 %
     Then el sistema no guarda la categoría
     And el sistema informa que el nombre "Flete" ya está en uso

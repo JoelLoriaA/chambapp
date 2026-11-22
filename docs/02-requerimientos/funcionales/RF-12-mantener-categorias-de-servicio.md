@@ -42,6 +42,8 @@ Un catálogo de categorías de servicio a cargo del Administrador de la Platafor
 - El sistema no guarda una categoría si falta el nombre, la tarifa mínima, la tarifa máxima o el porcentaje de comisión.
 - El sistema no guarda una categoría si la tarifa mínima es menor o igual a ₡0, ni si la tarifa máxima es menor que la tarifa mínima.
 - El sistema no guarda una categoría si el porcentaje de comisión es menor que 0 % o mayor que 100 %.
+- El sistema no guarda una categoría si el nombre tiene más de 80 caracteres.
+- El sistema no guarda una categoría si alguna tarifa o el porcentaje de comisión tiene más de 2 decimales.
 - El sistema no permite dos categorías con el mismo nombre.
 - Una categoría desactivada deja de ofrecerse al publicar solicitudes y al registrar perfiles, y las solicitudes ya publicadas con esa categoría la conservan.
 - Un cambio en la tarifa mínima, en la tarifa máxima o en el porcentaje de comisión se aplica a las solicitudes publicadas después del cambio, y no altera las ya publicadas.

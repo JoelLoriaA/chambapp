@@ -40,7 +40,7 @@ Issue de construcción: [#21](https://github.com/JoelLoriaA/chambapp-if6100/issu
 3. El **Administrador de la Plataforma** selecciona la opción de crear una categoría.
 4. El **Administrador de la Plataforma** indica el nombre, la tarifa mínima, la tarifa máxima y el porcentaje de comisión.
 5. El **Administrador de la Plataforma** confirma la creación.
-6. El sistema valida que los cuatro datos estén completos, que la tarifa mínima sea mayor que ₡0, que la tarifa máxima no sea menor que la mínima, que el porcentaje de comisión esté entre 0 % y 100 % y que el nombre no pertenezca a otra categoría.
+6. El sistema valida que los cuatro datos estén completos, que el nombre no tenga más de 80 caracteres, que las tarifas y el porcentaje de comisión no tengan más de 2 decimales, que la tarifa mínima sea mayor que ₡0, que la tarifa máxima no sea menor que la mínima, que el porcentaje de comisión esté entre 0 % y 100 % y que el nombre no pertenezca a otra categoría.
 7. El sistema registra la categoría en estado activo y la muestra en la lista.
 
 ## Flujos Alternativos
@@ -58,7 +58,7 @@ Issue de construcción: [#21](https://github.com/JoelLoriaA/chambapp-if6100/issu
 5. El caso de uso termina.
 
 ### FA-03: Faltan datos o los valores no son válidos
-1. El sistema detecta en el paso 6 del flujo principal que falta alguno de los cuatro datos, que la tarifa mínima es menor o igual a ₡0, que la tarifa máxima es menor que la mínima o que el porcentaje de comisión está fuera del rango de 0 % a 100 %.
+1. El sistema detecta en el paso 6 del flujo principal que falta alguno de los cuatro datos, que el nombre tiene más de 80 caracteres, que alguna tarifa o el porcentaje de comisión tiene más de 2 decimales, que la tarifa mínima es menor o igual a ₡0, que la tarifa máxima es menor que la mínima o que el porcentaje de comisión está fuera del rango de 0 % a 100 %.
 2. El sistema no guarda la categoría e informa cuál de los datos es incorrecto.
 3. El **Administrador de la Plataforma** corrige el dato.
 4. El caso de uso continúa en el paso 5 del flujo principal.
@@ -100,6 +100,8 @@ Valores iniciales de las categorías usados en todos los escenarios de prueba de
 | **FA-01:** Laura cambia la tarifa máxima de "Flete" de ₡50 000 a ₡55 000. | Las solicitudes nuevas de flete usan ₡55 000; la solicitud SOL-0230, publicada antes, conserva ₡50 000. |
 | **FA-02:** Laura desactiva "Desatoro de cañerías", que tiene la solicitud SOL-0233 publicada. | La categoría ya no se ofrece al publicar ni al registrar perfiles, y SOL-0233 la conserva. |
 | **FA-03:** Laura intenta crear una categoría con tarifa mínima ₡40 000 y máxima ₡30 000. | No se guarda y se informa que la tarifa máxima no puede ser menor que la mínima. |
+| **FA-03:** Laura intenta crear una categoría con un nombre de 81 caracteres, la tarifa mínima ₡30 000, la tarifa máxima ₡60 000 y la comisión 12 %. | No se guarda y se informa que el nombre no puede tener más de 80 caracteres. |
+| **FA-03:** Laura intenta crear la categoría "Mudanza local" con la tarifa mínima ₡30 000, la tarifa máxima ₡60 000,555 y la comisión 12 %. | No se guarda y se informa que las tarifas y el porcentaje de comisión admiten como máximo 2 decimales. |
 | **FA-04:** Laura intenta crear otra categoría llamada "Flete". | No se guarda y se informa que el nombre ya está en uso. |
 
 ---
