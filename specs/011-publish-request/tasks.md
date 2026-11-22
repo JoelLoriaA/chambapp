@@ -101,9 +101,11 @@ Backend code, unit tests and documents (T001–T006, T013–T034, T036–T037, T
 
 ## Phase 8: Frontend foundation (Joel) — **BLOCKED: B-CU09**
 
-- [ ] T038 [Joel] **[BLOCKED: B-CU09]** After merging `main`, confirm these exist and are NOT re-created: `doPost` in `frontend/src/services/http.service.ts`, the token interceptor, `stores/SessionProvider.tsx`, `routes/AppRoutes.tsx`, `RequireSession.tsx`, `RequireRole.tsx`; if something is missing, stop and report it
-- [ ] T039 [P] [Joel] **[BLOCKED: B-CU09]** Create `frontend/src/features/service-requests/types/service-requests.types.ts` with the types of `data-model.md` (`RequestStatus`, `ActiveServiceCategory`, `Canton`, `Province`, `CreateServiceRequestRequest`, `ServiceRequestResponse`); no `any`
-- [ ] T040 [Joel] **[BLOCKED: B-CU09]** Create `frontend/src/features/service-requests/api/service-requests.service.ts`: `getActiveServiceCategories()` (`doGet('/api/private/client/service-categories')`), `getProvinces()` (`doGet('/api/public/provinces')`; public route, the interceptor adds no token), `createServiceRequest(request)` (`doPost('/api/private/client/service-requests', request)`), `getClientServiceRequests()` (`doGet('/api/private/client/service-requests')`), `cancelServiceRequest(id)` (`doPost('/api/private/client/service-requests/${id}/cancel', {})`) — depends on T039
+> **TODO (RequireRole):** `RequireRole` does not exist yet in `feature/CU-09-login`. The routes of T047 and T053 are protected only with `RequireSession` (any logged-in role can open them; the backend still answers `403` to non-`CLIENT` tokens). When the CU-09 PR that adds `RequireRole` is merged, wrap `/client/service-requests/new` and `/client/service-requests` in `RequireRole` for `CLIENT` in `frontend/src/routes/AppRoutes.tsx`.
+
+- [X] T038 [Joel] **[BLOCKED: B-CU09]** After merging `main`, confirm these exist and are NOT re-created: `doPost` in `frontend/src/services/http.service.ts`, the token interceptor, `stores/SessionProvider.tsx`, `routes/AppRoutes.tsx`, `RequireSession.tsx`, `RequireRole.tsx`; if something is missing, stop and report it — all present except `RequireRole.tsx`; reported, and by the engineer's decision `RequireSession` is used meanwhile (see the TODO above)
+- [X] T039 [P] [Joel] **[BLOCKED: B-CU09]** Create `frontend/src/features/service-requests/types/service-requests.types.ts` with the types of `data-model.md` (`RequestStatus`, `ActiveServiceCategory`, `Canton`, `Province`, `CreateServiceRequestRequest`, `ServiceRequestResponse`); no `any`
+- [X] T040 [Joel] **[BLOCKED: B-CU09]** Create `frontend/src/features/service-requests/api/service-requests.service.ts`: `getActiveServiceCategories()` (`doGet('/api/private/client/service-categories')`), `getProvinces()` (`doGet('/api/public/provinces')`; public route, the interceptor adds no token), `createServiceRequest(request)` (`doPost('/api/private/client/service-requests', request)`), `getClientServiceRequests()` (`doGet('/api/private/client/service-requests')`), `cancelServiceRequest(id)` (`doPost('/api/private/client/service-requests/${id}/cancel', {})`) — depends on T039
 
 ---
 
@@ -111,42 +113,42 @@ Backend code, unit tests and documents (T001–T006, T013–T034, T036–T037, T
 
 **Independent test**: logged in as the demo client, publish a request and see the confirmation with number, "Pendiente" and range.
 
-- [ ] T041 [P] [US1] [Joel] **[BLOCKED: B-CU09]** Create `hooks/useActiveServiceCategories.ts` (`useQuery`, key `['service-categories', 'client']`), `hooks/useProvinces.ts` (key `['provinces']`) and `hooks/useCreateServiceRequest.ts` (`useMutation`; `onSuccess` invalidates `['service-requests']`) under `frontend/src/features/service-requests/` — depends on T040
-- [ ] T042 [P] [US1] [Joel] **[BLOCKED: B-CU09]** Create `components/ServiceRequestForm/ServiceRequestForm.tsx` and `.module.css`: presentational; props: categories, provinces, field values, `errors` per field, `selectedRange` (min and max or `null`), `isSubmitting`, `onChange(field, value)`, `onSubmit()`, `onCancel()`; a category select, a fee-range line `₡25 000 a ₡50 000` when a category is chosen, a province select and a dependent canton select, an address-detail text input, a required description textarea, the payment shown as fixed text `Efectivo`, buttons `Publicar solicitud` (disabled while `isSubmitting`) and `Cancelar`; each error under its field; no API calls
-- [ ] T043 [P] [US1] [Joel] **[BLOCKED: B-CU09]** Create `components/ServiceRequestConfirmation/ServiceRequestConfirmation.tsx` and `.module.css`: presentational; props `request: ServiceRequestResponse`, `onViewRequests()`; shows the number, state `Pendiente`, the range and the location
-- [ ] T044 [US1] [Joel] **[BLOCKED: B-CU09]** Create `hooks/useServiceRequestForm.ts`: local state of category id, province id, canton id, detail and description; the selected range derived in the render with `categories.find(...)` (never copied to state); `changeField`, `validate(): boolean`, `reset()`; the canton resets when the province changes — depends on T039
-- [ ] T045 [US1] [Joel] **[BLOCKED: B-CU09]** Create `frontend/src/features/service-requests/index.ts` exporting the components, hooks and types (`export type` for types; named exports only) — depends on T041–T044
-- [ ] T046 [US1] [Joel] **[BLOCKED: B-CU09]** Create `frontend/src/pages/PublishServiceRequestPage/PublishServiceRequestPage.tsx` (container, imports only from `@/features/service-requests`): loading text `Consultando las categorías...`, backend error in `<p role="alert">` via `obtenerMensajeDeError`; on submit call `validate()`, then `mutate`; on success show `ServiceRequestConfirmation` — depends on T045
-- [ ] T047 [US1] [Joel] **[BLOCKED: B-CU09]** Add the route `/client/service-requests/new` → `PublishServiceRequestPage` in `frontend/src/routes/AppRoutes.tsx`, inside `RequireRole` for `CLIENT` — depends on T046
+- [X] T041 [P] [US1] [Joel] **[BLOCKED: B-CU09]** Create `hooks/useActiveServiceCategories.ts` (`useQuery`, key `['service-categories', 'client']`), `hooks/useProvinces.ts` (key `['provinces']`) and `hooks/useCreateServiceRequest.ts` (`useMutation`; `onSuccess` invalidates `['service-requests']`) under `frontend/src/features/service-requests/` — depends on T040
+- [X] T042 [P] [US1] [Joel] **[BLOCKED: B-CU09]** Create `components/ServiceRequestForm/ServiceRequestForm.tsx` and `.module.css`: presentational; props: categories, provinces, field values, `errors` per field, `selectedRange` (min and max or `null`), `isSubmitting`, `onChange(field, value)`, `onSubmit()`, `onCancel()`; a category select, a fee-range line `₡25 000 a ₡50 000` when a category is chosen, a province select and a dependent canton select, an address-detail text input, a required description textarea, the payment shown as fixed text `Efectivo`, buttons `Publicar solicitud` (disabled while `isSubmitting`) and `Cancelar`; each error under its field; no API calls
+- [X] T043 [P] [US1] [Joel] **[BLOCKED: B-CU09]** Create `components/ServiceRequestConfirmation/ServiceRequestConfirmation.tsx` and `.module.css`: presentational; props `request: ServiceRequestResponse`, `onViewRequests()`; shows the number, state `Pendiente`, the range and the location
+- [X] T044 [US1] [Joel] **[BLOCKED: B-CU09]** Create `hooks/useServiceRequestForm.ts`: local state of category id, province id, canton id, detail and description; the selected range derived in the render with `categories.find(...)` (never copied to state); `changeField`, `validate(): boolean`, `reset()`; the canton resets when the province changes — depends on T039
+- [X] T045 [US1] [Joel] **[BLOCKED: B-CU09]** Create `frontend/src/features/service-requests/index.ts` exporting the components, hooks and types (`export type` for types; named exports only) — depends on T041–T044
+- [X] T046 [US1] [Joel] **[BLOCKED: B-CU09]** Create `frontend/src/pages/PublishServiceRequestPage/PublishServiceRequestPage.tsx` (container, imports only from `@/features/service-requests`): loading text `Consultando las categorías...`, backend error in `<p role="alert">` via `obtenerMensajeDeError`; on submit call `validate()`, then `mutate`; on success show `ServiceRequestConfirmation` — depends on T045
+- [X] T047 [US1] [Joel] **[BLOCKED: B-CU09]** Add the route `/client/service-requests/new` → `PublishServiceRequestPage` in `frontend/src/routes/AppRoutes.tsx`, inside `RequireRole` for `CLIENT` — depends on T046 — **done inside `RequireSession`; see the TODO (RequireRole) in Phase 8**
 
 ---
 
 ## Phase 10: US2 — Frontend: warn before sending (P1) — **BLOCKED: B-CU09** (Joel)
 
-- [ ] T048 [US2] [Joel] **[BLOCKED: B-CU09]** In `useServiceRequestForm.ts` export the pure function `validateServiceRequest(data)` returning one message per invalid field: no category `Falta la categoría`; no canton `Falta la ubicación`; empty detail `Falta el detalle de la dirección`; empty or spaces-only description `Falta la descripción`; detail over 200 `El detalle de la dirección no puede tener más de 200 caracteres`; description over 500 `La descripción no puede tener más de 500 caracteres`; `validate()` uses it, and when the mutation fails the page keeps what was typed and shows the backend message — depends on T044
+- [X] T048 [US2] [Joel] **[BLOCKED: B-CU09]** In `useServiceRequestForm.ts` export the pure function `validateServiceRequest(data)` returning one message per invalid field: no category `Falta la categoría`; no canton `Falta la ubicación`; empty detail `Falta el detalle de la dirección`; empty or spaces-only description `Falta la descripción`; detail over 200 `El detalle de la dirección no puede tener más de 200 caracteres`; description over 500 `La descripción no puede tener más de 500 caracteres`; `validate()` uses it, and when the mutation fails the page keeps what was typed and shows the backend message — depends on T044
 
 ---
 
 ## Phase 11: US3 — Frontend: change category, cancel before confirming (P2) — **BLOCKED: B-CU09** (Joel)
 
-- [ ] T049 [US3] [Joel] **[BLOCKED: B-CU09]** In `PublishServiceRequestPage.tsx` wire `onCancel` to `reset()` and navigate to `/client` without calling the backend (FA-03: nothing is registered), and check that changing the category updates the displayed range through the derived `selectedRange` (FA-02) — depends on T046
+- [X] T049 [US3] [Joel] **[BLOCKED: B-CU09]** In `PublishServiceRequestPage.tsx` wire `onCancel` to `reset()` and navigate to `/client` without calling the backend (FA-03: nothing is registered), and check that changing the category updates the displayed range through the derived `selectedRange` (FA-02) — depends on T046
 
 ---
 
 ## Phase 12: US4 — Frontend: my requests and cancel (P3) — **BLOCKED: B-CU09** (Joel)
 
-- [ ] T050 [P] [US4] [Joel] **[BLOCKED: B-CU09]** Create `hooks/useClientServiceRequests.ts` (`useQuery`, key `['service-requests']`) and `hooks/useCancelServiceRequest.ts` (`useMutation`; `onSuccess` invalidates `['service-requests']`) — depends on T040
-- [ ] T051 [P] [US4] [Joel] **[BLOCKED: B-CU09]** Create `components/ServiceRequestList/ServiceRequestList.tsx` and `.module.css`: presentational; props `requests`, `onCancel(id)`, `isCancelling`; a table with number, category, location (`cantón, provincia`), state (`Pendiente` / `Cancelada`), date and range; a `Cancelar solicitud` button only on pending rows; `key` = `id`
-- [ ] T052 [US4] [Joel] **[BLOCKED: B-CU09]** Export the new pieces in `features/service-requests/index.ts` and create `frontend/src/pages/MyServiceRequestsPage/MyServiceRequestsPage.tsx` (container): title `Mis solicitudes`, loading text, backend error in `<p role="alert">`, a confirmation before cancelling, the backend message when cancelling fails — depends on T050, T051
-- [ ] T053 [US4] [Joel] **[BLOCKED: B-CU09]** Add the route `/client/service-requests` → `MyServiceRequestsPage` in `AppRoutes.tsx` inside `RequireRole` for `CLIENT` — depends on T052
+- [X] T050 [P] [US4] [Joel] **[BLOCKED: B-CU09]** Create `hooks/useClientServiceRequests.ts` (`useQuery`, key `['service-requests']`) and `hooks/useCancelServiceRequest.ts` (`useMutation`; `onSuccess` invalidates `['service-requests']`) — depends on T040
+- [X] T051 [P] [US4] [Joel] **[BLOCKED: B-CU09]** Create `components/ServiceRequestList/ServiceRequestList.tsx` and `.module.css`: presentational; props `requests`, `onCancel(id)`, `isCancelling`; a table with number, category, location (`cantón, provincia`), state (`Pendiente` / `Cancelada`), date and range; a `Cancelar solicitud` button only on pending rows; `key` = `id`
+- [X] T052 [US4] [Joel] **[BLOCKED: B-CU09]** Export the new pieces in `features/service-requests/index.ts` and create `frontend/src/pages/MyServiceRequestsPage/MyServiceRequestsPage.tsx` (container): title `Mis solicitudes`, loading text, backend error in `<p role="alert">`, a confirmation before cancelling, the backend message when cancelling fails — depends on T050, T051
+- [X] T053 [US4] [Joel] **[BLOCKED: B-CU09]** Add the route `/client/service-requests` → `MyServiceRequestsPage` in `AppRoutes.tsx` inside `RequireRole` for `CLIENT` — depends on T052 — **done inside `RequireSession`; see the TODO (RequireRole) in Phase 8**
 
 ---
 
 ## Phase 13: Frontend verification (Joel) — **BLOCKED: B-CU09**
 
-- [ ] T054 [P] [Joel] **[BLOCKED: B-CU09]** Run `npm run build` and `npm run lint` from `frontend/`: no errors and no warnings; `features/service-requests/` imports from no other feature
-- [ ] T055 [Joel] **[BLOCKED: B-CU09 and B-36]** With the backend running, log in as the demo client and check in the browser: categories with range, range updating on category change, province→canton, validation messages without calling the backend, publish and confirmation, my requests list, cancel, and the cancelled row without a button
-- [ ] T056 [Joel] **[BLOCKED: B-CU09]** Confirm FA-03 in the browser: cancelling the form registers nothing (the list does not grow)
+- [X] T054 [P] [Joel] **[BLOCKED: B-CU09]** Run `npm run build` and `npm run lint` from `frontend/`: no errors and no warnings; `features/service-requests/` imports from no other feature
+- [X] T055 [Joel] **[BLOCKED: B-CU09 and B-36]** With the backend running, log in as the demo client and check in the browser: categories with range, range updating on category change, province→canton, validation messages without calling the backend, publish and confirmation, my requests list, cancel, and the cancelled row without a button
+- [X] T056 [Joel] **[BLOCKED: B-CU09]** Confirm FA-03 in the browser: cancelling the form registers nothing (the list does not grow)
 
 ---
 
