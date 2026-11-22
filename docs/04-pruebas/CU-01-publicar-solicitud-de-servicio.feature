@@ -148,3 +148,11 @@ Feature: CU-01 — Publicar solicitud de servicio
     When Andrea intenta cancelar esa solicitud
     Then el sistema informa que la solicitud no existe
     And la solicitud sigue en estado "Pendiente"
+
+  Scenario: FA-06d — Cliente no puede cancelar una solicitud contratada
+    Given la solicitud SOL-0217 de Andrea está en estado "Contratada" con Jorge Brenes Campos
+    When Andrea intenta cancelar la solicitud SOL-0217
+    Then el sistema no permite la cancelación
+    And el sistema informa que solo se puede cancelar una solicitud pendiente
+    And la solicitud SOL-0217 sigue en estado "Contratada"
+    And el servicio de SOL-0217 sigue en estado "Confirmado" con Jorge Brenes Campos

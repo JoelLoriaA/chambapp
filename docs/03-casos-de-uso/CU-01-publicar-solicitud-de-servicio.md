@@ -30,8 +30,18 @@ Issue de construcción: [#11](https://github.com/JoelLoriaA/chambapp-if6100/issu
 **Sin publicación (FA-03):**
 - No se registra ninguna solicitud y los datos indicados se descartan.
 
-**Solicitud cancelada (FA-06):**
-- La solicitud pasa a estado "Cancelada", se conserva en la lista del Cliente y deja de estar disponible para los prestadores.
+**Cancelación de una solicitud pendiente (FA-06):**
+- La solicitud pasa a estado "Cancelada", se conserva en la lista del Cliente y deja de estar visible para los prestadores.
+
+**Contratación ([CU-04](CU-04-contratar-prestador.md)):**
+- Cuando el Cliente contrata a un prestador, la solicitud pasa de "Pendiente" a "Contratada": deja de estar visible para los prestadores y ya no se puede cancelar como solicitud pendiente.
+
+## Estados de la solicitud
+| Estado | Significado | Cómo se llega a él | Cómo se sale de él |
+|--------|-------------|--------------------|--------------------|
+| Pendiente | Publicada y visible para los prestadores; todavía sin prestador contratado. | Flujo principal y FA-04 de este caso de uso. | El Cliente la cancela (FA-06) o contrata a un prestador ([CU-04](CU-04-contratar-prestador.md)). |
+| Cancelada | El Cliente retiró la solicitud antes de contratar. Estado final. | FA-06. | No sale de este estado. |
+| Contratada | El Cliente contrató a un prestador y el servicio quedó "Confirmado". | [CU-04](CU-04-contratar-prestador.md). | No se cancela desde este caso de uso; el seguimiento del servicio es de [CU-05](CU-05-seguir-estado-del-servicio.md) y su cancelación de [CU-15](CU-15-cancelar-servicio.md). |
 
 ## Flujo Principal
 1. El **Cliente** selecciona la opción de publicar una nueva solicitud de servicio.
@@ -76,7 +86,7 @@ Issue de construcción: [#11](https://github.com/JoelLoriaA/chambapp-if6100/issu
 ### FA-06: El Cliente cancela una solicitud pendiente
 1. El **Cliente** abre la lista de sus solicitudes y elige cancelar una solicitud en estado "Pendiente" (después del paso 10 del flujo principal).
 2. El sistema cambia la solicitud a estado "Cancelada", la conserva en la lista del **Cliente** y deja de ofrecerla a los prestadores.
-3. Si la solicitud ya no está pendiente, el sistema informa que solo se puede cancelar una solicitud pendiente y no cambia nada.
+3. Si la solicitud ya no está pendiente (está "Cancelada" o "Contratada"), el sistema informa que solo se puede cancelar una solicitud pendiente y no cambia nada. Una solicitud "Contratada" ya tiene un servicio confirmado; su cancelación es de [CU-15](CU-15-cancelar-servicio.md).
 4. Si la solicitud pertenece a otro Cliente, el sistema informa que la solicitud no existe y no cambia nada.
 5. El caso de uso termina.
 
@@ -93,6 +103,7 @@ Pantallas del prototipo de baja fidelidad:
 - Las categorías que se ofrecen son las activas que mantiene el Administrador de la Plataforma ([RF-12](../02-requerimientos/funcionales/RF-12-mantener-categorias-de-servicio.md)).
 - El rango de tarifa estimada se muestra en menos de 3 segundos después de que el Cliente elige la categoría, y coincide con la tarifa mínima y la tarifa máxima vigentes de la categoría (criterios de aceptación de [RF-04](../02-requerimientos/funcionales/RF-04-mostrar-tarifa-estimada.md)).
 - Con pago con tarjeta, la reserva es por la tarifa máxima de la categoría, y si se rechaza, la solicitud no se publica con esa tarjeta ([CU-16](CU-16-pagar-servicio.md)).
+- Solo se puede cancelar una solicitud en estado "Pendiente"; una solicitud "Cancelada" o "Contratada" no se puede cancelar desde este caso de uso (FA-06).
 - [RS-02](../02-requerimientos/suplementarios/RS-02-privacidad-y-retencion-de-contacto-hasta-confirmacion.md): la ubicación exacta y el teléfono del Cliente permanecen enmascarados para los prestadores hasta que el servicio cambie a estado "Confirmado" ([CU-04](CU-04-contratar-prestador.md)).
 
 ## Escenarios de Prueba
@@ -116,6 +127,7 @@ Detalle Gherkin en [`../04-pruebas/CU-01-publicar-solicitud-de-servicio.feature`
 | **FA-06a:** Andrea cancela la solicitud SOL-0245, que está en estado "Pendiente". | La solicitud queda en estado "Cancelada", sigue en la lista de Andrea y deja de estar disponible para los prestadores. |
 | **FA-06b:** Andrea intenta cancelar de nuevo la solicitud SOL-0245, que ya está cancelada. | Se informa que solo se puede cancelar una solicitud pendiente y no cambia nada. |
 | **FA-06c:** Andrea intenta cancelar una solicitud que pertenece a otra Cliente. | Se informa que la solicitud no existe y no cambia nada. |
+| **FA-06d:** Con SOL-0217 en estado "Contratada" (Jorge Brenes Campos), Andrea intenta cancelarla. | El sistema no permite la cancelación, informa que solo se puede cancelar una solicitud pendiente y SOL-0217 sigue "Contratada". |
 
 ---
 

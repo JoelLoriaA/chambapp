@@ -3,9 +3,12 @@ import { MainLayout } from '@/layouts/MainLayout';
 import { HomePage } from '@/pages/HomePage/HomePage';
 import { LoginPage } from '@/pages/LoginPage/LoginPage';
 import { MyServiceRequestsPage } from '@/pages/MyServiceRequestsPage/MyServiceRequestsPage';
+import { MyServicesPage } from '@/pages/MyServicesPage/MyServicesPage';
+import { ProviderServicesPage } from '@/pages/ProviderServicesPage/ProviderServicesPage';
 import { PublishServiceRequestPage } from '@/pages/PublishServiceRequestPage/PublishServiceRequestPage';
 import { ServiceCategoriesPage } from '@/pages/ServiceCategoriesPage/ServiceCategoriesPage';
 import { ServiceProviderHomePage } from '@/pages/ServiceProviderHomePage/ServiceProviderHomePage';
+import { ServiceRequestRepliesPage } from '@/pages/ServiceRequestRepliesPage/ServiceRequestRepliesPage';
 import { RequireRole } from '@/routes/RequireRole';
 import { RequireSession } from '@/routes/RequireSession';
 
@@ -20,9 +23,12 @@ export const AppRoutes = () => (
           <Route element={<RequireRole allowedRole="CLIENT" />}>
             <Route path="/client/service-requests/new" element={<PublishServiceRequestPage />} />
             <Route path="/client/service-requests" element={<MyServiceRequestsPage />} />
+            <Route path="/client/service-requests/:id/replies" element={<ServiceRequestRepliesPage />} />
+            <Route path="/client/services" element={<MyServicesPage />} />
             <Route path="/client/*" element={<p>Inicio del Cliente</p>} />
           </Route>
           <Route element={<RequireRole allowedRole="SERVICE_PROVIDER" />}>
+            <Route path="/service-provider/services" element={<ProviderServicesPage />} />
             <Route path="/service-provider/*" element={<ServiceProviderHomePage />} />
           </Route>
           <Route element={<RequireRole allowedRole="ADMIN" />}>

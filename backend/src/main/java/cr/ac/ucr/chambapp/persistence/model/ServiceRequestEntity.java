@@ -103,8 +103,16 @@ public class ServiceRequestEntity {
         status = RequestStatus.CANCELLED;
     }
 
+    public void hire() {
+        status = RequestStatus.HIRED;
+    }
+
     public boolean isPending() {
         return status == RequestStatus.PENDING;
+    }
+
+    public boolean isHired() {
+        return status == RequestStatus.HIRED;
     }
 
     public boolean isOwnedBy(UUID candidateClientId) {
