@@ -55,4 +55,12 @@ http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
         <sqlFile path="db/changelog/014-04-insert-demo-provider-and-reply.sql"/>
     </changeSet>
 
+    <changeSet id="015-01" author="jloria">
+        <sqlFile path="db/changelog/015-01-extend-service-status-check.sql"/>
+    </changeSet>
+
+    <changeSet id="015-02" author="jloria">
+        <sqlFile path="db/changelog/015-02-create-service-status-history-table.sql"/>
+    </changeSet>
+
 </databaseChangeLog>

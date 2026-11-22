@@ -1,5 +1,4 @@
-// Single shared type: used by both the client and the provider views of a service.
-export type ServiceStatus = 'CONFIRMED';
+import type { ServiceStatus } from '@/utils/serviceStatus';
 
 export interface ServiceRequestReply {
   id: string;

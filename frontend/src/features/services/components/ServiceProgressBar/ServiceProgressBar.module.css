@@ -1,0 +1,26 @@
+.steps {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 1rem 0;
+  list-style: none;
+}
+
+.step {
+  flex: 1;
+  padding: 0.5rem;
+  border-top: 4px solid #d1d5db;
+  color: #6b7280;
+  text-align: center;
+}
+
+.done {
+  border-top-color: #16a34a;
+  color: #166534;
+}
+
+.current {
+  border-top-color: #1d4ed8;
+  color: #1e3a8a;
+  font-weight: bold;
+}

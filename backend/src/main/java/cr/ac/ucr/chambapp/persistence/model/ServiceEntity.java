@@ -72,6 +72,18 @@ public class ServiceEntity {
         updatedAt = OffsetDateTime.now();
     }
 
+    public void advanceTo(ServiceStatus target) {
+        status = target;
+    }
+
+    public boolean isProvidedBy(UUID accountId) {
+        return providerId.equals(accountId);
+    }
+
+    public boolean isOwnedBy(UUID accountId) {
+        return clientId.equals(accountId);
+    }
+
     public UUID getId() {
         return id;
     }
@@ -98,5 +110,9 @@ public class ServiceEntity {
 
     public OffsetDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public OffsetDateTime getUpdatedAt() {
+        return updatedAt;
     }
 }

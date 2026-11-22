@@ -1,10 +1,13 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { MainLayout } from '@/layouts/MainLayout';
+import { CancelServicePlaceholderPage } from '@/pages/CancelServicePlaceholderPage/CancelServicePlaceholderPage';
+import { ClientServiceTrackingPage } from '@/pages/ClientServiceTrackingPage/ClientServiceTrackingPage';
 import { HomePage } from '@/pages/HomePage/HomePage';
 import { LoginPage } from '@/pages/LoginPage/LoginPage';
 import { MyServiceRequestsPage } from '@/pages/MyServiceRequestsPage/MyServiceRequestsPage';
 import { MyServicesPage } from '@/pages/MyServicesPage/MyServicesPage';
 import { ProviderServicesPage } from '@/pages/ProviderServicesPage/ProviderServicesPage';
+import { ProviderServiceTrackingPage } from '@/pages/ProviderServiceTrackingPage/ProviderServiceTrackingPage';
 import { PublishServiceRequestPage } from '@/pages/PublishServiceRequestPage/PublishServiceRequestPage';
 import { ServiceCategoriesPage } from '@/pages/ServiceCategoriesPage/ServiceCategoriesPage';
 import { ServiceProviderHomePage } from '@/pages/ServiceProviderHomePage/ServiceProviderHomePage';
@@ -25,16 +28,22 @@ export const AppRoutes = () => (
             <Route path="/client/service-requests" element={<MyServiceRequestsPage />} />
             <Route path="/client/service-requests/:id/replies" element={<ServiceRequestRepliesPage />} />
             <Route path="/client/services" element={<MyServicesPage />} />
+            <Route path="/client/services/:id/tracking" element={<ClientServiceTrackingPage />} />
             <Route path="/client/*" element={<p>Inicio del Cliente</p>} />
           </Route>
           <Route element={<RequireRole allowedRole="SERVICE_PROVIDER" />}>
             <Route path="/service-provider/services" element={<ProviderServicesPage />} />
+            <Route
+              path="/service-provider/services/:id/tracking"
+              element={<ProviderServiceTrackingPage />}
+            />
             <Route path="/service-provider/*" element={<ServiceProviderHomePage />} />
           </Route>
           <Route element={<RequireRole allowedRole="ADMIN" />}>
             <Route path="/admin/service-categories" element={<ServiceCategoriesPage />} />
             <Route path="/admin/*" element={<p>Inicio del Administrador de la Plataforma</p>} />
           </Route>
+          <Route path="/cancel-service/:id" element={<CancelServicePlaceholderPage />} />
         </Route>
       </Route>
     </Routes>

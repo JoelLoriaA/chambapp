@@ -9,6 +9,14 @@ const formatMessage = (template: string, params: readonly string[]): string =>
     return value ?? placeholder;
   });
 
+// Returns the backend ErrorResponse when the error carries one, so a caller can read code and params.
+export const getErrorResponse = (error: unknown): ErrorResponse | null => {
+  if (axios.isAxiosError<ErrorResponse>(error) && error.response?.data?.message) {
+    return error.response.data;
+  }
+  return null;
+};
+
 export const getErrorMessage = (error: unknown): string => {
   if (axios.isAxiosError<ErrorResponse>(error)) {
     if (!error.response) {

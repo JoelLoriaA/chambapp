@@ -1,0 +1,50 @@
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  describeStatusUpdateError,
+  ServiceActionButtons,
+  ServiceContactInfo,
+  ServiceProgressBar,
+  ServiceSummary,
+  useServiceTracking,
+  useUpdateServiceStatus,
+} from '@/features/services';
+import { getErrorMessage } from '@/services/apiError';
+import type { ServiceStatus } from '@/utils/serviceStatus';
+import styles from './ProviderServiceTrackingPage.module.css';
+
+const FINAL_STATUSES: ServiceStatus[] = ['COMPLETED', 'CANCELLED'];
+
+export const ProviderServiceTrackingPage = () => {
+  const { id = '' } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { data, isPending, isError, error } = useServiceTracking('provider', id);
+  const updateStatus = useUpdateServiceStatus(id);
+
+  return (
+    <main>
+      <h1>Seguimiento del servicio</h1>
+      <Link to="/service-provider/services">Volver a servicios contratados</Link>
+      {isPending && <p>Consultando el servicio...</p>}
+      {isError && (
+        <p className={styles.error} role="alert">
+          {getErrorMessage(error)}
+        </p>
+      )}
+      {!isError && data && (
+        <>
+          <ServiceSummary service={data} />
+          <ServiceProgressBar status={data.status} />
+          <ServiceContactInfo perspective="provider" service={data} />
+          <ServiceActionButtons
+            allowedNextStatus={data.allowedNextStatus}
+            canCancel={!FINAL_STATUSES.includes(data.status)}
+            isSubmitting={updateStatus.isPending}
+            errorMessage={updateStatus.isError ? describeStatusUpdateError(updateStatus.error) : null}
+            onCancel={() => navigate(`/cancel-service/${id}`)}
+            onAdvance={(targetStatus) => updateStatus.mutate(targetStatus)}
+          />
+        </>
+      )}
+    </main>
+  );
+};
