@@ -1,9 +1,12 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { CancelServicePlaceholderPage } from '@/pages/CancelServicePlaceholderPage/CancelServicePlaceholderPage';
+import { ClientServiceTrackingPage } from '@/pages/ClientServiceTrackingPage/ClientServiceTrackingPage';
 import { HomePage } from '@/pages/HomePage/HomePage';
 import { LoginPage } from '@/pages/LoginPage/LoginPage';
 import { MyServiceRequestsPage } from '@/pages/MyServiceRequestsPage/MyServiceRequestsPage';
 import { MyServicesPage } from '@/pages/MyServicesPage/MyServicesPage';
 import { ProviderServicesPage } from '@/pages/ProviderServicesPage/ProviderServicesPage';
+import { ProviderServiceTrackingPage } from '@/pages/ProviderServiceTrackingPage/ProviderServiceTrackingPage';
 import { PublishServiceRequestPage } from '@/pages/PublishServiceRequestPage/PublishServiceRequestPage';
 import { ServiceProviderHomePage } from '@/pages/ServiceProviderHomePage/ServiceProviderHomePage';
 import { ServiceRequestRepliesPage } from '@/pages/ServiceRequestRepliesPage/ServiceRequestRepliesPage';
@@ -24,8 +27,14 @@ export const AppRoutes = () => (
         <Route path="/client/service-requests" element={<MyServiceRequestsPage />} />
         <Route path="/client/service-requests/:id/replies" element={<ServiceRequestRepliesPage />} />
         <Route path="/client/services" element={<MyServicesPage />} />
+        <Route path="/client/services/:id/tracking" element={<ClientServiceTrackingPage />} />
         <Route path="/client/*" element={<p>Inicio del Cliente</p>} />
         <Route path="/service-provider/services" element={<ProviderServicesPage />} />
+        <Route
+          path="/service-provider/services/:id/tracking"
+          element={<ProviderServiceTrackingPage />}
+        />
+        <Route path="/cancel-service/:id" element={<CancelServicePlaceholderPage />} />
         <Route path="/service-provider/*" element={<ServiceProviderHomePage />} />
         <Route path="/admin/*" element={<p>Inicio del Administrador de la Plataforma</p>} />
       </Route>

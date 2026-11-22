@@ -1,0 +1,13 @@
+.summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+}
+
+.summary dt {
+  font-weight: bold;
+}
+
+.summary dd {
+  margin: 0;
+}

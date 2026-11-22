@@ -1,0 +1,13 @@
+.contact {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+}
+
+.contact dt {
+  font-weight: bold;
+}
+
+.contact dd {
+  margin: 0;
+}

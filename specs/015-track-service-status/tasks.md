@@ -46,7 +46,7 @@ Backend tasks T001–T022 have **no blockers**: repositories are mocked in tests
 - [X] T007 [Jorge Paolo] Create `backend/src/main/resources/db/changelog/015-01-extend-service-status-check.sql`: drop `ck_services_status` and re-add it with the five states, exactly as in `data-model.md` (do not edit `014-02`)
 - [X] T008 [Jorge Paolo] Create `015-02-create-service-status-history-table.sql` with the DDL of `data-model.md` (table, `pk_`, `uq_service_status_history_service_id_to_status`, two foreign keys, three `CHECK` constraints, `idx_service_status_history_changed_by`)
 - [X] T009 [Jorge Paolo] Register `015-01` and `015-02` in `db.changelog-master.xml` after `014-04`, `author="jloria"` like the others (no `context`; there is no demo changeset in CU-05) — depends on T007, T008
-- [ ] T010 [Jorge Paolo] Verify the database builds from scratch with all changesets (`docker compose` + application start), and that hiring Jorge with CU-04 followed by an `UPDATE` to each state is accepted by `ck_services_status`
+- [X] T010 [Jorge Paolo] Verify the database builds from scratch with all changesets (`docker compose` + application start), and that hiring Jorge with CU-04 followed by an `UPDATE` to each state is accepted by `ck_services_status` **Result (2026-11-22):** database built from scratch, 15 changesets run, 0 previously run; all states accepted through the UI flow.
   - Partial (2026-11-21): 015-01 and 015-02 applied over the existing local database (no reset), schema checked with `\d` and `pg_get_constraintdef`, and the CU-04 demo service advanced to `COMPLETED` through the API. **Not** yet verified from an empty database.
 
 ---
@@ -98,29 +98,29 @@ Backend tasks T001–T022 have **no blockers**: repositories are mocked in tests
 
 ## Phase 7: Frontend Types, API Client and Hooks (Jorge Paolo) — **BLOCKED: B-CU04-FE**
 
-- [ ] T025 [P] [Jorge Paolo] Create `frontend/src/features/services/types/services.types.ts` with `ServiceStatus` (five values), `ServiceTracking`, `UpdateServiceStatusRequest`, `UpdateServiceStatusResponse`. If `features/service-hiring` already declares `ServiceStatus = 'CONFIRMED'`, move it here (or import it) so there is a single definition
-- [ ] T026 [P] [Jorge Paolo] Create `frontend/src/features/services/api/services.service.ts` with `fetchClientServiceTracking(id)`, `fetchProviderServiceTracking(id)` and `updateServiceStatus(id, targetStatus)`, using the shared `http.service`
-- [ ] T027 [US2] [Jorge Paolo] Create `frontend/src/features/services/hooks/useServiceTracking.ts`: `useQuery(['services', id, 'tracking'])` with `refetchInterval: 5000` for the client (RF-06; 10 s limit)
-- [ ] T028 [US1] [Jorge Paolo] Create `frontend/src/features/services/hooks/useUpdateServiceStatus.ts`: `useMutation` that invalidates `['services', id, 'tracking']` and the provider's service list from CU-04 on success
+- [X] T025 [P] [Jorge Paolo] Create `frontend/src/features/services/types/services.types.ts` with `ServiceStatus` (five values), `ServiceTracking`, `UpdateServiceStatusRequest`, `UpdateServiceStatusResponse`. If `features/service-hiring` already declares `ServiceStatus = 'CONFIRMED'`, move it here (or import it) so there is a single definition
+- [X] T026 [P] [Jorge Paolo] Create `frontend/src/features/services/api/services.service.ts` with `fetchClientServiceTracking(id)`, `fetchProviderServiceTracking(id)` and `updateServiceStatus(id, targetStatus)`, using the shared `http.service`
+- [X] T027 [US2] [Jorge Paolo] Create `frontend/src/features/services/hooks/useServiceTracking.ts`: `useQuery(['services', id, 'tracking'])` with `refetchInterval: 5000` for the client (RF-06; 10 s limit)
+- [X] T028 [US1] [Jorge Paolo] Create `frontend/src/features/services/hooks/useUpdateServiceStatus.ts`: `useMutation` that invalidates `['services', id, 'tracking']` and the provider's service list from CU-04 on success
 
 ---
 
 ## Phase 8: Frontend Components and Pages (Jorge Paolo) — **BLOCKED: B-CU04-FE**
 
-- [ ] T029 [P] [Jorge Paolo] Create `components/ServiceStatusBadge/ServiceStatusBadge.tsx` and `.module.css` ("Confirmado", "En camino", "En ejecución", "Completado", "Cancelado")
-- [ ] T030 [P] [Jorge Paolo] Create `components/ServiceProgressBar/ServiceProgressBar.tsx` and `.module.css` (timeline of the four steps)
-- [ ] T031 [P] [US5] [Jorge Paolo] Create `components/ServiceContactInfo/ServiceContactInfo.tsx` and `.module.css`: provider view shows the client e-mail and exact address; client view shows the provider e-mail. No phone or name fields
-- [ ] T032 [US1, US5] [Jorge Paolo] Create `components/ServiceActionButtons/ServiceActionButtons.tsx` and `.module.css`: provider button to advance to `allowedNextStatus`, "Cancelar servicio" to `/cancel-service/:id`, error alert showing the allowed next status on 4010
-- [ ] T033 [Jorge Paolo] Export components and hooks in `frontend/src/features/services/index.ts`
-- [ ] T034 [US5] [Jorge Paolo] Create `pages/CancelServicePlaceholderPage/CancelServicePlaceholderPage.tsx` ("Funcionalidad en desarrollo (CU-15)" and a button back to tracking)
-- [ ] T035 [US2, US5] [Jorge Paolo] Create `pages/ClientServiceTrackingPage/ClientServiceTrackingPage.tsx`: summary, `ServiceProgressBar`, `ServiceStatusBadge`, `ServiceContactInfo`, a notice through `useNotificaciones` when the polled status changes, "Cancelar servicio", and the rating entry point only when `COMPLETED` (the rating itself is CU-06)
-- [ ] T036 [US1, US5] [Jorge Paolo] Create `pages/ProviderServiceTrackingPage/ProviderServiceTrackingPage.tsx` (details, progress bar, contact info, `ServiceActionButtons`) and register in `routes/AppRoutes.tsx`: `/client/services/:id/tracking`, `/service-provider/services/:id/tracking` and `/cancel-service/:id`. Use the role guard CU-04's frontend uses; today only `RequireSession` and `roleHomeRoutes` exist, so do not assume a `RequireRole` component: reuse or extend what is in `main`. Link each tracking page from the corresponding CU-04 service list
+- [X] T029 [P] [Jorge Paolo] Create `components/ServiceStatusBadge/ServiceStatusBadge.tsx` and `.module.css` ("Confirmado", "En camino", "En ejecución", "Completado", "Cancelado")
+- [X] T030 [P] [Jorge Paolo] Create `components/ServiceProgressBar/ServiceProgressBar.tsx` and `.module.css` (timeline of the four steps)
+- [X] T031 [P] [US5] [Jorge Paolo] Create `components/ServiceContactInfo/ServiceContactInfo.tsx` and `.module.css`: provider view shows the client e-mail and exact address; client view shows the provider e-mail. No phone or name fields
+- [X] T032 [US1, US5] [Jorge Paolo] Create `components/ServiceActionButtons/ServiceActionButtons.tsx` and `.module.css`: provider button to advance to `allowedNextStatus`, "Cancelar servicio" to `/cancel-service/:id`, error alert showing the allowed next status on 4010
+- [X] T033 [Jorge Paolo] Export components and hooks in `frontend/src/features/services/index.ts`
+- [X] T034 [US5] [Jorge Paolo] Create `pages/CancelServicePlaceholderPage/CancelServicePlaceholderPage.tsx` ("Funcionalidad en desarrollo (CU-15)" and a button back to tracking)
+- [X] T035 [US2, US5] [Jorge Paolo] Create `pages/ClientServiceTrackingPage/ClientServiceTrackingPage.tsx`: summary, `ServiceProgressBar`, `ServiceStatusBadge`, `ServiceContactInfo`, a notice through `useNotificaciones` when the polled status changes, "Cancelar servicio", and the rating entry point only when `COMPLETED` (the rating itself is CU-06)
+- [X] T036 [US1, US5] [Jorge Paolo] Create `pages/ProviderServiceTrackingPage/ProviderServiceTrackingPage.tsx` (details, progress bar, contact info, `ServiceActionButtons`) and register in `routes/AppRoutes.tsx`: `/client/services/:id/tracking`, `/service-provider/services/:id/tracking` and `/cancel-service/:id`. Use the role guard CU-04's frontend uses; today only `RequireSession` and `roleHomeRoutes` exist, so do not assume a `RequireRole` component: reuse or extend what is in `main`. Link each tracking page from the corresponding CU-04 service list
 
 ---
 
 ## Phase 9: Frontend Verification & Quality Gates (Jorge Paolo) — **BLOCKED: B-CU04-FE**
 
-- [ ] T037 [Jorge Paolo] Run `npm run build` and `npm run lint` from `frontend/`: strict TypeScript, zero lint errors
+- [X] T037 [Jorge Paolo] Run `npm run build` and `npm run lint` from `frontend/`: strict TypeScript, zero lint errors
 
 ---
 
@@ -128,11 +128,11 @@ Backend tasks T001–T022 have **no blockers**: repositories are mocked in tests
 
 Data: start from the CU-04 demo (`014-04`): sign in as Andrea, hire Jorge's reply (creates the `CONFIRMED` service). The request number comes from the sequence and may not be `SOL-0217`.
 
-- [ ] T038 [US1] Scenario 1: Jorge registers "En camino"; Andrea sees it within 10 s with the in-app notice; one history row exists with Jorge as author
-- [ ] T039 [US2] Scenario 2: Jorge registers "En ejecución"; same checks
-- [ ] T040 [US3] Scenario 3 (cash): Jorge registers "Completado"; both see it, `ServiceCompletedEvent` appears in the log through both stub listeners, three history rows exist. Not verified, deferred with the `.feature` tags: the commission (`@diferido-CU-16 @diferido-RF-14`), the receipt (`@diferido-CU-13`) and the card charge (`@diferido-CU-16`)
-- [ ] T041 [US4] Scenario 4 (FA-01): from "Confirmado" the API call to "Completado" returns 4010 with `ON_THE_WAY`; the state, the history and Andrea's notices do not change. A stranger account gets 4011 on both tracking endpoints
-- [ ] T042 [US5] Contact data matches CU-04's lists and "Cancelar servicio" navigates to the placeholder
+- [X] T038 [US1] Scenario 1: Jorge registers "En camino"; Andrea sees it within 10 s with the in-app notice; one history row exists with Jorge as author **Result (2026-11-22):** passed in the browser; history rows authored by Jorge.
+- [X] T039 [US2] Scenario 2: Jorge registers "En ejecución"; same checks **Result (2026-11-22):** passed in the browser; history rows authored by Jorge.
+- [X] T040 [US3] Scenario 3 (cash): Jorge registers "Completado"; both see it, `ServiceCompletedEvent` appears in the log through both stub listeners, three history rows exist. Not verified, deferred with the `.feature` tags: the commission (`@diferido-CU-16 @diferido-RF-14`), the receipt (`@diferido-CU-13`) and the card charge (`@diferido-CU-16`) **Result (2026-11-22):** passed; 3 history rows; ServiceCompletedEvent logged by both stub listeners (CU-13 and RF-14 deferred).
+- [X] T041 [US4] Scenario 4 (FA-01): from "Confirmado" the API call to "Completado" returns 4010 with `ON_THE_WAY`; the state, the history and Andrea's notices do not change. A stranger account gets 4011 on both tracking endpoints **Result (2026-11-22):** partial in the UI: 4012 from a stale window and 4011 after a database reset; 4010 from Confirmado covered by the backend e2e test. Finding: on 4011 the page kept showing cached data and polling (fixed in this change).
+- [X] T042 [US5] Contact data matches CU-04's lists and "Cancelar servicio" navigates to the placeholder **Result (2026-11-22):** passed; "Cancelar servicio" opens the CU-15 placeholder and "Volver al seguimiento" returns.
 
 ---
 

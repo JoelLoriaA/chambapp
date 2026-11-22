@@ -12,5 +12,4 @@ export type {
   ProviderService,
   ServiceRequestReplies,
   ServiceRequestReply,
-  ServiceStatus,
 } from '@/features/service-hiring/types/service-hiring.types';
