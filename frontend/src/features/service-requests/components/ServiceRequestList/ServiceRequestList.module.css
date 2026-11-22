@@ -1,0 +1,26 @@
+.table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.table th,
+.table td {
+  padding: 0.5rem;
+  text-align: left;
+  border-bottom: 1px solid #ccc;
+}
+
+.button {
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid #b91c1c;
+  border-radius: 4px;
+  background-color: transparent;
+  color: #b91c1c;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
