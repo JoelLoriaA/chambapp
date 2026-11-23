@@ -1,0 +1,218 @@
+erDiagram
+    direction LR
+
+    %% ========================================================
+    %% TABLAS EXISTENTES EN LIQUIBASE
+    %% ========================================================
+
+    %% CUENTAS (Changeset 004, 005, 018-02)
+    user_accounts {
+        uuid id PK "gen_random_uuid()"
+        varchar(150) full_name "nombre completo del usuario"
+        varchar(255) email UK "uq_user_accounts_email"
+        varchar(20) phone UK "uq_user_accounts_phone (CU-08)"
+        varchar(255) password_hash "Hash BCrypt (RS-03)"
+        varchar(20) role "enum UserRole; ck_user_accounts_role"
+        int failed_attempts "DEFAULT 0; ck_user_accounts_attempts"
+        timestamptz locked_until "NULL indica cuenta no bloqueada"
+        timestamptz created_at "DEFAULT NOW()"
+        timestamptz updated_at "DEFAULT NOW(); actualizado con @UpdateTimestamp"
+    }
+
+    %% CATEGORIAS DE SERVICIO (Changeset 001, 003)
+    service_categories {
+        uuid id PK "gen_random_uuid()"
+        varchar(80) name UK "uq_service_categories_name"
+        numeric(12_2) min_fee "ck_service_categories_min_fee: min_fee > 0"
+        numeric(12_2) max_fee "ck_service_categories_fee_range: max_fee >= min_fee"
+        numeric(5_2) commission_percentage "ck_service_categories_commission_percentage: 0 a 100"
+        boolean active "DEFAULT TRUE; borrado logico (CU-11 FA-02)"
+    }
+
+    %% UBICACIONES (Changeset 011-01)
+    provinces {
+        uuid id PK "gen_random_uuid()"
+        varchar(50) name UK "uq_provinces_name"
+        timestamptz created_at "DEFAULT NOW()"
+        timestamptz updated_at "DEFAULT NOW()"
+    }
+
+    cantons {
+        uuid id PK "gen_random_uuid()"
+        uuid province_id FK "fk_cantons_province_id; idx_cantons_province_id"
+        varchar(80) name UK "uq_cantons_province_id_name (con province_id)"
+        timestamptz created_at "DEFAULT NOW()"
+        timestamptz updated_at "DEFAULT NOW()"
+    }
+
+    %% SOLICITUDES DE SERVICIO (Changeset 011-02, 014-03)
+    service_requests {
+        uuid id PK "gen_random_uuid()"
+        varchar(20) request_number UK "uq_service_requests_request_number (SOL-0001)"
+        uuid client_id FK "fk_service_requests_client_id -> user_accounts(id)"
+        uuid category_id FK "fk_service_requests_category_id -> service_categories(id)"
+        uuid canton_id FK "fk_service_requests_canton_id -> cantons(id)"
+        varchar(200) address_detail "detalle de direccion exacta"
+        varchar(500) description "descripcion del trabajo"
+        varchar(20) payment_method "ck_..._payment_method: CASH"
+        varchar(20) status "ck_..._status: PENDING, CANCELLED, HIRED"
+        numeric(12_2) min_fee "instantanea de categoria al publicar"
+        numeric(12_2) max_fee "instantanea de categoria al publicar"
+        numeric(5_2) commission_percentage "instantanea de categoria al publicar"
+        timestamptz created_at "DEFAULT NOW()"
+        timestamptz updated_at "DEFAULT NOW()"
+    }
+
+    %% RESPUESTAS DE PRESTADORES (Changeset 014-01)
+    service_request_replies {
+        uuid id PK "gen_random_uuid()"
+        uuid request_id FK "fk_..._request_id -> service_requests(id); uq con provider_id"
+        uuid provider_id FK "fk_..._provider_id -> user_accounts(id); idx_..."
+        numeric(12_2) proposed_fee "ck_..._proposed_fee: proposed_fee > 0"
+        varchar(20) status "ck_..._status: PENDING, ACCEPTED, DISCARDED"
+        timestamptz created_at "DEFAULT NOW()"
+        timestamptz updated_at "DEFAULT NOW()"
+    }
+
+    %% SOLICITUDES DESCARTADAS POR PRESTADORES (Changeset 013-01)
+    service_request_dismissals {
+        uuid id PK "gen_random_uuid()"
+        uuid request_id FK "fk_..._request_id -> service_requests(id); uq con provider_id"
+        uuid provider_id FK "fk_..._provider_id -> user_accounts(id); idx_..."
+        timestamptz created_at "DEFAULT NOW()"
+        timestamptz updated_at "DEFAULT NOW()"
+    }
+
+    %% SERVICIOS CONTRATADOS (Changeset 014-02, 015-01)
+    services {
+        uuid id PK "gen_random_uuid()"
+        uuid request_id FK,UK "fk_services_request_id; uq_services_request_id (1 contratacion)"
+        uuid client_id FK "fk_services_client_id -> user_accounts(id); idx_..."
+        uuid provider_id FK "fk_services_provider_id -> user_accounts(id); idx_..."
+        numeric(12_2) final_fee "NOT NULL; ck_services_final_fee: final_fee > 0 (pendiente issue 49 fila 9)"
+        varchar(20) status "ck_services_status: CONFIRMED, ON_THE_WAY, IN_PROGRESS, COMPLETED, CANCELLED"
+        timestamptz created_at "momento del estado inicial CONFIRMED"
+        timestamptz updated_at "DEFAULT NOW()"
+    }
+
+    %% HISTORIAL DE ESTADOS DEL SERVICIO (Changeset 015-02)
+    service_status_history {
+        uuid id PK "gen_random_uuid()"
+        uuid service_id FK "fk_service_status_history_service_id"
+        varchar(20) from_status "ck_..._from_status"
+        varchar(20) to_status "ck_..._to_status; uq con service_id"
+        uuid changed_by FK "fk_service_status_history_changed_by -> user_accounts(id)"
+        timestamptz created_at "momento de la transicion; registro inmutable"
+        timestamptz updated_at "DEFAULT NOW()"
+    }
+
+    %% ========================================================
+    %% TABLAS PLANIFICADAS (NO EXISTEN EN LIQUIBASE TODAVÍA)
+    %% ========================================================
+
+    %% PLANIFICADA: CU-02 / CU-14 (spec 012)
+    provider_profiles {
+        uuid id PK "gen_random_uuid()"
+        uuid account_id FK,UK "fk_..._account_id -> user_accounts(id); uq_..._account_id"
+        varchar(20) identification UK "uq_provider_profiles_identification (CU-02 FA-02)"
+        varchar(22) bank_account "IBAN de Costa Rica; se muestra solo ultimos 4"
+        varchar(30) status "enum ProviderStatus: PENDING_VERIFICATION, ACTIVE, REJECTED"
+        varchar(500) rejection_reason "obligatorio si status = REJECTED"
+        timestamptz decided_at
+        uuid decided_by FK "fk_provider_profiles_decided_by -> user_accounts(id)"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    %% PLANIFICADA: CU-02 (spec 012)
+    provider_categories {
+        uuid id PK "gen_random_uuid()"
+        uuid profile_id FK "fk_provider_categories_profile_id -> provider_profiles(id); uq con category_id"
+        uuid category_id FK "fk_provider_categories_category_id -> service_categories(id)"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    %% PLANIFICADA: CU-02 (spec 012)
+    provider_coverage_cantons {
+        uuid id PK "gen_random_uuid()"
+        uuid profile_id FK "fk_..._profile_id -> provider_profiles(id); uq con canton_id"
+        uuid canton_id FK "fk_provider_coverage_cantons_canton_id -> cantons(id)"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    %% PLANIFICADA: CU-10 (spec 020)
+    provider_verification_notifications {
+        uuid id PK "gen_random_uuid()"
+        uuid profile_id FK,UK "fk_..._profile_id -> provider_profiles(id); uq_..._profile_id"
+        uuid administrator_id FK "fk_..._administrator_id -> user_accounts(id)"
+        varchar(30) result "enum VerificationResult: APPROVED, REJECTED"
+        varchar(500) reason "obligatorio si result = REJECTED"
+        boolean read "DEFAULT FALSE"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    %% PLANIFICADA: CU-16
+    client_payment_cards {
+        uuid id PK "gen_random_uuid()"
+        uuid client_id FK "fk_client_payment_cards_client_id -> user_accounts(id)"
+        varchar(100) processor_reference UK "token devuelto por procesador (RS-03 pto. 7)"
+        varchar(30) brand "ck_client_payment_cards_brand"
+        char(4) last_four "ck_client_payment_cards_last_four"
+        boolean active "DEFAULT TRUE; borrado logico (CU-16 FA-02)"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    %% PLANIFICADA: CU-07 / RF-14
+    commissions {
+        uuid id PK "gen_random_uuid()"
+        uuid service_id FK,UK "fk_commissions_service_id; uq_commissions_service_id"
+        uuid provider_id FK "fk_commissions_provider_id -> user_accounts(id)"
+        numeric(12_2) amount "final_fee * commission_percentage; ck_commissions_amount"
+        varchar(20) status "enum CommissionStatus; ck_commissions_status"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+
+    %% ========================================================
+    %% RELACIONES
+    %% ========================================================
+
+    %% Ubicaciones
+    provinces ||--o{ cantons : "contiene"
+    cantons ||--o{ service_requests : "ubica"
+
+    %% Cuentas y perfiles
+    user_accounts ||--o| provider_profiles : "posee perfil (1:1)"
+    user_accounts ||--o{ provider_profiles : "audita decision"
+    provider_profiles ||--o| provider_verification_notifications : "notificado en"
+    user_accounts ||--o{ provider_verification_notifications : "emite notificacion"
+    user_accounts ||--o{ client_payment_cards : "registra tarjetas"
+
+    %% Categorias y cobertura de prestadores
+    provider_profiles ||--o{ provider_categories : "atiende"
+    service_categories ||--o{ provider_categories : "clasifica perfil"
+    provider_profiles ||--o{ provider_coverage_cantons : "cubre"
+    cantons ||--o{ provider_coverage_cantons : "abarca perfil"
+
+    %% Solicitudes, respuestas y descartes
+    service_categories ||--o{ service_requests : "clasifica"
+    user_accounts ||--o{ service_requests : "publica como cliente"
+    service_requests ||--o{ service_request_replies : "recibe respuestas"
+    user_accounts ||--o{ service_request_replies : "responde como prestador"
+    service_requests ||--o{ service_request_dismissals : "es descartada en"
+    user_accounts ||--o{ service_request_dismissals : "descarta como prestador"
+
+    %% Servicios y seguimiento
+    service_requests ||--o| services : "se contrata como"
+    user_accounts ||--o{ services : "contrata como cliente"
+    user_accounts ||--o{ services : "brinda como prestador"
+    services ||--o{ service_status_history : "registra transiciones"
+    user_accounts ||--o{ service_status_history : "cambia estado"
+
+    %% Comisiones
+    services ||--o| commissions : "genera comision"
+    user_accounts ||--o{ commissions : "retiene a prestador"
