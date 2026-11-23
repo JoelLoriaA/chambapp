@@ -18,6 +18,9 @@ import java.util.UUID;
 @RequestMapping("/api/private/admin/service-categories")
 public class CreateServiceCategoryController {
 
+    // A category that was just created cannot be used by any service request yet.
+    private static final long NEW_CATEGORY_PENDING_REQUESTS = 0;
+
     private final CreateServiceCategoryHandler createServiceCategoryHandler;
 
     public CreateServiceCategoryController(CreateServiceCategoryHandler createServiceCategoryHandler) {
@@ -32,7 +35,8 @@ public class CreateServiceCategoryController {
         return switch (createServiceCategoryHandler.handle(command)) {
             case CreateServiceCategoryHandler.Result.Created created -> ResponseEntity.ok(
                     new ServiceCategoryResponse(created.id(), created.name(), created.minFee(),
-                            created.maxFee(), created.commissionPercentage(), created.active()));
+                            created.maxFee(), created.commissionPercentage(), created.active(),
+                            NEW_CATEGORY_PENDING_REQUESTS));
             case CreateServiceCategoryHandler.Result.MissingField missing -> ResponseEntity.badRequest()
                     .body(ErrorResponse.of(ErrorCode.REQUIRED_FIELDS, correlationId, missing.field()));
             case CreateServiceCategoryHandler.Result.NameTooLong ignored -> ResponseEntity.badRequest()

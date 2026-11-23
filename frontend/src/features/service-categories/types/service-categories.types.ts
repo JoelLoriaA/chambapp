@@ -5,6 +5,7 @@ export interface ServiceCategoryResponse {
   maxFee: number;
   commissionPercentage: number;
   active: boolean;
+  pendingRequestCount: number;
 }
 
 export interface CreateServiceCategoryRequest {

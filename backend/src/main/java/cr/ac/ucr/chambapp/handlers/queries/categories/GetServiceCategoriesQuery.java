@@ -15,6 +15,7 @@ public interface GetServiceCategoriesQuery {
     }
 
     record ServiceCategory(UUID id, String name, BigDecimal minFee, BigDecimal maxFee,
-                           BigDecimal commissionPercentage, boolean active) {
+                           BigDecimal commissionPercentage, boolean active,
+                           long pendingRequestCount) {
     }
 }

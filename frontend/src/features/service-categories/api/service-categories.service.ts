@@ -1,4 +1,4 @@
-import { doGet, doPost } from '@/services/http.service';
+import { doGet, doPatch, doPost } from '@/services/http.service';
 import type {
   CreateServiceCategoryRequest,
   ServiceCategoryResponse,
@@ -13,3 +13,6 @@ export const createServiceCategory = (
   request: CreateServiceCategoryRequest,
 ): Promise<ServiceCategoryResponse> =>
   doPost<ServiceCategoryResponse>(SERVICE_CATEGORIES_URL, request);
+
+export const deactivateServiceCategory = (id: string): Promise<ServiceCategoryResponse> =>
+  doPatch<ServiceCategoryResponse>(`${SERVICE_CATEGORIES_URL}/${id}/deactivate`);

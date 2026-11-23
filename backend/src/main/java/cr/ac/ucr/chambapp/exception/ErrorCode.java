@@ -25,6 +25,8 @@ public enum ErrorCode {
     COMMISSION_OUT_OF_RANGE(3004, "El porcentaje de comisión debe estar entre 0 % y 100 %"),
     NAME_TOO_LONG(3005, "El nombre no puede tener más de 80 caracteres"),
     TOO_MANY_DECIMALS(3006, "Las tarifas y el porcentaje de comisión admiten como máximo 2 decimales"),
+    SERVICE_CATEGORY_NOT_FOUND(3007, "La categoría no existe"),
+    SERVICE_CATEGORY_ALREADY_INACTIVE(3008, "La categoría ya está inactiva"),
 
     // Service requests 4000 - 4999
     SERVICE_CATEGORY_UNAVAILABLE(4001, "La categoría elegida no está disponible"),

@@ -2,15 +2,33 @@ import {
   ServiceCategoryForm,
   ServiceCategoryList,
   useCreateServiceCategory,
+  useDeactivateServiceCategory,
   useServiceCategories,
   useServiceCategoryForm,
 } from '@/features/service-categories';
+import type { ServiceCategoryResponse } from '@/features/service-categories';
 import { getErrorMessage } from '@/services/apiError';
+
+const describePendingRequests = (count: number): string =>
+  count === 1
+    ? 'Tiene 1 solicitud pendiente'
+    : `Tiene ${count} solicitudes pendientes`;
 
 export const ServiceCategoriesPage = () => {
   const { data, isPending, isError, error } = useServiceCategories();
   const createCategory = useCreateServiceCategory();
   const form = useServiceCategoryForm();
+  const deactivateCategory = useDeactivateServiceCategory();
+
+  const handleDeactivate = (category: ServiceCategoryResponse) => {
+    const message =
+      `¿Desea desactivar la categoría "${category.name}"? ` +
+      `${describePendingRequests(category.pendingRequestCount)}, que la conservarán; ` +
+      'dejará de ofrecerse al publicar solicitudes.';
+    if (window.confirm(message)) {
+      deactivateCategory.mutate(category.id);
+    }
+  };
 
   const handleSubmit = () => {
     if (!form.validate()) {
@@ -42,7 +60,16 @@ export const ServiceCategoriesPage = () => {
         <h2>Categorías registradas</h2>
         {isPending && <p>Consultando las categorías...</p>}
         {isError && <p role="alert">{getErrorMessage(error)}</p>}
-        {data && <ServiceCategoryList categories={data} />}
+        {deactivateCategory.isError && (
+          <p role="alert">{getErrorMessage(deactivateCategory.error)}</p>
+        )}
+        {data && (
+          <ServiceCategoryList
+            categories={data}
+            onDeactivate={handleDeactivate}
+            isDeactivating={deactivateCategory.isPending}
+          />
+        )}
       </section>
     </main>
   );

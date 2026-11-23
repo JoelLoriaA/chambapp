@@ -1,4 +1,4 @@
-# Implementation Plan: CU-11 — Service categories (list and create)
+# Implementation Plan: CU-11 — Service categories (list, create and deactivate)
 
 **Branch**: `feature/CU-11-service-categories` | **Date**: 2026-11-20 | **Spec**: [spec.md](spec.md)
 
@@ -12,7 +12,20 @@ whose invalid-input outcomes are `Result` variants, and two controllers on
 `/api/private/admin/service-categories` (role `ADMIN`). Frontend: feature `service-categories` with a
 list, a creation form and a container page.
 
-Two sequencing facts shape this plan:
+**Extension (2026-11-22, branch `feature/CU-11-deactivate-category`)**: FA-02 (deactivate) and the
+cancellation of a deactivation (FA-05). Backend: the admin list adds `pendingRequestCount` per category
+(requests in status `PENDING`, counted with a derived query on `ServiceRequestRepository`); a command
+`DeactivateServiceCategoryHandler` with `Result` variants `Deactivated`, `NotFound` (3007) and
+`AlreadyInactive` (3008), exposed by `DeactivateServiceCategoryController` on
+`PATCH /api/private/admin/service-categories/{id}/deactivate`. `ServiceCategoryEntity` gains a
+`deactivate()` method; **no schema change**. Frontend: a "Desactivar" button on active rows, a
+`window.confirm` that states the number of pending requests (same pattern as cancelling a request in
+CU-01), and a mutation that invalidates the categories queries. FA-05 is the `window.confirm` returning
+`false`: no request is sent. CU-01 already offers and accepts only active categories
+(`GetActiveServiceCategoriesQuery`, `CreateServiceRequestHandler` → `CategoryUnavailable`); nothing changes
+there. FA-01 (modify) stays out of scope.
+
+Two sequencing facts shaped the original plan (both are now resolved in `main`):
 
 1. **Backend end-to-end test depends on issue #36.** `ServiceCategoryEntity` maps table
    `service_categories`, but changesets 1 and 2 still create `categoria_servicio`. The rename to English
@@ -60,7 +73,7 @@ Two sequencing facts shape this plan:
 | III — Plural `snake_case` tables, `created_at`/`updated_at` | ✓ | The table name and columns are brought to English by #36, not by CU-11. `created_at`/`updated_at` are also pending in #36 ([research.md](research.md) D-02) |
 | IV — Schema only through Liquibase, applied changesets untouched | ✓ | CU-11 does not touch the schema |
 | V — Consistent frontend | ✓ | `features/service-categories/`, page as container, server data in React Query, HTTP through `http.service.ts` |
-| VI — Only what the spec asks for | ✓ | No modify/deactivate; no new dependencies |
+| VI — Only what the spec asks for | ✓ | No modify (FA-01); no reactivation; no new dependencies |
 | Security — `/api/private/admin/**` requires `ADMIN` | ✓ | Already enforced in `WebSecurityConfig`; not modified |
 
 No violations.
@@ -101,6 +114,33 @@ backend/src/main/java/cr/ac/ucr/chambapp/
 ├── persistence/repositories/ServiceCategoryRepository.java  (MODIFIED: +2 methods)
 └── exception/ErrorCode.java                          (MODIFIED: +3001..3006)
 
+# Extension FA-02 / FA-05 (deactivate)
+backend/src/main/java/cr/ac/ucr/chambapp/
+├── api/controllers/DeactivateServiceCategoryController.java          (NEW — PATCH)
+├── api/controllers/CreateServiceCategoryController.java              (MODIFIED: pendingRequestCount = 0)
+├── api/controllers/ServiceCategoryQueriesController.java             (MODIFIED: pendingRequestCount)
+├── api/responses/ServiceCategoryResponse.java                        (MODIFIED: +pendingRequestCount)
+├── handlers/commands/categories/DeactivateServiceCategoryHandler.java        (NEW)
+├── handlers/commands/categories/impl/DeactivateServiceCategoryHandlerImpl.java (NEW)
+├── handlers/queries/categories/GetServiceCategoriesQuery.java        (MODIFIED: +pendingRequestCount)
+├── handlers/queries/categories/impl/GetServiceCategoriesQueryImpl.java (MODIFIED: counts PENDING requests)
+├── persistence/model/ServiceCategoryEntity.java                      (MODIFIED: +deactivate())
+├── persistence/repositories/ServiceRequestRepository.java            (MODIFIED: +countByCategoryIdAndStatus)
+└── exception/ErrorCode.java                                          (MODIFIED: +3007, 3008)
+
+backend/src/test/java/cr/ac/ucr/chambapp/tests/handlers/
+├── commands/categories/DeactivateServiceCategoryHandlerTests.java    (NEW)
+└── queries/categories/GetServiceCategoriesQueryTests.java            (MODIFIED)
+
+frontend/src/
+├── services/http.service.ts                                          (MODIFIED: +doPatch)
+├── features/service-categories/types/service-categories.types.ts     (MODIFIED: +pendingRequestCount)
+├── features/service-categories/api/service-categories.service.ts     (MODIFIED: +deactivateServiceCategory)
+├── features/service-categories/hooks/useDeactivateServiceCategory.ts (NEW)
+├── features/service-categories/components/ServiceCategoryList/       (MODIFIED: "Desactivar" button)
+├── features/service-categories/index.ts                              (MODIFIED)
+└── pages/ServiceCategoriesPage/ServiceCategoriesPage.tsx             (MODIFIED: window.confirm + mutation)
+
 backend/src/test/java/cr/ac/ucr/chambapp/tests/handlers/
 ├── commands/categories/CreateServiceCategoryHandlerTests.java  (NEW)
 └── queries/categories/GetServiceCategoriesQueryTests.java      (NEW)
@@ -137,6 +177,19 @@ The `/admin/service-categories` route goes inside the `RequireRole` guard for `A
 - **CU-09** provides the frontend infrastructure and the login that issues the `ADMIN` token.
 
 Merge note: `ErrorCode.java` is also edited by CU-09 (codes 2001 and 2002); whichever branch merges second resolves a small textual conflict.
+
+### Decisions of the extension
+
+- **Pending = `PENDING`.** FA-02 says "solicitudes en curso"; the only in-progress state before hiring is
+  `PENDING`. `CANCELLED` and `HIRED` are not counted.
+- **Count per category with a derived query** (`countByCategoryIdAndStatus`), one query per category. The
+  catalog is a handful of rows, and the guidelines prefer derived queries over `@Query`.
+- **Confirmation in the screen.** The count shown in `window.confirm` comes from the list already loaded;
+  the backend does not need a "preview" endpoint. FA-05 is a `false` from `window.confirm`.
+- **`PATCH` with no body**, answering `200` with the category (same shape as the list).
+- **Error codes** `SERVICE_CATEGORY_NOT_FOUND (3007)` and `SERVICE_CATEGORY_ALREADY_INACTIVE (3008)`.
+- **No lock** on the category row: two simultaneous deactivations both leave it inactive; the second one may
+  answer `200` instead of 3008, which does not change the outcome.
 
 ## Complexity Tracking
 

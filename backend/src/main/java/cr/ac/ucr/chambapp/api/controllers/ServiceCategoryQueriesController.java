@@ -25,7 +25,7 @@ public class ServiceCategoryQueriesController {
             case GetServiceCategoriesQuery.Result.Found found -> ResponseEntity.ok(found.categories().stream()
                     .map(category -> new ServiceCategoryResponse(category.id(), category.name(),
                             category.minFee(), category.maxFee(), category.commissionPercentage(),
-                            category.active()))
+                            category.active(), category.pendingRequestCount()))
                     .toList());
         };
     }

@@ -2,8 +2,10 @@ package cr.ac.ucr.chambapp.tests.handlers.queries.categories;
 
 import cr.ac.ucr.chambapp.handlers.queries.categories.GetServiceCategoriesQuery;
 import cr.ac.ucr.chambapp.handlers.queries.categories.impl.GetServiceCategoriesQueryImpl;
+import cr.ac.ucr.chambapp.persistence.model.RequestStatus;
 import cr.ac.ucr.chambapp.persistence.model.ServiceCategoryEntity;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceCategoryRepository;
+import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -13,6 +15,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -28,6 +31,8 @@ public class GetServiceCategoriesQueryTests {
 
     @Mock
     private ServiceCategoryRepository repository;
+    @Mock
+    private ServiceRequestRepository requestRepository;
     @InjectMocks
     private GetServiceCategoriesQueryImpl getServiceCategoriesQuery;
 
@@ -56,6 +61,23 @@ public class GetServiceCategoriesQueryTests {
         assertEquals(MIN_FEE, found.categories().get(0).minFee());
         assertEquals(MAX_FEE, found.categories().get(0).maxFee());
         assertEquals(COMMISSION, found.categories().get(0).commissionPercentage());
+    }
+
+    @Test
+    public void eachCategoryIncludesHowManyPendingRequestsUseIt() {
+        // Given
+        var flete = category("Flete");
+        var fleteId = UUID.randomUUID();
+        ReflectionTestUtils.setField(flete, "id", fleteId);
+        when(repository.findAllByOrderByNameAsc()).thenReturn(List.of(flete));
+        when(requestRepository.countByCategoryIdAndStatus(fleteId, RequestStatus.PENDING)).thenReturn(2L);
+
+        // When
+        var result = getServiceCategoriesQuery.query();
+
+        // Then
+        var found = (GetServiceCategoriesQuery.Result.Found) result;
+        assertEquals(2L, found.categories().get(0).pendingRequestCount());
     }
 
     @Test

@@ -9,6 +9,7 @@ public record ServiceCategoryResponse(
         BigDecimal minFee,
         BigDecimal maxFee,
         BigDecimal commissionPercentage,
-        boolean active
+        boolean active,
+        long pendingRequestCount
 ) {
 }

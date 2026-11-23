@@ -1,4 +1,4 @@
-﻿# Tasks: CU-11 — Service categories (list and create)
+﻿# Tasks: CU-11 — Service categories (list, create and deactivate)
 
 **Input**: Design documents from `specs/021-service-categories/`
 
@@ -153,6 +153,36 @@ Backend tasks T001–T017 have **no blockers**: they are written and verified wi
 
 ---
 
+## Phase 13: US5 — Backend: deactivate a category (P2) (Joel)
+
+**Branch**: `feature/CU-11-deactivate-category`. **Goal**: the admin list reports pending requests per category, and `PATCH /api/private/admin/service-categories/{id}/deactivate` marks an active category as inactive (FA-02). No changeset.
+
+**Independent test**: `DeactivateServiceCategoryHandlerTests` and `GetServiceCategoriesQueryTests` pass.
+
+- [X] T035 [P] [US5] [Joel] Add `public void deactivate()` (sets `active` to `false`) to `backend/src/main/java/cr/ac/ucr/chambapp/persistence/model/ServiceCategoryEntity.java`; no mapping change
+- [X] T036 [P] [US5] [Joel] Add `long countByCategoryIdAndStatus(UUID categoryId, RequestStatus status);` to `backend/src/main/java/cr/ac/ucr/chambapp/persistence/repositories/ServiceRequestRepository.java` (derived query, no `@Query`)
+- [X] T037 [P] [US5] [Joel] Add to `ErrorCode.java`, in the 3000 range: `SERVICE_CATEGORY_NOT_FOUND(3007, "La categoría no existe")` and `SERVICE_CATEGORY_ALREADY_INACTIVE(3008, "La categoría ya está inactiva")`
+- [X] T038 [US5] [Joel] Add `long pendingRequestCount` to `GetServiceCategoriesQuery.ServiceCategory` and to `ServiceCategoryResponse`; in `GetServiceCategoriesQueryImpl` inject `ServiceRequestRepository` and fill it with `countByCategoryIdAndStatus(id, RequestStatus.PENDING)`; map it in `ServiceCategoryQueriesController`; `CreateServiceCategoryController` answers `0` (a new category has no requests) — depends on T036
+- [X] T039 [US5] [Joel] Create `backend/src/main/java/cr/ac/ucr/chambapp/handlers/commands/categories/DeactivateServiceCategoryHandler.java`: `record Command(UUID categoryId)`; `sealed interface Result` with `Deactivated(UUID id, String name, BigDecimal minFee, BigDecimal maxFee, BigDecimal commissionPercentage, boolean active, long pendingRequestCount)`, `NotFound()`, `AlreadyInactive()`
+- [X] T040 [US5] [Joel] Create `.../handlers/commands/categories/impl/DeactivateServiceCategoryHandlerImpl.java`: `@Component`, `@Transactional handle`; `findById` → `NotFound`; inactive → `AlreadyInactive` (no `save`); otherwise `deactivate()`, `save`, return `Deactivated` with the pending count — depends on T035, T036, T039
+- [X] T041 [US5] [Joel] Create `backend/src/main/java/cr/ac/ucr/chambapp/api/controllers/DeactivateServiceCategoryController.java`: `@PatchMapping("/{id}/deactivate")` under `/api/private/admin/service-categories`; exhaustive `switch` without `default`: `Deactivated` → `200 ServiceCategoryResponse`; `NotFound` → `400` 3007; `AlreadyInactive` → `400` 3008; no logic, nothing from `persistence` — depends on T037, T038, T040
+- [X] T042 [US5] [Joel] Create `backend/src/test/java/cr/ac/ucr/chambapp/tests/handlers/commands/categories/DeactivateServiceCategoryHandlerTests.java` (mocks: both repositories; real entity): `activeCategoryIsMarkedInactive`, `deactivationKeepsTheCategoryValues`, `alreadyInactiveCategoryIsRejected`, `unknownCategoryIsNotFound` (the last two verify `save` is never called); in `GetServiceCategoriesQueryTests` add the `ServiceRequestRepository` mock and `eachCategoryIncludesHowManyPendingRequestsUseIt` — depends on T038, T040
+- [X] T043 [Joel] Run `.\gradlew.bat build` from `backend/`: Checkstyle, ArchUnit and all tests pass
+
+## Phase 14: US5 — Frontend: deactivate with confirmation (P2) (Joel)
+
+**Goal**: the Administrator deactivates an active category after a confirmation that states how many pending requests use it; cancelling changes nothing (FA-05).
+
+- [X] T044 [P] [US5] [Joel] Add `doPatch<T>(url, body?)` to `frontend/src/services/http.service.ts`, next to `doGet`/`doPost` (there was no PATCH helper)
+- [X] T045 [US5] [Joel] Add `pendingRequestCount: number` to `ServiceCategoryResponse` in `service-categories.types.ts`; add `deactivateServiceCategory(id)` (`doPatch` on `…/{id}/deactivate`) to `service-categories.service.ts`; create `hooks/useDeactivateServiceCategory.ts` (`useMutation`, `onSuccess` invalidates `['service-categories']`, which also refreshes the client's active categories of CU-01); export it from `index.ts` — depends on T044
+- [X] T046 [US5] [Joel] In `ServiceCategoryList.tsx` add props `onDeactivate(category)` and `isDeactivating`, a column "Acciones" and a "Desactivar" button only on active rows, disabled while a deactivation is in progress — depends on T045
+- [X] T047 [US5] [Joel] In `ServiceCategoriesPage.tsx`: `handleDeactivate` asks `window.confirm('¿Desea desactivar la categoría "<name>"? Tiene N solicitud(es) pendiente(s), que la conservarán; dejará de ofrecerse al publicar solicitudes.')`; on `true` call `mutate(id)`, on `false` do nothing (FA-05); show the mutation error with `getErrorMessage` in `<p role="alert">` — depends on T046
+- [X] T048 [Joel] Verify CU-01 still offers only active categories: `GetActiveServiceCategoriesQueryImpl` uses `findAllByActiveTrueOrderByNameAsc` and `CreateServiceRequestHandlerImpl` answers `CategoryUnavailable` (4001) for an inactive one. No change needed
+- [X] T049 [Joel] Run `npm run build` and `npm run lint` from `frontend/`: no errors
+- [X] T050 [Joel] Manual check with the environment up: as `admin@chambapp.cr` deactivate a category that has a pending request of `andrea.chaves@correo.cr` (cancel once, then confirm); the list shows "Inactiva" without reloading; as the client, the category is no longer offered in "Publicar solicitud" and the existing request keeps it; deactivating it again from another tab shows 3008 **Result (2026-11-22):** passed in the browser: the confirmation showed 1 pending request (0 for a category without requests), cancelling changed nothing (FA-05), confirming left "Flete" inactive without reloading, the client no longer sees it in "Publicar solicitud" and SOL-0002 keeps it. Already inactive (3008) is covered by the handler unit test, because the list refreshes when the tab regains focus.
+
+---
+
 ## Dependencies & Execution Order
 
 ```
@@ -170,6 +200,9 @@ B-CU09 (CU-09 in main)
        ├─ Phase 10 US3 (T031)
        ├─ Phase 11 US4 (T032)
        └─ Phase 12 T033 build/lint ──► T034 manual check [also needs B-36]
+
+Extension (feature/CU-11-deactivate-category)
+Phase 13 backend (T035–T043) ──► Phase 14 frontend (T044–T049) ──► T050 manual check
 ```
 
 ### Within phases

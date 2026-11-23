@@ -1,5 +1,6 @@
 package cr.ac.ucr.chambapp.persistence.repositories;
 
+import cr.ac.ucr.chambapp.persistence.model.RequestStatus;
 import cr.ac.ucr.chambapp.persistence.model.ServiceRequestEntity;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,6 +20,8 @@ public interface ServiceRequestRepository extends JpaRepository<ServiceRequestEn
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<ServiceRequestEntity> findWithLockByIdAndClientId(UUID id, UUID clientId);
+
+    long countByCategoryIdAndStatus(UUID categoryId, RequestStatus status);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<ServiceRequestEntity> findWithLockById(UUID id);

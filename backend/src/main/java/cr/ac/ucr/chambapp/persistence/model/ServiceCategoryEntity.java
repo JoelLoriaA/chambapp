@@ -44,6 +44,10 @@ public class ServiceCategoryEntity {
         this.active = true;
     }
 
+    public void deactivate() {
+        active = false;
+    }
+
     public UUID getId() {
         return id;
     }
