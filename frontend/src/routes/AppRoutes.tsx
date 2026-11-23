@@ -1,5 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { MainLayout } from '@/layouts/MainLayout';
+import { AvailableServiceRequestPage } from '@/pages/AvailableServiceRequestPage/AvailableServiceRequestPage';
+import { AvailableServiceRequestsPage } from '@/pages/AvailableServiceRequestsPage/AvailableServiceRequestsPage';
 import { CancelServicePlaceholderPage } from '@/pages/CancelServicePlaceholderPage/CancelServicePlaceholderPage';
 import { ClientServiceTrackingPage } from '@/pages/ClientServiceTrackingPage/ClientServiceTrackingPage';
 import { HomePage } from '@/pages/HomePage/HomePage';
@@ -32,6 +34,14 @@ export const AppRoutes = () => (
             <Route path="/client/*" element={<p>Inicio del Cliente</p>} />
           </Route>
           <Route element={<RequireRole allowedRole="SERVICE_PROVIDER" />}>
+            <Route
+              path="/service-provider/available-requests"
+              element={<AvailableServiceRequestsPage />}
+            />
+            <Route
+              path="/service-provider/available-requests/:id"
+              element={<AvailableServiceRequestPage />}
+            />
             <Route path="/service-provider/services" element={<ProviderServicesPage />} />
             <Route
               path="/service-provider/services/:id/tracking"

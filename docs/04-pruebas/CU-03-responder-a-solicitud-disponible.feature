@@ -5,6 +5,10 @@ Feature: CU-03 — Responder a solicitud disponible
     And Jorge Brenes Campos tiene una sesión iniciada y un perfil en estado "Activo" en "Reparación de urgencia" con zona de cobertura "Cartago, Paraíso y Oreamuno"
     And Andrea Chaves Rojas publicó la solicitud SOL-0217 de "Reparación de urgencia" en "Cartago", con la descripción "Fuga de agua en la tubería del baño", en estado "Pendiente"
 
+  # Cobertura provisional: mientras no exista el perfil del prestador (CU-02, brecha 1 ligada a #45), todo prestador
+  # ve las solicitudes "Pendiente" que no ha respondido ni descartado, sin filtro de categoría, zona ni estado "Activo".
+  # Los pasos de Kevin y Esteban no se pueden probar hasta CU-02. El aviso es la lista que se refresca cada 5 segundos
+  # (brecha 8).
   Scenario: Flujo Principal — Prestador responde a una solicitud disponible con su tarifa
     Given Kevin Rojas Marín tiene un perfil en estado "Activo" en "Reparación de urgencia" con zona de cobertura "Turrialba"
     And Esteban Quirós Vargas tiene un perfil en estado "Pendiente de verificación" en "Reparación de urgencia" con zona de cobertura "Cartago"
@@ -58,6 +62,7 @@ Feature: CU-03 — Responder a solicitud disponible
     And el sistema informa que la tarifa debe estar entre ₡20 000 y ₡45 000
     And Andrea no ve ninguna respuesta de Jorge en SOL-0217
 
+  # Diferido: depende de CU-17 (brecha 7).
   Scenario: Prestador con saldo pendiente mayor a ₡30 000 no recibe solicitudes en efectivo
     Given Carlos Méndez Solano tiene un perfil en estado "Activo" en "Flete" con zona de cobertura "Turrialba" y un saldo pendiente de ₡36 000
     When Andrea publica la solicitud SOL-0245 de "Flete" en "Turrialba centro" con pago en efectivo

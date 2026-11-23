@@ -44,13 +44,17 @@ Issue de construcción: [#13](https://github.com/JoelLoriaA/chambapp-if6100/issu
 ## Flujos Alternativos
 ### FA-01: El Prestador de Servicio descarta la solicitud
 1. El **Prestador de Servicio** selecciona la opción de descartar la solicitud (después del paso 4 del flujo principal).
-2. El sistema retira la solicitud de las solicitudes disponibles del **Prestador de Servicio** y no registra ninguna respuesta.
+2. El sistema registra el descarte del **Prestador de Servicio** para esa solicitud (tabla `service_request_dismissals`, una fila por solicitud y prestador), la retira de sus solicitudes disponibles y no registra ninguna respuesta.
 3. El caso de uso termina.
+
+El descarte es definitivo: si el **Prestador de Servicio** intenta responder después a esa solicitud, el sistema informa que la solicitud ya no está disponible. Una solicitud a la que el prestador ya respondió no se puede descartar.
 
 ### FA-02: La solicitud ya no está disponible
 1. El **Prestador de Servicio** abre una solicitud que ya no está en estado "Pendiente" (paso 2 del flujo principal).
 2. El sistema informa que la solicitud ya no está disponible y no permite responderla.
 3. El caso de uso termina.
+
+El sistema vuelve a validar el estado "Pendiente" después de bloquear la solicitud, de modo que una respuesta simultánea a una contratación ([CU-04](CU-04-contratar-prestador.md)) no se registra.
 
 ### FA-03: Falta la tarifa propuesta
 1. El **Prestador de Servicio** envía su respuesta sin haber indicado una tarifa (paso 7 del flujo principal).
@@ -63,8 +67,10 @@ Issue de construcción: [#13](https://github.com/JoelLoriaA/chambapp-if6100/issu
 2. El sistema muestra la respuesta registrada, con su tarifa propuesta, y no permite enviar una segunda respuesta.
 3. El caso de uso termina.
 
+Este flujo se atiende con el detalle de la solicitud por su identificador; no hay una lista de "mis respuestas". La respuesta se muestra aunque la solicitud ya no esté en estado "Pendiente".
+
 ### FA-05: Tarifa fuera de rango
-1. El sistema detecta en el paso 8 del flujo principal que la tarifa propuesta es menor que la tarifa mínima o mayor que la tarifa máxima de la categoría.
+1. El sistema detecta en el paso 8 del flujo principal que la tarifa propuesta es menor que la tarifa mínima o mayor que la tarifa máxima de la categoría, tomadas del rango guardado en la solicitud al publicarla (no de la categoría vigente).
 2. El sistema no registra la respuesta e informa el rango dentro del cual debe estar la tarifa.
 3. El **Prestador de Servicio** indica una tarifa dentro del rango.
 4. El caso de uso continúa en el paso 7 del flujo principal.
@@ -81,6 +87,13 @@ Pantallas del prototipo de baja fidelidad:
 - El sistema no registra una tarifa propuesta menor que la tarifa mínima ni mayor que la tarifa máxima de la categoría, ni una respuesta sin tarifa (criterios de aceptación de [RF-15](../02-requerimientos/funcionales/RF-15-responder-a-solicitud-de-servicio.md)).
 - El sistema no permite responder a una solicitud que ya no está en estado "Pendiente", ni que un mismo Prestador de Servicio registre más de una respuesta para la misma solicitud (criterios de aceptación de [RF-15](../02-requerimientos/funcionales/RF-15-responder-a-solicitud-de-servicio.md)).
 - [RS-02](../02-requerimientos/suplementarios/RS-02-privacidad-y-retencion-de-contacto-hasta-confirmacion.md): el Prestador de Servicio ve solo la zona aproximada de la solicitud; la ubicación exacta y el teléfono del Cliente permanecen enmascarados hasta que el servicio cambie a estado "Confirmado" ([CU-04](CU-04-contratar-prestador.md)).
+
+## Decisiones de construcción (provisionales)
+- **Disponibilidad sin perfil:** mientras no exista el perfil del Prestador de Servicio ([CU-02](CU-02-registrar-perfil-de-prestador.md), brecha ligada a [#45](https://github.com/JoelLoriaA/chambapp-if6100/issues/45)), el prestador ve las solicitudes "Pendiente" que no ha respondido ni descartado, de cualquier categoría y zona. El filtro por categoría, zona y estado "Activo" se agrega con CU-02.
+- **Saldo pendiente:** la regla de ₡30 000 se difiere a [CU-17](CU-17-liquidar-ganancias-al-prestador.md).
+- **Aviso al prestador:** en lugar de una notificación, la lista de solicitudes disponibles se refresca sola cada 5 segundos (decisión 4e de [#34](https://github.com/JoelLoriaA/chambapp-if6100/issues/34)); el aviso push o por correo queda fuera del núcleo.
+- **Identificación:** el prestador y el cliente se identifican por correo electrónico hasta que exista el perfil.
+- **Tarifa:** solo se aceptan montos enteros en colones.
 
 ## Escenarios de Prueba
 Detalle Gherkin en [`../04-pruebas/CU-03-responder-a-solicitud-disponible.feature`](../04-pruebas/CU-03-responder-a-solicitud-disponible.feature).

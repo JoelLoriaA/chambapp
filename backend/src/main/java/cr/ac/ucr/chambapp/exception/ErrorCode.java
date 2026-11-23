@@ -37,7 +37,14 @@ public enum ErrorCode {
     // Hiring 5000 - 5999
     SERVICE_REQUEST_ALREADY_HIRED(5001, "La solicitud ya tiene un prestador contratado"),
     SERVICE_REQUEST_NOT_HIREABLE(5002, "Solo se puede contratar en una solicitud pendiente"),
-    REPLY_NOT_AVAILABLE(5003, "El prestador seleccionado ya no está disponible");
+    REPLY_NOT_AVAILABLE(5003, "El prestador seleccionado ya no está disponible"),
+
+    // Replying 6000 - 6999
+    REQUEST_NOT_AVAILABLE(6001, "La solicitud ya no está disponible"),
+    REPLY_ALREADY_SENT(6002, "Ya respondió a esta solicitud"),
+    FEE_OUT_OF_RANGE(6003, "La tarifa debe estar entre ₡{0} y ₡{1}"),
+    REQUEST_ALREADY_REPLIED(6004, "No se puede descartar una solicitud que ya respondió"),
+    FEE_NOT_WHOLE_AMOUNT(6005, "La tarifa debe ser un monto entero en colones");
 
     private final int code;
     private final String message;

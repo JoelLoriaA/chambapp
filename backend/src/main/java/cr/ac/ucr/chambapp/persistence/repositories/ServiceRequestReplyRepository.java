@@ -16,4 +16,6 @@ public interface ServiceRequestReplyRepository extends JpaRepository<ServiceRequ
     List<ServiceRequestReplyEntity> findAllByRequestId(UUID requestId);
 
     Optional<ServiceRequestReplyEntity> findByIdAndRequestId(UUID id, UUID requestId);
+
+    Optional<ServiceRequestReplyEntity> findByRequestIdAndProviderId(UUID requestId, UUID providerId);
 }
