@@ -12,6 +12,7 @@ import { ProviderServicesPage } from '@/pages/ProviderServicesPage/ProviderServi
 import { ProviderServiceTrackingPage } from '@/pages/ProviderServiceTrackingPage/ProviderServiceTrackingPage';
 import { PublishServiceRequestPage } from '@/pages/PublishServiceRequestPage/PublishServiceRequestPage';
 import { RegisterPage } from '@/pages/RegisterPage/RegisterPage';
+import { RegisterServiceProviderPage } from '@/pages/RegisterServiceProviderPage/RegisterServiceProviderPage';
 import { ServiceCategoriesPage } from '@/pages/ServiceCategoriesPage/ServiceCategoriesPage';
 import { ServiceRequestRepliesPage } from '@/pages/ServiceRequestRepliesPage/ServiceRequestRepliesPage';
 import { ServiceProviderHomePage } from '@/pages/ServiceProviderHomePage/ServiceProviderHomePage';
@@ -25,6 +26,7 @@ export const AppRoutes = () => (
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/register/service-provider" element={<RegisterServiceProviderPage />} />
       <Route element={<RequireSession />}>
         <Route element={<MainLayout />}>
           <Route element={<RequireRole allowedRole="CLIENT" />}>

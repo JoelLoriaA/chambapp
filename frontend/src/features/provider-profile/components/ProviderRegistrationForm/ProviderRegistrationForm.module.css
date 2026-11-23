@@ -1,0 +1,88 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 28rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.input {
+  padding: 0.5rem;
+  font: inherit;
+  font-weight: normal;
+  border: 1px solid #888;
+  border-radius: 4px;
+}
+
+.input[aria-invalid='true'] {
+  border-color: #b91c1c;
+}
+
+.fieldError {
+  color: #b91c1c;
+  font-size: 0.875rem;
+  font-weight: normal;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.75rem;
+  border: 1px solid #888;
+  border-radius: 4px;
+}
+
+.group legend {
+  font-weight: 600;
+}
+
+.province {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: normal;
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.submitButton,
+.cancelButton {
+  padding: 0.6rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  border-radius: 4px;
+}
+
+.submitButton {
+  background-color: #1d4ed8;
+  color: #fff;
+}
+
+.submitButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.cancelButton {
+  background-color: #e5e7eb;
+  color: #111827;
+}

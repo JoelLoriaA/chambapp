@@ -52,7 +52,13 @@ public enum ErrorCode {
     REPLY_ALREADY_SENT(6002, "Ya respondió a esta solicitud"),
     FEE_OUT_OF_RANGE(6003, "La tarifa debe estar entre ₡{0} y ₡{1}"),
     REQUEST_ALREADY_REPLIED(6004, "No se puede descartar una solicitud que ya respondió"),
-    FEE_NOT_WHOLE_AMOUNT(6005, "La tarifa debe ser un monto entero en colones");
+    FEE_NOT_WHOLE_AMOUNT(6005, "La tarifa debe ser un monto entero en colones"),
+
+    // Provider profile 7000 - 7999
+    INVALID_IDENTIFICATION_FORMAT(7001, "El número de cédula debe tener 9 dígitos"),
+    IDENTIFICATION_ALREADY_IN_USE(7002, "El número de identificación ya está registrado"),
+    INVALID_IBAN_FORMAT(7003, "La cuenta IBAN debe iniciar con CR seguido de 20 dígitos"),
+    PROVIDER_PROFILE_NOT_FOUND(7004, "No tiene un perfil de prestador registrado");
 
     private final int code;
     private final String message;

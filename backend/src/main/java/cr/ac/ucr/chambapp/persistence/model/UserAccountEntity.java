@@ -74,6 +74,14 @@ public class UserAccountEntity {
         this.role = UserRole.CLIENT;
     }
 
+    public UserAccountEntity(String fullName, String phone, String email, String passwordHash, UserRole role) {
+        this.fullName = fullName;
+        this.phone = phone;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.role = role;
+    }
+
     @PrePersist
     void onCreate() {
         OffsetDateTime now = OffsetDateTime.now();

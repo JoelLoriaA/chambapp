@@ -3,6 +3,7 @@ package cr.ac.ucr.chambapp.handlers.commands.replies.impl;
 import cr.ac.ucr.chambapp.handlers.commands.replies.ReplyToRequestHandler;
 import cr.ac.ucr.chambapp.persistence.model.ServiceRequestEntity;
 import cr.ac.ucr.chambapp.persistence.model.ServiceRequestReplyEntity;
+import cr.ac.ucr.chambapp.persistence.repositories.ProviderProfileRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestDismissalRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestReplyRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestRepository;
@@ -20,13 +21,16 @@ public class ReplyToRequestHandlerImpl implements ReplyToRequestHandler {
     private final ServiceRequestRepository requestRepository;
     private final ServiceRequestReplyRepository replyRepository;
     private final ServiceRequestDismissalRepository dismissalRepository;
+    private final ProviderProfileRepository profileRepository;
 
     public ReplyToRequestHandlerImpl(ServiceRequestRepository requestRepository,
                                      ServiceRequestReplyRepository replyRepository,
-                                     ServiceRequestDismissalRepository dismissalRepository) {
+                                     ServiceRequestDismissalRepository dismissalRepository,
+                                     ProviderProfileRepository profileRepository) {
         this.requestRepository = requestRepository;
         this.replyRepository = replyRepository;
         this.dismissalRepository = dismissalRepository;
+        this.profileRepository = profileRepository;
     }
 
     @Override
@@ -48,7 +52,9 @@ public class ReplyToRequestHandlerImpl implements ReplyToRequestHandler {
             return new Result.AlreadyReplied();
         }
         if (!request.isPending()
-                || dismissalRepository.existsByRequestIdAndProviderId(command.requestId(), command.providerId())) {
+                || dismissalRepository.existsByRequestIdAndProviderId(command.requestId(), command.providerId())
+                || !profileRepository.providerMatchesRequest(command.providerId(), request.getCategory().getId(),
+                request.getCanton().getId())) {
             return new Result.NotAvailable();
         }
         if (fee.compareTo(request.getMinFee()) < 0 || fee.compareTo(request.getMaxFee()) > 0) {

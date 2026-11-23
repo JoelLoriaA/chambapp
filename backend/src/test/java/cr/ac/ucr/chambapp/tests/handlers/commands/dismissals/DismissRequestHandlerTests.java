@@ -10,6 +10,7 @@ import cr.ac.ucr.chambapp.persistence.model.ServiceCategoryEntity;
 import cr.ac.ucr.chambapp.persistence.model.ServiceRequestDismissalEntity;
 import cr.ac.ucr.chambapp.persistence.model.ServiceRequestEntity;
 import cr.ac.ucr.chambapp.persistence.model.ServiceRequestReplyEntity;
+import cr.ac.ucr.chambapp.persistence.repositories.ProviderProfileRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestDismissalRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestReplyRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestRepository;
@@ -27,6 +28,8 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -48,6 +51,8 @@ public class DismissRequestHandlerTests {
     private ServiceRequestReplyRepository replyRepository;
     @Mock
     private ServiceRequestDismissalRepository dismissalRepository;
+    @Mock
+    private ProviderProfileRepository profileRepository;
     @InjectMocks
     private DismissRequestHandlerImpl handler;
 
@@ -58,6 +63,8 @@ public class DismissRequestHandlerTests {
                 "Barrio San Cayetano", "Fuga de agua en la tubería del baño");
         ReflectionTestUtils.setField(request, "id", REQUEST_ID);
         when(requestRepository.findWithLockById(REQUEST_ID)).thenReturn(Optional.of(request));
+        lenient().when(profileRepository.providerMatchesRequest(eq(PROVIDER_ID), any(), any()))
+                .thenReturn(true);
         return request;
     }
 
@@ -120,6 +127,21 @@ public class DismissRequestHandlerTests {
         var request = givenARequest();
         request.cancel();
         when(replyRepository.findByRequestIdAndProviderId(REQUEST_ID, PROVIDER_ID)).thenReturn(Optional.empty());
+
+        // When
+        var result = whenDismissing();
+
+        // Then
+        assertEquals(new Result.NotAvailable(), result);
+        verify(dismissalRepository, never()).save(any());
+    }
+
+    @Test
+    public void providerThatDoesNotMatchCannotDismissAndSavesNothing() {
+        // Given
+        givenARequest();
+        when(replyRepository.findByRequestIdAndProviderId(REQUEST_ID, PROVIDER_ID)).thenReturn(Optional.empty());
+        when(profileRepository.providerMatchesRequest(eq(PROVIDER_ID), any(), any())).thenReturn(false);
 
         // When
         var result = whenDismissing();

@@ -27,6 +27,8 @@ Las actividades "Llamar por teléfono a prestador", "Enviar detalles de carga po
 
 Una notificación automática a los prestadores con perfil en estado "Activo" cuya categoría y zona de cobertura coincidan con las de la solicitud, enviada en un plazo no mayor a 30 segundos.
 
+**Regla de coincidencia:** una solicitud llega a un prestador si su perfil está "Activo", la categoría de la solicitud está entre las categorías de su perfil y el cantón de la solicitud está entre los cantones de cobertura de su perfil. La regla se aplica al listar las solicitudes disponibles y también al abrir una, responderla o descartarla: si no se cumple, la solicitud no está disponible para ese prestador.
+
 ## Documentos de Referencia
 
 - [proceso_septico.bpmn](../../01-inicio/bpmn/proceso_septico.bpmn)

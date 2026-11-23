@@ -3,6 +3,7 @@ package cr.ac.ucr.chambapp.handlers.commands.dismissals.impl;
 import cr.ac.ucr.chambapp.handlers.commands.dismissals.DismissRequestHandler;
 import cr.ac.ucr.chambapp.persistence.model.ServiceRequestDismissalEntity;
 import cr.ac.ucr.chambapp.persistence.model.ServiceRequestEntity;
+import cr.ac.ucr.chambapp.persistence.repositories.ProviderProfileRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestDismissalRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestReplyRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestRepository;
@@ -17,13 +18,16 @@ public class DismissRequestHandlerImpl implements DismissRequestHandler {
     private final ServiceRequestRepository requestRepository;
     private final ServiceRequestReplyRepository replyRepository;
     private final ServiceRequestDismissalRepository dismissalRepository;
+    private final ProviderProfileRepository profileRepository;
 
     public DismissRequestHandlerImpl(ServiceRequestRepository requestRepository,
                                      ServiceRequestReplyRepository replyRepository,
-                                     ServiceRequestDismissalRepository dismissalRepository) {
+                                     ServiceRequestDismissalRepository dismissalRepository,
+                                     ProviderProfileRepository profileRepository) {
         this.requestRepository = requestRepository;
         this.replyRepository = replyRepository;
         this.dismissalRepository = dismissalRepository;
+        this.profileRepository = profileRepository;
     }
 
     @Override
@@ -37,7 +41,9 @@ public class DismissRequestHandlerImpl implements DismissRequestHandler {
         if (replyRepository.findByRequestIdAndProviderId(command.requestId(), command.providerId()).isPresent()) {
             return new Result.AlreadyReplied();
         }
-        if (!request.isPending()) {
+        if (!request.isPending()
+                || !profileRepository.providerMatchesRequest(command.providerId(), request.getCategory().getId(),
+                request.getCanton().getId())) {
             return new Result.NotAvailable();
         }
         if (!dismissalRepository.existsByRequestIdAndProviderId(command.requestId(), command.providerId())) {

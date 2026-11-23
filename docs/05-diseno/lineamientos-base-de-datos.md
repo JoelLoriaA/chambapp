@@ -110,10 +110,10 @@ La restricción `uq_services_request_id` garantiza que una misma solicitud solo 
 | Estados de servicio válidos | `ck_services_status` | RF-06, CU-05 |
 | Un único registro por par servicio-estado destino en historial | `uq_service_status_history_service_id_to_status` | CU-05 |
 | Transición válida entre estados distintos | `ck_service_status_history_transition` | CU-05 |
-| Identificación única de prestador (planificada) | `uq_provider_profiles_identification` | CU-02 |
-| Un único perfil por cuenta de prestador (planificada) | `uq_provider_profiles_account_id` | CU-02, CU-09 |
-| Una categoría asignada una sola vez por perfil (planificada) | `uq_provider_categories_profile_id_category_id` | CU-02 |
-| Un cantón de cobertura asignado una sola vez por perfil (planificada) | `uq_provider_coverage_cantons_profile_id_canton_id` | CU-02 |
+| Identificación única de prestador | `uq_provider_profiles_identification_number` | CU-02 |
+| Un único perfil por cuenta de prestador | `uq_provider_profiles_account_id` | CU-02, CU-09 |
+| Una categoría asignada una sola vez por perfil | `uq_provider_categories_profile_id_category_id` | CU-02 |
+| Un cantón de cobertura asignado una sola vez por perfil | `uq_provider_coverage_cantons_profile_id_canton_id` | CU-02 |
 | Una única decisión de verificación por perfil (planificada) | `uq_provider_verification_notifications_profile_id` | CU-10 |
 | Un servicio genera como máximo una comisión (planificada) | `uq_commissions_service_id` | RF-14, CU-07 |
 | Monto de comisión positivo (planificada) | `ck_commissions_amount` | RF-14 |
@@ -163,6 +163,9 @@ Para reflejar con exactitud la evolución del esquema en el repositorio, las tab
 | `service_request_dismissals` | `013-01` | CU-03 | Descarte de solicitudes por parte de prestadores para omitirlas de su bandeja de solicitudes disponibles |
 | `services` | `014-02`, `015-01` | CU-04, CU-05 | Servicios formalizados tras la contratación: solicitud, cliente, prestador, tarifa final acordada (`final_fee`) y estado operativo actual |
 | `service_status_history` | `015-02` | CU-05 | Registro inmutable de transiciones de estado del servicio, con autor y marca de tiempo |
+| `provider_profiles` | `012-01` | CU-02 | Perfil del prestador (relación 1:1 con `user_accounts` vía `account_id`): cédula física de 9 dígitos (`identification_number`), cuenta IBAN de Costa Rica (`bank_account_iban`, mostrada con los últimos 4 dígitos), estado (`PENDING_VERIFICATION`, `ACTIVE`, `REJECTED`) y motivo de rechazo opcional (`rejection_reason`). Las fotos quedaron diferidas (brecha 12); CU-10 agrega el registro de la decisión |
+| `provider_categories` | `012-01` | CU-02 | Categorías de servicio en las que atiende el perfil del prestador (relación N:M entre `provider_profiles` y `service_categories` vía `profile_id` y `category_id`) |
+| `provider_coverage_cantons` | `012-01` | CU-02 | Cantones donde el prestador brinda cobertura (relación N:M entre `provider_profiles` y `cantons` vía `profile_id` y `canton_id`) |
 
 #### Tablas planificadas (introducidas en futuros casos de uso)
 
@@ -170,9 +173,6 @@ Para reflejar con exactitud la evolución del esquema en el repositorio, las tab
 
 | Tabla | Estado | Introducida por | Propósito |
 |-------|--------|-----------------|-----------|
-| `provider_profiles` | Planificada | **CU-02** / **CU-14** | Perfil profesional del prestador (relación 1:1 con `user_accounts` vía `account_id`): identificación, cuenta bancaria (`bank_account` IBAN de Costa Rica, mostrada con últimos 4 dígitos) y auditoría de verificación (`PENDING_VERIFICATION`, `ACTIVE`, `REJECTED`). Las fotos quedaron diferidas |
-| `provider_categories` | Planificada | **CU-02** | Categorías de servicio en las que atiende el perfil del prestador (relación N:M entre `provider_profiles` y `service_categories` vía `profile_id` y `category_id`) |
-| `provider_coverage_cantons` | Planificada | **CU-02** | Cantones geográficos donde el prestador brinda cobertura (relación N:M entre `provider_profiles` y `cantons` vía `profile_id` y `canton_id`) |
 | `provider_verification_notifications` | Planificada | **CU-10** | Notificación interna en la plataforma con el veredicto de verificación (`APPROVED` o `REJECTED` con motivo), una por perfil de prestador (spec 020) |
 | `client_payment_cards` | Planificada | **CU-16** | Tarjetas de pago registradas por clientes: token del procesador, marca y últimos cuatro dígitos (RS-03 pto. 7) con borrado lógico |
 | `commissions` | Planificada | **CU-07** / **RF-14** | Registro contable de comisión deducida por servicio completado (retenida o saldo pendiente según método de pago) |
@@ -185,12 +185,12 @@ Para reflejar con exactitud la evolución del esquema en el repositorio, las tab
 |--------|---------|--------------|-------------------------|
 | `provinces` | `cantons` | 1 : 1..N | `fk_cantons_province_id` |
 | `cantons` | `service_requests` | 1 : 0..N | `fk_service_requests_canton_id` |
-| `user_accounts` | `provider_profiles` (planificada) | 1 : 0..1 | `fk_provider_profiles_account_id` + `uq_provider_profiles_account_id` |
+| `user_accounts` | `provider_profiles` | 1 : 0..1 | `fk_provider_profiles_account_id` + `uq_provider_profiles_account_id` |
 | `user_accounts` | `provider_profiles` (decididos) | 1 : 0..N | `fk_provider_profiles_decided_by` |
-| `provider_profiles` | `provider_categories` (planificada) | 1 : 0..N | `fk_provider_categories_profile_id` |
-| `service_categories` | `provider_categories` (planificada) | 1 : 0..N | `fk_provider_categories_category_id` |
-| `provider_profiles` | `provider_coverage_cantons` (planificada) | 1 : 0..N | `fk_provider_coverage_cantons_profile_id` |
-| `cantons` | `provider_coverage_cantons` (planificada) | 1 : 0..N | `fk_provider_coverage_cantons_canton_id` |
+| `provider_profiles` | `provider_categories` | 1 : 0..N | `fk_provider_categories_profile_id` |
+| `service_categories` | `provider_categories` | 1 : 0..N | `fk_provider_categories_category_id` |
+| `provider_profiles` | `provider_coverage_cantons` | 1 : 0..N | `fk_provider_coverage_cantons_profile_id` |
+| `cantons` | `provider_coverage_cantons` | 1 : 0..N | `fk_provider_coverage_cantons_canton_id` |
 | `provider_profiles` | `provider_verification_notifications` (planificada) | 1 : 0..1 | `uq_provider_verification_notifications_profile_id` |
 | `user_accounts` | `provider_verification_notifications` (enviadas) | 1 : 0..N | `fk_provider_verification_notifications_administrator_id` |
 | `user_accounts` | `client_payment_cards` (planificada) | 1 : 0..N | `fk_client_payment_cards_client_id` |

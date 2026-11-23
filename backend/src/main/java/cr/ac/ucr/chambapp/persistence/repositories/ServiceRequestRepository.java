@@ -29,6 +29,13 @@ public interface ServiceRequestRepository extends JpaRepository<ServiceRequestEn
     @Query("""
             SELECT r FROM ServiceRequestEntity r
             WHERE r.status = cr.ac.ucr.chambapp.persistence.model.RequestStatus.PENDING
+              AND EXISTS (SELECT 1 FROM ProviderProfileEntity pp
+                            JOIN pp.categories pc
+                            JOIN pp.coverageCantons pk
+                           WHERE pp.accountId = :providerId
+                             AND pp.status = cr.ac.ucr.chambapp.persistence.model.ProviderProfileStatus.ACTIVE
+                             AND pc = r.category
+                             AND pk = r.canton)
               AND NOT EXISTS (SELECT 1 FROM ServiceRequestReplyEntity p
                                WHERE p.request = r AND p.providerId = :providerId)
               AND NOT EXISTS (SELECT 1 FROM ServiceRequestDismissalEntity d

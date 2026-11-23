@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { LoginForm, useLogin } from '@/features/auth';
 import { ROLE_HOME_ROUTES } from '@/routes/roleHomeRoutes';
 import { getErrorMessage } from '@/services/apiError';
@@ -20,6 +20,12 @@ export const LoginPage = () => {
         isLoading={isPending}
         errorMessage={isError ? getErrorMessage(error) : null}
       />
+      <p>
+        <Link to="/register/service-provider">Registrarme como prestador</Link>
+      </p>
+      <p>
+        <Link to="/register">Crear cuenta de cliente</Link>
+      </p>
     </main>
   );
 };

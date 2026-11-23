@@ -4,6 +4,7 @@ import cr.ac.ucr.chambapp.handlers.queries.availablerequests.GetAvailableService
 import cr.ac.ucr.chambapp.handlers.queries.availablerequests.GetAvailableServiceRequestsQuery.AvailableRequestItem;
 import cr.ac.ucr.chambapp.persistence.model.ServiceRequestEntity;
 import cr.ac.ucr.chambapp.persistence.model.ServiceRequestReplyEntity;
+import cr.ac.ucr.chambapp.persistence.repositories.ProviderProfileRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestDismissalRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestReplyRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestRepository;
@@ -19,13 +20,16 @@ public class GetAvailableServiceRequestQueryImpl implements GetAvailableServiceR
     private final ServiceRequestRepository requestRepository;
     private final ServiceRequestReplyRepository replyRepository;
     private final ServiceRequestDismissalRepository dismissalRepository;
+    private final ProviderProfileRepository profileRepository;
 
     public GetAvailableServiceRequestQueryImpl(ServiceRequestRepository requestRepository,
                                                ServiceRequestReplyRepository replyRepository,
-                                               ServiceRequestDismissalRepository dismissalRepository) {
+                                               ServiceRequestDismissalRepository dismissalRepository,
+                                               ProviderProfileRepository profileRepository) {
         this.requestRepository = requestRepository;
         this.replyRepository = replyRepository;
         this.dismissalRepository = dismissalRepository;
+        this.profileRepository = profileRepository;
     }
 
     @Override
@@ -43,7 +47,10 @@ public class GetAvailableServiceRequestQueryImpl implements GetAvailableServiceR
             return new Result.AlreadyReplied(toItem(request), new ReplyItem(existing.getId(),
                     existing.getProposedFee(), existing.getStatus().name(), existing.getCreatedAt()));
         }
-        if (!request.isPending() || dismissalRepository.existsByRequestIdAndProviderId(requestId, providerId)) {
+        if (!request.isPending()
+                || dismissalRepository.existsByRequestIdAndProviderId(requestId, providerId)
+                || !profileRepository.providerMatchesRequest(providerId, request.getCategory().getId(),
+                request.getCanton().getId())) {
             return new Result.NotAvailable();
         }
         return new Result.Available(toItem(request));

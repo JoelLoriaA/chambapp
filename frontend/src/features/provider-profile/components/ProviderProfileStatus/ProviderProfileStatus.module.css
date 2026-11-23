@@ -1,0 +1,19 @@
+.status {
+  max-width: 32rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #888;
+  border-left-width: 4px;
+  border-radius: 4px;
+}
+
+.status[data-status='PENDING_VERIFICATION'] {
+  border-left-color: #b45309;
+}
+
+.status[data-status='ACTIVE'] {
+  border-left-color: #15803d;
+}
+
+.status[data-status='REJECTED'] {
+  border-left-color: #b91c1c;
+}

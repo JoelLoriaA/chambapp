@@ -75,4 +75,12 @@ http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
         <sqlFile path="db/changelog/013-02-insert-demo-available-request.sql"/>
     </changeSet>
 
+    <changeSet id="012-01" author="earaya">
+        <sqlFile path="db/changelog/012-01-create-provider-profile-tables.sql"/>
+    </changeSet>
+
+    <changeSet id="012-02" author="earaya" context="demo">
+        <sqlFile path="db/changelog/012-02-insert-demo-provider-profile.sql"/>
+    </changeSet>
+
 </databaseChangeLog>

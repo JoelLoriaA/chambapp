@@ -7,6 +7,7 @@ import cr.ac.ucr.chambapp.persistence.model.ProvinceEntity;
 import cr.ac.ucr.chambapp.persistence.model.ServiceCategoryEntity;
 import cr.ac.ucr.chambapp.persistence.model.ServiceRequestEntity;
 import cr.ac.ucr.chambapp.persistence.model.ServiceRequestReplyEntity;
+import cr.ac.ucr.chambapp.persistence.repositories.ProviderProfileRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestDismissalRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestReplyRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestRepository;
@@ -23,6 +24,9 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -42,6 +46,8 @@ public class GetAvailableServiceRequestQueryTests {
     private ServiceRequestReplyRepository replyRepository;
     @Mock
     private ServiceRequestDismissalRepository dismissalRepository;
+    @Mock
+    private ProviderProfileRepository profileRepository;
     @InjectMocks
     private GetAvailableServiceRequestQueryImpl query;
 
@@ -52,6 +58,8 @@ public class GetAvailableServiceRequestQueryTests {
                 "Barrio San Cayetano", "Fuga de agua en la tubería del baño");
         ReflectionTestUtils.setField(request, "id", REQUEST_ID);
         when(requestRepository.findById(REQUEST_ID)).thenReturn(Optional.of(request));
+        lenient().when(profileRepository.providerMatchesRequest(eq(PROVIDER_ID), any(), any()))
+                .thenReturn(true);
         return request;
     }
 
@@ -133,6 +141,35 @@ public class GetAvailableServiceRequestQueryTests {
 
         // Then
         assertEquals(new Result.NotAvailable(), result);
+    }
+
+    @Test
+    public void requestOutsideTheProviderProfileIsNotAvailable() {
+        // Given
+        givenARequest();
+        when(replyRepository.findByRequestIdAndProviderId(REQUEST_ID, PROVIDER_ID)).thenReturn(Optional.empty());
+        when(dismissalRepository.existsByRequestIdAndProviderId(REQUEST_ID, PROVIDER_ID)).thenReturn(false);
+        when(profileRepository.providerMatchesRequest(eq(PROVIDER_ID), any(), any())).thenReturn(false);
+
+        // When
+        var result = query.query(PROVIDER_ID, REQUEST_ID);
+
+        // Then
+        assertEquals(new Result.NotAvailable(), result);
+    }
+
+    @Test
+    public void answeredRequestThatNoLongerMatchesStillShowsTheReply() {
+        // Given
+        var request = givenARequest();
+        givenTheProviderReplied(request);
+        lenient().when(profileRepository.providerMatchesRequest(eq(PROVIDER_ID), any(), any())).thenReturn(false);
+
+        // When
+        var result = query.query(PROVIDER_ID, REQUEST_ID);
+
+        // Then
+        assertInstanceOf(Result.AlreadyReplied.class, result);
     }
 
     @Test

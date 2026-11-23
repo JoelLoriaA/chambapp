@@ -175,7 +175,7 @@ Cada caso de uso se ofrece como un **subsistema definido por su interfaz**. Por 
 
 ### Seguridad y sesión
 
-- Las rutas `/api/public/**` son abiertas: salud, registro e inicio de sesión.
+- Las rutas `/api/public/**` son abiertas: salud, registro e inicio de sesión (incluido el registro del Prestador de Servicio, `POST /api/public/auth/register/service-provider`) y los catálogos de solo lectura que ese registro necesita: `GET /api/public/provinces` y `GET /api/public/service-categories` (ver [decisiones-de-diseno.md](../07-construccion/decisiones-de-diseno.md)).
 - Las rutas `/api/private/**` exigen un JWT válido. Las subrutas `/api/private/client/**`, `/api/private/service-provider/**` y `/api/private/admin/**` exigen además el rol correspondiente (RS-03, punto 2).
 - En cada petición, `JwtRequestFilter` construye una `Session` con el identificador, el correo, los roles y un identificador de correlación. Si no hay token válido, la sesión es anónima.
 - Los controladores obtienen al usuario actual con `SessionContextHolder.getSession()`. Por eso el cliente que publica una solicitud nunca viaja en el cuerpo de la petición: se toma de la sesión.

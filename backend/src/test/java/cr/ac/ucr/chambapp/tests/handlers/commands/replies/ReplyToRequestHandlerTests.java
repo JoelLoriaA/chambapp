@@ -9,6 +9,7 @@ import cr.ac.ucr.chambapp.persistence.model.RequestStatus;
 import cr.ac.ucr.chambapp.persistence.model.ServiceCategoryEntity;
 import cr.ac.ucr.chambapp.persistence.model.ServiceRequestEntity;
 import cr.ac.ucr.chambapp.persistence.model.ServiceRequestReplyEntity;
+import cr.ac.ucr.chambapp.persistence.repositories.ProviderProfileRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestDismissalRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestReplyRepository;
 import cr.ac.ucr.chambapp.persistence.repositories.ServiceRequestRepository;
@@ -28,6 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.mockito.AdditionalAnswers.returnsFirstArg;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -56,6 +59,8 @@ public class ReplyToRequestHandlerTests {
     private ServiceRequestReplyRepository replyRepository;
     @Mock
     private ServiceRequestDismissalRepository dismissalRepository;
+    @Mock
+    private ProviderProfileRepository profileRepository;
     @InjectMocks
     private ReplyToRequestHandlerImpl handler;
 
@@ -70,6 +75,8 @@ public class ReplyToRequestHandlerTests {
                 "Barrio San Cayetano", "Fuga de agua en la tubería del baño");
         ReflectionTestUtils.setField(request, "id", REQUEST_ID);
         when(requestRepository.findWithLockById(REQUEST_ID)).thenReturn(Optional.of(request));
+        lenient().when(profileRepository.providerMatchesRequest(eq(PROVIDER_ID), any(), any()))
+                .thenReturn(true);
         return request;
     }
 
@@ -303,6 +310,38 @@ public class ReplyToRequestHandlerTests {
 
         // Then
         assertEquals(new Result.NotAvailable(), result);
+        thenNothingWasSaved();
+    }
+
+    @Test
+    public void providerThatDoesNotMatchGetsNotAvailableAndSavesNothing() {
+        // Given: pending or rejected profile, other category or other canton: the repository says false
+        givenAPendingRequest();
+        givenNoPreviousReplyNorDismissal();
+        when(profileRepository.providerMatchesRequest(eq(PROVIDER_ID), any(), any())).thenReturn(false);
+
+        // When
+        var result = whenReplying(VALID_FEE);
+
+        // Then
+        assertEquals(new Result.NotAvailable(), result);
+        thenNothingWasSaved();
+    }
+
+    @Test
+    public void matchIsCheckedAfterAlreadyReplied() {
+        // Given
+        var request = givenAPendingRequest();
+        when(replyRepository.findByRequestIdAndProviderId(REQUEST_ID, PROVIDER_ID))
+                .thenReturn(Optional.of(new ServiceRequestReplyEntity(request, PROVIDER_ID, VALID_FEE)));
+        lenient().when(profileRepository.providerMatchesRequest(eq(PROVIDER_ID), any(), any())).thenReturn(false);
+
+        // When
+        var result = whenReplying(MAX_FEE);
+
+        // Then: the reply already sent wins over the match, which is not even consulted
+        assertEquals(new Result.AlreadyReplied(), result);
+        verify(profileRepository, never()).providerMatchesRequest(any(), any(), any());
         thenNothingWasSaved();
     }
 

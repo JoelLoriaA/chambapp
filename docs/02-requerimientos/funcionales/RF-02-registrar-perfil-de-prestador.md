@@ -9,7 +9,7 @@
 
 ## Descripción
 
-El sistema debe permitir que una persona registre un perfil de Prestador de Servicio indicando su nombre completo, su número de identificación, su teléfono, su correo electrónico, una contraseña, una fotografía de su documento de identidad, una fotografía de perfil, la cuenta bancaria en la que recibirá sus liquidaciones, las categorías de servicio que ofrece, su zona de cobertura geográfica y su disponibilidad horaria.
+El sistema debe permitir que una persona registre un perfil de Prestador de Servicio indicando su nombre completo, su número de cédula física, su teléfono, su correo electrónico, una contraseña, la cuenta bancaria (IBAN de Costa Rica) en la que recibirá sus liquidaciones, las categorías de servicio que ofrece y su zona de cobertura, formada por uno o más cantones del catálogo de provincias y cantones. La cuenta de acceso se crea junto con el perfil. La fotografía del documento de identidad y la fotografía de perfil (brecha 12), el documento DIMEX (brecha 13) y la disponibilidad horaria (CU-14, brecha 5) quedan diferidos.
 
 ## Actores
 
@@ -25,7 +25,7 @@ En ninguno de los tres procesos existe un registro del prestador. El cliente acc
 
 ## Solución Propuesta
 
-Un registro de perfil que capture los datos de identidad, las categorías, la zona de cobertura y la disponibilidad, y deje el perfil en estado "Pendiente de verificación" hasta que el Administrador de la Plataforma lo apruebe (RF-11). Las categorías que se ofrecen son las que mantiene el Administrador de la Plataforma (RF-12).
+Un registro de perfil que capture los datos de identidad, las categorías y la zona de cobertura (la disponibilidad se indica con CU-14), y deje el perfil en estado "Pendiente de verificación" hasta que el Administrador de la Plataforma lo apruebe (RF-11). Las categorías que se ofrecen son las que mantiene el Administrador de la Plataforma (RF-12).
 
 ## Documentos de Referencia
 
@@ -40,10 +40,12 @@ Un registro de perfil que capture los datos de identidad, las categorías, la zo
 
 ## Criterios de Aceptación
 
-- El sistema no registra el perfil si falta el nombre completo, el número de identificación, el teléfono, el correo electrónico, la contraseña, la fotografía del documento de identidad, la fotografía de perfil, la cuenta bancaria, la categoría o la zona de cobertura.
-- El sistema no registra el perfil si el correo electrónico o el número de identificación ya pertenecen a otro perfil.
+- El sistema no registra el perfil si falta el nombre completo, el número de identificación, el teléfono, el correo electrónico, la contraseña, la cuenta bancaria, la categoría o la zona de cobertura. *(Diferido, brecha 12: la fotografía del documento de identidad y la fotografía de perfil.)*
+- El sistema no registra el perfil si el correo electrónico, el teléfono o el número de identificación ya pertenecen a otra cuenta o perfil.
+- La identificación es una cédula física de 9 dígitos (con o sin guiones) y la cuenta bancaria es un IBAN de Costa Rica (`CR` y 20 dígitos), del que solo se muestran los últimos 4 dígitos. *(Diferido, brecha 13: el documento DIMEX.)*
 - El perfil registrado queda en estado "Pendiente de verificación".
-- El Prestador de Servicio con perfil en estado "Activo" puede modificar su disponibilidad horaria.
+- El Prestador de Servicio con perfil en estado "Pendiente de verificación" o "Rechazado" ve el estado de su perfil al entrar y no recibe solicitudes.
+- El Prestador de Servicio con perfil en estado "Activo" puede modificar su disponibilidad horaria. *(Diferido, brecha 5: la disponibilidad se construye con CU-14.)*
 
 ## Referencias
 
