@@ -1,0 +1,65 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6) var(--space-7);
+  padding: var(--space-4) 0 var(--space-2);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.greeting {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  max-width: 16ch;
+}
+
+.description {
+  max-width: 34rem;
+  color: var(--color-text-muted);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.action {
+  margin-top: var(--space-3);
+}
+
+.aside {
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+    padding-top: 0;
+  }
+
+  .title {
+    max-width: none;
+  }
+
+  .description {
+    font-size: var(--font-size-base);
+  }
+
+  .action,
+  .action > :global(.btn) {
+    width: 100%;
+  }
+}

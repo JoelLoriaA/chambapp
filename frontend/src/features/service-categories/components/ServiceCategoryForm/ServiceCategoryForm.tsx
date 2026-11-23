@@ -1,4 +1,5 @@
 import type { FormEvent } from 'react';
+import { Alert } from '@/components/Alert/Alert';
 import type {
   ServiceCategoryField,
   ServiceCategoryFormErrors,
@@ -15,11 +16,12 @@ interface ServiceCategoryFormProps {
   onSubmit: () => void;
 }
 
-const FIELDS: { field: ServiceCategoryField; label: string; numeric: boolean }[] = [
-  { field: 'name', label: 'Nombre', numeric: false },
-  { field: 'minFee', label: 'Tarifa mínima (₡)', numeric: true },
-  { field: 'maxFee', label: 'Tarifa máxima (₡)', numeric: true },
-  { field: 'commissionPercentage', label: 'Comisión (%)', numeric: true },
+// wide: the field takes the whole row (name and commission); the two fees share a row.
+const FIELDS: { field: ServiceCategoryField; label: string; numeric: boolean; wide: boolean }[] = [
+  { field: 'name', label: 'Nombre', numeric: false, wide: true },
+  { field: 'minFee', label: 'Tarifa mínima (₡)', numeric: true, wide: false },
+  { field: 'maxFee', label: 'Tarifa máxima (₡)', numeric: true, wide: false },
+  { field: 'commissionPercentage', label: 'Comisión (%)', numeric: true, wide: true },
 ];
 
 export const ServiceCategoryForm = ({
@@ -37,40 +39,43 @@ export const ServiceCategoryForm = ({
 
   return (
     // noValidate: the messages of validateServiceCategory replace the browser ones.
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      {FIELDS.map(({ field, label, numeric }) => {
-        const error = errors[field];
-        const errorId = `service-category-${field}-error`;
-        return (
-          <label key={field} className={styles.field}>
-            {label}
-            <input
-              className={styles.input}
-              type={numeric ? 'number' : 'text'}
-              step={numeric ? 'any' : undefined}
-              inputMode={numeric ? 'decimal' : undefined}
-              name={field}
-              value={values[field]}
-              aria-invalid={error !== undefined}
-              aria-describedby={error !== undefined ? errorId : undefined}
-              onChange={(event) => onChange(field, event.target.value)}
-            />
-            {error !== undefined && (
-              <span id={errorId} className={styles.fieldError}>
-                {error}
-              </span>
-            )}
-          </label>
-        );
-      })}
-      {errorMessage !== null && (
-        <p className={styles.error} role="alert">
-          {errorMessage}
-        </p>
-      )}
-      <button className={styles.button} type="submit" disabled={isSubmitting}>
-        {isSubmitting ? 'Creando...' : 'Crear categoría'}
-      </button>
+    <form className="form" onSubmit={handleSubmit} noValidate>
+      <div className={styles.grid}>
+        {FIELDS.map(({ field, label, numeric, wide }) => {
+          const error = errors[field];
+          const errorId = `service-category-${field}-error`;
+          return (
+            <label key={field} className={wide ? `field ${styles.wide}` : 'field'}>
+              {label}
+              <input
+                className="input"
+                type={numeric ? 'number' : 'text'}
+                step={numeric ? 'any' : undefined}
+                inputMode={numeric ? 'decimal' : undefined}
+                name={field}
+                value={values[field]}
+                aria-invalid={error !== undefined}
+                aria-describedby={error !== undefined ? errorId : undefined}
+                onChange={(event) => onChange(field, event.target.value)}
+              />
+              {error !== undefined && (
+                <span id={errorId} className="field-error">
+                  {error}
+                </span>
+              )}
+            </label>
+          );
+        })}
+      </div>
+      {errorMessage !== null && <Alert tone="error">{errorMessage}</Alert>}
+      <div className="actions">
+        <button className="btn btn-primary" type="submit" disabled={isSubmitting}>
+          <span className="material-symbols-rounded" aria-hidden="true">
+            add
+          </span>
+          {isSubmitting ? 'Creando...' : 'Crear categoría'}
+        </button>
+      </div>
     </form>
   );
 };

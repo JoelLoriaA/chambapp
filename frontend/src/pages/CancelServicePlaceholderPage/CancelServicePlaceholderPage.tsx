@@ -1,4 +1,6 @@
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Alert } from '@/components/Alert/Alert';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { useSession } from '@/stores/useSession';
 
 // Placeholder until CU-15 (cancel service) is built.
@@ -11,10 +13,13 @@ export const CancelServicePlaceholderPage = () => {
       : `/client/services/${id}/tracking`;
 
   return (
-    <main>
-      <h1>Cancelar servicio</h1>
-      <p>Funcionalidad en desarrollo (CU-15)</p>
-      <Link to={trackingPath}>Volver al seguimiento</Link>
+    <main className="page">
+      <PageHeader
+        title="Cancelar servicio"
+        backTo={trackingPath}
+        backLabel="Volver al seguimiento"
+      />
+      <Alert tone="info">Funcionalidad en desarrollo (CU-15)</Alert>
     </main>
   );
 };

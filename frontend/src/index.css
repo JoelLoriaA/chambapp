@@ -1,10 +1,729 @@
+/*
+ * ChambApp visual identity.
+ * Light theme: neutral white and dark gray. Dark theme: "amarillo grafito" mockup.
+ * In both, #F5B31A is the accent, used only as a background with dark text.
+ * The theme follows the operating system (prefers-color-scheme); there is no selector.
+ * This is the only file with color values: every *.module.css uses these variables.
+ * Every text/background pair below meets WCAG AA (4.5:1 for text, 3:1 for focus outlines).
+ * Shape language: flat surfaces, pill controls, filled fields and large, heavy titles.
+ */
+
 :root {
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  color: #1f2937;
-  background-color: #ffffff;
+  color-scheme: light dark;
+
+  /* Surfaces and text (light theme: neutral white and dark gray) */
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f3f3f3;
+  --color-surface-sunken: #f3f3f3;
+  --color-text: #1a1a1a;
+  --color-text-muted: #5e5e5e;
+  --color-border: #e2e2e2;
+  --color-border-strong: #8a8a8a;
+  /* Filled form fields, filled cards, summary cells and table headers. */
+  --color-input-bg: #f3f3f3;
+  /* Field border at rest: 3.69:1 on the white card, 3.33:1 on the field fill. */
+  --color-input-border: #858585;
+  /* Edge of filled cards on the white page (3.33:1); the fill alone is too close to the page. */
+  --color-filled-card-border: #858585;
+  /* Focus outline of the fields. */
+  --color-input-focus: #1a1a1a;
+
+  /* Brand: the yellow is only a background, always with dark text on it. */
+  --color-primary: #f5b31a;
+  --color-primary-hover: #dc9e0c;
+  --color-on-primary: #1a1a1a;
+  --color-primary-soft: #fbf5e6;
+  --color-primary-soft-border: #ecdcb0;
+  /* Dark amber for icons and text on light backgrounds (never the yellow itself). */
+  --color-on-primary-soft: #7a5600;
+  --color-link: #7a5600;
+  --color-link-hover: #5c4100;
+  --color-focus: #1a1a1a;
+
+  /* Header */
+  --color-header: #1f2124;
+  --color-on-header: #ffffff;
+  --color-on-header-muted: #c9ccd1;
+  --color-header-hover: #33363b;
+
+  /* States: text color and soft background of badges and messages */
+  --color-success: #1e6b47;
+  --color-success-bg: #eef6f1;
+  --color-danger: #b3261e;
+  --color-danger-bg: #fdeeed;
+  --color-warning: #7a5600;
+  --color-warning-bg: #fbf3df;
+  --color-info: #1f5a8a;
+  --color-info-bg: #edf3f9;
+  --color-neutral: #4a4a4a;
+  --color-neutral-bg: #f0f0f0;
+  --color-step-todo: #d4d4d4;
+
+  /* Shape */
+  --radius-pill: 999px;
+  --radius-card: 12px;
+  --radius-input: 8px;
+  --radius-control: 8px;
+  --radius-small: 8px;
+
+  /* Shadows: surfaces are flat; only floating notices keep a shadow. */
+  --shadow-card: none;
+  --shadow-raised: 0 18px 40px -18px rgba(0, 0, 0, 0.3);
+  --shadow-focus: 0 0 0 4px rgba(245, 179, 26, 0.35);
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --page-gutter: 1.5rem;
+  --page-max-width: 75rem;
+  --header-height: 4rem;
+
+  /* Typography */
+  --font-sans: 'DM Sans', 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-size-base: 1rem;
+  --font-size-small: 0.9375rem;
+  --font-size-title: 2.75rem;
+
+  font-family: var(--font-sans);
+  font-size: 100%;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #1c1e22;
+    --color-surface: #22252a;
+    --color-surface-alt: #2e3238;
+    --color-surface-sunken: #262a30;
+    --color-text: #f2f3f5;
+    --color-text-muted: #98a0ab;
+    --color-border: #3a3e46;
+    --color-border-strong: #6b737e;
+    /* A step lighter than the graphite surface. */
+    --color-input-bg: #2c3036;
+    /* 3.59:1 on the graphite card, 3.10:1 on the field fill. */
+    --color-input-border: #737b86;
+    /* In dark mode the fill already stands out from the page, so filled cards keep no edge. */
+    --color-filled-card-border: transparent;
+    /* On a dark field the yellow contrasts more than the text color. */
+    --color-input-focus: #f5b31a;
+
+    --color-primary: #f5b31a;
+    --color-primary-hover: #dc9e0c;
+    --color-on-primary: #241609;
+    --color-primary-soft: #33290f;
+    --color-primary-soft-border: #57451a;
+    --color-on-primary-soft: #f5c551;
+    --color-link: #f5c551;
+    --color-link-hover: #ffd98a;
+    --color-focus: #f5c551;
+
+    --color-header: #15171a;
+    --color-on-header: #f2f3f5;
+    --color-on-header-muted: #b7bec8;
+    --color-header-hover: #2a2e34;
+
+    --color-success: #7fd1a6;
+    --color-success-bg: #1f2e28;
+    --color-danger: #e8836b;
+    --color-danger-bg: #3a2420;
+    --color-warning: #f5c551;
+    --color-warning-bg: #33290f;
+    --color-info: #8ebbe0;
+    --color-info-bg: #1e2a36;
+    --color-neutral: #c3c9d1;
+    --color-neutral-bg: #2e3238;
+    --color-step-todo: #3a3e46;
+
+    --shadow-card: none;
+    --shadow-raised: 0 18px 40px -18px rgba(0, 0, 0, 0.6);
+    --shadow-focus: 0 0 0 4px rgba(245, 179, 26, 0.3);
+  }
+}
+
+@media (max-width: 720px) {
+  :root {
+    --page-gutter: 1rem;
+    --font-size-title: 1.875rem;
+  }
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  padding: 2rem;
+  min-height: 100vh;
+  font-size: var(--font-size-base);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: var(--font-size-title);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-link);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-link-hover);
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+strong {
+  font-weight: 700;
+}
+
+.material-symbols-rounded {
+  font-size: 1.25em;
+  line-height: 1;
+  vertical-align: middle;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+/* ---------- Page layout ---------- */
+
+/* Pages outside the main layout (login, registers, health). */
+.page {
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--page-gutter) var(--space-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.page--narrow {
+  max-width: 34rem;
+}
+
+/* Brand shown above the public pages, which have no header. */
+.public-brand {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: var(--space-2);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.public-brand .material-symbols-rounded {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-small);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 1.5rem;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-3);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 500;
+}
+
+.eyebrow {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 3rem;
+  padding: 0.5rem 1.25rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-control);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.btn:hover {
+  text-decoration: none;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+
+.btn-secondary {
+  background-color: var(--color-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+.btn-danger {
+  background-color: transparent;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+/* Small buttons live inside cards and table rows: they take the pill shape. */
+.btn-small {
+  min-height: 2.25rem;
+  padding: 0.375rem 0.875rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+@media (max-width: 720px) {
+  .actions > .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---------- Form fields ---------- */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+/* Filled fields with a 1px border at rest; an error turns the border to the error color. */
+.input {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-input);
+  background-color: var(--color-input-bg);
+  color: var(--color-text);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+}
+
+textarea.input {
+  min-height: 7rem;
+  padding-top: 0.875rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--color-input-focus);
+  outline-offset: 0;
+}
+
+.input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-danger);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.fieldset legend {
+  padding: 0 var(--space-2);
+  font-weight: 700;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-small);
+  background-color: var(--color-surface-alt);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.check input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--color-primary);
+}
+
+/* ---------- Description lists ---------- */
+
+.data-list {
+  display: grid;
+  grid-template-columns: minmax(8rem, max-content) 1fr;
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+}
+
+.data-list dt {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding-top: 0.15rem;
+}
+
+.data-list dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .data-list {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  .data-list dd + dt {
+    margin-top: var(--space-3);
+  }
+}
+
+/* ---------- Tables (one outlined card; on narrow screens, a list of rows with 1px dividers) ---------- */
+
+.table-wrap {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  /* Fallback: if the columns do not fit, the table scrolls inside its card instead of cutting. */
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Codes, badges, amounts, dates and actions never break; only .cell-wrap (the description) does. */
+.table th,
+.table td {
+  padding: var(--space-3);
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table .cell-wrap {
+  min-width: 16rem;
+  white-space: normal;
+}
+
+.table th {
+  background-color: var(--color-surface-alt);
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table .number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--space-4);
+}
+
+/*
+ * The actions column stays pinned to the right edge of the card: if the table has to scroll,
+ * the other columns move under it and the buttons are never cut.
+ */
+.table .cell-actions,
+.table:has(.cell-actions) th:last-child {
+  position: sticky;
+  right: 0;
+  padding-right: var(--space-4);
+  box-shadow: inset 1px 0 0 var(--color-border);
+  white-space: nowrap;
+}
+
+.table .cell-actions {
+  background-color: var(--color-surface);
+}
+
+/* Several actions are stacked, each one on a single line, so the column stays narrow. */
+.table .cell-actions > .btn {
+  display: flex;
+  width: 100%;
+}
+
+.table .cell-actions > * + * {
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 720px) {
+  .table-wrap {
+    overflow-x: visible;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+  }
+
+  /* Each record is a row of the same card, separated by a 1px divider. */
+  .table tr {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .table tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .table td,
+  .table tbody tr:last-child td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: 0.375rem 0;
+    border-bottom: none;
+    text-align: right;
+    white-space: normal;
+  }
+
+  .table .cell-wrap {
+    min-width: 0;
+  }
+
+  .table td:first-child {
+    padding-left: 0;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-align: left;
+  }
+
+  .table .number {
+    text-align: right;
+  }
+
+  .table .cell-actions {
+    position: static;
+    flex-wrap: wrap;
+    justify-content: stretch;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+    padding-right: 0;
+    background: none;
+    box-shadow: none;
+    white-space: normal;
+  }
+
+  .table .cell-actions::before {
+    display: none;
+  }
+
+  /* A row without actions (for example, a request that is no longer pending) ends at its last data cell. */
+  .table .cell-actions:empty {
+    display: none;
+  }
+
+  .table .cell-actions > * {
+    flex: 1 1 100%;
+  }
+
+  .table .cell-actions > * + * {
+    margin-top: 0;
+  }
+}
+
+/* ---------- Visually hidden (for screen readers only) ---------- */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }

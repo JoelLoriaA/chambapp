@@ -1,5 +1,5 @@
+import { Alert } from '@/components/Alert/Alert';
 import { SERVICE_STATUS_LABELS, type ServiceStatus } from '@/utils/serviceStatus';
-import styles from './ServiceActionButtons.module.css';
 
 interface ServiceActionButtonsProps {
   allowedNextStatus: ServiceStatus | null;
@@ -19,25 +19,24 @@ export const ServiceActionButtons = ({
   onCancel,
   onAdvance,
 }: ServiceActionButtonsProps) => (
-  <section>
-    {errorMessage && (
-      <p className={styles.error} role="alert">
-        {errorMessage}
-      </p>
-    )}
-    <div className={styles.actions}>
+  <section className="stack">
+    {errorMessage && <Alert tone="error">{errorMessage}</Alert>}
+    <div className="actions">
       {onAdvance && allowedNextStatus && (
         <button
-          className={styles.primary}
+          className="btn btn-primary"
           type="button"
           disabled={isSubmitting}
           onClick={() => onAdvance(allowedNextStatus)}
         >
+          <span className="material-symbols-rounded" aria-hidden="true">
+            play_circle
+          </span>
           Registrar «{SERVICE_STATUS_LABELS[allowedNextStatus]}»
         </button>
       )}
       {canCancel && (
-        <button className={styles.secondary} type="button" onClick={onCancel}>
+        <button className="btn btn-danger" type="button" onClick={onCancel}>
           Cancelar servicio
         </button>
       )}

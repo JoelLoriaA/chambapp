@@ -1,0 +1,84 @@
+/* Filled variant of the card: field background and no shadow; in light mode a 1px edge
+   separates it from the page background. */
+.card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-filled-card-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-input-bg);
+  color: var(--color-text);
+  transition: border-color 0.15s ease;
+}
+
+.card:hover {
+  border-color: var(--color-primary);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.description {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  font-weight: 500;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3rem;
+  height: 2.25rem;
+  margin-top: var(--space-3);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 1.1rem;
+}
+
+.icon {
+  color: var(--color-on-primary-soft);
+  font-size: 3rem;
+}
+
+/* The featured action keeps its yellow background; its pill inverts the colors. */
+.featured {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.featured:hover {
+  border-color: var(--color-primary-hover);
+  background-color: var(--color-primary-hover);
+  color: var(--color-on-primary);
+}
+
+.featured .description,
+.featured .icon {
+  color: var(--color-on-primary);
+}
+
+.featured .pill {
+  background-color: var(--color-on-primary);
+  color: var(--color-primary);
+}

@@ -1,4 +1,6 @@
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Alert } from '@/components/Alert/Alert';
+import { Card } from '@/components/Card/Card';
 import {
   ProviderRegistrationForm,
   usePublicProvinces,
@@ -38,48 +40,60 @@ export const RegisterServiceProviderPage = () => {
 
   if (registeredProvider) {
     return (
-      <main>
-        <h1>Perfil registrado</h1>
-        <dl>
-          <dt>Nombre completo</dt>
-          <dd>{registeredProvider.fullName}</dd>
-          <dt>Correo electrónico</dt>
-          <dd>{registeredProvider.email}</dd>
-          <dt>Cuenta bancaria</dt>
-          <dd>terminada en ····{registeredProvider.bankAccountLast4}</dd>
-        </dl>
-        <p>
-          Recibirá solicitudes cuando el Administrador de la Plataforma apruebe su perfil.
-        </p>
-        <Link to="/login">Iniciar sesión</Link>
+      <main className="page page--narrow">
+        <Card>
+          <h1>Perfil registrado</h1>
+          <dl className="data-list">
+            <dt>Nombre completo</dt>
+            <dd>{registeredProvider.fullName}</dd>
+            <dt>Correo electrónico</dt>
+            <dd>{registeredProvider.email}</dd>
+            <dt>Cuenta bancaria</dt>
+            <dd>terminada en ····{registeredProvider.bankAccountLast4}</dd>
+          </dl>
+          <Alert tone="info">
+            Recibirá solicitudes cuando el Administrador de la Plataforma apruebe su perfil.
+          </Alert>
+          <Link className="btn btn-primary" to="/login">
+            Iniciar sesión
+          </Link>
+        </Card>
       </main>
     );
   }
 
   if (categories.isPending || provinces.isPending) {
     return (
-      <main>
+      <main className="page page--narrow">
         <h1>Registrarse como prestador</h1>
-        <p>Cargando...</p>
+        <p className="muted">Cargando...</p>
       </main>
     );
   }
 
   if (categories.isError || provinces.isError) {
     return (
-      <main>
+      <main className="page page--narrow">
         <h1>Registrarse como prestador</h1>
-        <p role="alert">
+        <Alert tone="error">
           {getErrorMessage(categories.isError ? categories.error : provinces.error)}
-        </p>
+        </Alert>
       </main>
     );
   }
 
   return (
-    <main>
+    <main className="page page--narrow">
+      <span className="public-brand">
+        <span className="material-symbols-rounded" aria-hidden="true">
+          handyman
+        </span>
+        ChambApp
+      </span>
       <h1>Registrarse como prestador</h1>
-      {registration.errorMessage !== null && <p role="alert">{registration.errorMessage}</p>}
+      {registration.errorMessage !== null && (
+        <Alert tone="error">{registration.errorMessage}</Alert>
+      )}
       <ProviderRegistrationForm
         values={values}
         errors={errors}

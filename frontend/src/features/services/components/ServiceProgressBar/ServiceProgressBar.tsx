@@ -3,6 +3,13 @@ import styles from './ServiceProgressBar.module.css';
 
 const PROGRESS_STEPS: ServiceStatus[] = ['CONFIRMED', 'ON_THE_WAY', 'IN_PROGRESS', 'COMPLETED'];
 
+const STEP_ICONS: Partial<Record<ServiceStatus, string>> = {
+  CONFIRMED: 'handshake',
+  ON_THE_WAY: 'local_shipping',
+  IN_PROGRESS: 'construction',
+  COMPLETED: 'flag',
+};
+
 interface ServiceProgressBarProps {
   status: ServiceStatus;
 }
@@ -14,15 +21,19 @@ export const ServiceProgressBar = ({ status }: ServiceProgressBarProps) => {
   return (
     <ol className={styles.steps} aria-label="Avance del servicio">
       {PROGRESS_STEPS.map((step, index) => {
-        const stepClass =
-          index < currentIndex ? styles.done : index === currentIndex ? styles.current : '';
+        const isDone = index < currentIndex;
+        const isCurrent = index === currentIndex;
+        const stepClass = isDone ? styles.done : isCurrent ? styles.current : '';
         return (
           <li
             key={step}
             className={`${styles.step} ${stepClass}`}
-            aria-current={index === currentIndex ? 'step' : undefined}
+            aria-current={isCurrent ? 'step' : undefined}
           >
-            {SERVICE_STATUS_LABELS[step]}
+            <span className={`material-symbols-rounded ${styles.dot}`} aria-hidden="true">
+              {isDone ? 'check' : STEP_ICONS[step]}
+            </span>
+            <span className={styles.label}>{SERVICE_STATUS_LABELS[step]}</span>
           </li>
         );
       })}

@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Alert } from '@/components/Alert/Alert';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import {
   ReplyForm,
   getReplyErrorMessage,
@@ -7,7 +9,6 @@ import {
   useDismissRequest,
   useReplyToRequest,
 } from '@/features/service-replies';
-import styles from './AvailableServiceRequestPage.module.css';
 
 export const AvailableServiceRequestPage = () => {
   const { id = '' } = useParams<{ id: string }>();
@@ -34,16 +35,15 @@ export const AvailableServiceRequestPage = () => {
       : null;
 
   return (
-    <main>
-      <h1>Solicitud disponible</h1>
-      <Link to="/service-provider/available-requests">Volver a las solicitudes disponibles</Link>
-      {isPending && <p>Consultando la solicitud...</p>}
-      {isError && (
-        <p className={styles.error} role="alert">
-          {getReplyErrorMessage(error)}
-        </p>
-      )}
-      {replySent && <p role="status">Su respuesta fue enviada</p>}
+    <main className="page">
+      <PageHeader
+        title="Solicitud disponible"
+        backTo="/service-provider/available-requests"
+        backLabel="Volver a las solicitudes disponibles"
+      />
+      {isPending && <p className="muted">Consultando la solicitud...</p>}
+      {isError && <Alert tone="error">{getReplyErrorMessage(error)}</Alert>}
+      {replySent && <Alert tone="success">Su respuesta fue enviada</Alert>}
       {data && (
         <ReplyForm
           request={data.request}

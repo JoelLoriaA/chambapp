@@ -1,21 +1,92 @@
-.table {
-  border-collapse: collapse;
-  width: 100%;
+.range {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--color-primary-soft-border);
+  border-radius: var(--radius-input);
+  background-color: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
+  font-weight: 700;
 }
 
-.table th,
-.table td {
-  padding: 0.5rem;
-  text-align: left;
-  border-bottom: 1px solid #ccc;
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.button {
-  padding: 0.4rem 0.8rem;
-  font: inherit;
-  cursor: pointer;
-  border: 1px solid #1d4ed8;
-  border-radius: 4px;
-  background-color: transparent;
-  color: #1d4ed8;
+.card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-header);
+  color: var(--color-on-header);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.info,
+.fee {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.fee {
+  text-align: right;
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.provider {
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+}
+
+.amount {
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .card {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: var(--space-4);
+  }
+
+  .fee {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  .select {
+    grid-column: 1 / -1;
+  }
 }

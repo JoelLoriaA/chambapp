@@ -11,34 +11,46 @@ interface ReplyListProps {
 
 export const ReplyList = ({ replies, minFee, maxFee, onSelect }: ReplyListProps) => {
   if (replies.length === 0) {
-    return <p>Aún no hay prestadores que hayan respondido</p>;
+    return <p className="muted">Aún no hay prestadores que hayan respondido</p>;
   }
 
   return (
     <>
-      <p>Rango de tarifa: {formatFeeRange(minFee, maxFee)}</p>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th>Prestador</th>
-            <th>Tarifa propuesta</th>
-            <th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          {replies.map((reply) => (
-            <tr key={reply.id}>
-              <td>{reply.providerEmail}</td>
-              <td>{formatColones(reply.proposedFee)}</td>
-              <td>
-                <button className={styles.button} type="button" onClick={() => onSelect(reply.id)}>
-                  Seleccionar
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <p className={styles.range}>
+        <span className="material-symbols-rounded" aria-hidden="true">
+          payments
+        </span>
+        <span>
+          Rango de tarifa: <span className="amount">{formatFeeRange(minFee, maxFee)}</span>
+        </span>
+      </p>
+      <ul className={styles.list}>
+        {replies.map((reply) => (
+          <li key={reply.id} className={styles.card}>
+            <span className={styles.avatar} aria-hidden="true">
+              {reply.providerEmail.charAt(0).toUpperCase()}
+            </span>
+            <div className={styles.info}>
+              <span className={styles.label}>Prestador</span>
+              <span className={styles.provider}>{reply.providerEmail}</span>
+            </div>
+            <div className={styles.fee}>
+              <span className={styles.label}>Tarifa propuesta</span>
+              <span className={styles.amount}>{formatColones(reply.proposedFee)}</span>
+            </div>
+            <button
+              className={`btn btn-primary ${styles.select}`}
+              type="button"
+              onClick={() => onSelect(reply.id)}
+            >
+              Seleccionar
+              <span className="material-symbols-rounded" aria-hidden="true">
+                arrow_forward
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
     </>
   );
 };

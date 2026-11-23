@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
+import { Alert } from '@/components/Alert/Alert';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import {
   ServiceRequestList,
   useCancelServiceRequest,
   useClientServiceRequests,
 } from '@/features/service-requests';
 import { getErrorMessage } from '@/services/apiError';
-import styles from './MyServiceRequestsPage.module.css';
 
 export const MyServiceRequestsPage = () => {
   const { data, isPending, isError, error } = useClientServiceRequests();
@@ -18,23 +19,24 @@ export const MyServiceRequestsPage = () => {
   };
 
   return (
-    <main>
-      <h1>Mis solicitudes</h1>
-      <Link to="/client/service-requests/new">Publicar solicitud</Link>
-      {isPending && <p>Consultando sus solicitudes...</p>}
-      {isError && (
-        <p className={styles.error} role="alert">
-          {getErrorMessage(error)}
-        </p>
-      )}
-      {cancelRequest.isError && (
-        <p className={styles.error} role="alert">
-          {getErrorMessage(cancelRequest.error)}
-        </p>
-      )}
+    <main className="page">
+      <PageHeader
+        title="Mis solicitudes"
+        action={
+          <Link className="btn btn-primary" to="/client/service-requests/new">
+            <span className="material-symbols-rounded" aria-hidden="true">
+              add
+            </span>
+            Publicar solicitud
+          </Link>
+        }
+      />
+      {isPending && <p className="muted">Consultando sus solicitudes...</p>}
+      {isError && <Alert tone="error">{getErrorMessage(error)}</Alert>}
+      {cancelRequest.isError && <Alert tone="error">{getErrorMessage(cancelRequest.error)}</Alert>}
       {data &&
         (data.length === 0 ? (
-          <p>Todavía no ha publicado solicitudes.</p>
+          <p className="muted">Todavía no ha publicado solicitudes.</p>
         ) : (
           <ServiceRequestList
             requests={data}

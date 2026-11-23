@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Alert } from '@/components/Alert/Alert';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import {
   ServiceActionButtons,
   ServiceContactInfo,
@@ -10,7 +12,6 @@ import {
 import { getErrorMessage } from '@/services/apiError';
 import { useNotifications } from '@/stores/useNotifications';
 import { SERVICE_STATUS_LABELS, type ServiceStatus } from '@/utils/serviceStatus';
-import styles from './ClientServiceTrackingPage.module.css';
 
 const FINAL_STATUSES: ServiceStatus[] = ['COMPLETED', 'CANCELLED'];
 
@@ -37,15 +38,14 @@ export const ClientServiceTrackingPage = () => {
   }, [id, status, requestNumber, notify]);
 
   return (
-    <main>
-      <h1>Seguimiento del servicio</h1>
-      <Link to="/client/services">Volver a mis servicios</Link>
-      {isPending && <p>Consultando el servicio...</p>}
-      {isError && (
-        <p className={styles.error} role="alert">
-          {getErrorMessage(error)}
-        </p>
-      )}
+    <main className="page">
+      <PageHeader
+        title="Seguimiento del servicio"
+        backTo="/client/services"
+        backLabel="Volver a mis servicios"
+      />
+      {isPending && <p className="muted">Consultando el servicio...</p>}
+      {isError && <Alert tone="error">{getErrorMessage(error)}</Alert>}
       {!isError && data && (
         <>
           <ServiceSummary service={data} />
@@ -59,11 +59,16 @@ export const ClientServiceTrackingPage = () => {
             onCancel={() => navigate(`/cancel-service/${id}`)}
           />
           {data.status === 'COMPLETED' && (
-            <section className={styles.rating}>
-              <button type="button" disabled>
-                Calificar servicio
-              </button>
-              <p>La calificación del servicio se habilita con el CU-06.</p>
+            <section className="stack">
+              <div className="actions">
+                <button className="btn btn-primary" type="button" disabled>
+                  <span className="material-symbols-rounded" aria-hidden="true">
+                    star
+                  </span>
+                  Calificar servicio
+                </button>
+              </div>
+              <p className="muted">La calificación del servicio se habilita con el CU-06.</p>
             </section>
           )}
         </>

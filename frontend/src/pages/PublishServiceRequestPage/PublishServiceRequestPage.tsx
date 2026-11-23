@@ -1,4 +1,6 @@
 import { useNavigate } from 'react-router-dom';
+import { Alert } from '@/components/Alert/Alert';
+import { Card } from '@/components/Card/Card';
 import {
   ServiceRequestConfirmation,
   ServiceRequestForm,
@@ -9,7 +11,6 @@ import {
   useServiceRequestForm,
 } from '@/features/service-requests';
 import { getErrorMessage } from '@/services/apiError';
-import styles from './PublishServiceRequestPage.module.css';
 
 export const PublishServiceRequestPage = () => {
   const navigate = useNavigate();
@@ -31,20 +32,24 @@ export const PublishServiceRequestPage = () => {
   };
 
   if (categoriesQuery.isPending || provincesQuery.isPending) {
-    return <p>Consultando las categorías...</p>;
+    return (
+      <main className="page page--narrow">
+        <p className="muted">Consultando las categorías...</p>
+      </main>
+    );
   }
 
   if (categoriesQuery.isError || provincesQuery.isError) {
     return (
-      <p className={styles.error} role="alert">
-        {getErrorMessage(categoriesQuery.error ?? provincesQuery.error)}
-      </p>
+      <main className="page page--narrow">
+        <Alert tone="error">{getErrorMessage(categoriesQuery.error ?? provincesQuery.error)}</Alert>
+      </main>
     );
   }
 
   if (createRequest.data) {
     return (
-      <main>
+      <main className="page page--narrow">
         <ServiceRequestConfirmation
           request={createRequest.data}
           onViewRequests={() => navigate('/client/service-requests')}
@@ -54,28 +59,28 @@ export const PublishServiceRequestPage = () => {
   }
 
   return (
-    <main>
+    <main className="page page--narrow">
       <h1>Publicar solicitud</h1>
       {categories.length === 0 ? (
-        <p role="alert">No hay categorías activas; por ahora no se pueden publicar solicitudes.</p>
+        <Alert tone="error">
+          No hay categorías activas; por ahora no se pueden publicar solicitudes.
+        </Alert>
       ) : (
-        <ServiceRequestForm
-          categories={categories}
-          provinces={provincesQuery.data}
-          values={form.values}
-          errors={form.errors}
-          selectedRange={form.selectedRange}
-          isSubmitting={createRequest.isPending}
-          onChange={form.changeField}
-          onSubmit={handleSubmit}
-          onCancel={handleCancel}
-        />
+        <Card>
+          <ServiceRequestForm
+            categories={categories}
+            provinces={provincesQuery.data}
+            values={form.values}
+            errors={form.errors}
+            selectedRange={form.selectedRange}
+            isSubmitting={createRequest.isPending}
+            onChange={form.changeField}
+            onSubmit={handleSubmit}
+            onCancel={handleCancel}
+          />
+        </Card>
       )}
-      {createRequest.isError && (
-        <p className={styles.error} role="alert">
-          {getErrorMessage(createRequest.error)}
-        </p>
-      )}
+      {createRequest.isError && <Alert tone="error">{getErrorMessage(createRequest.error)}</Alert>}
     </main>
   );
 };

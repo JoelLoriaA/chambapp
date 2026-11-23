@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import styles from './LoginForm.module.css';
+import { Alert } from '@/components/Alert/Alert';
 
 interface LoginFormProps {
   onSubmit: (email: string, password: string) => void;
@@ -17,11 +17,11 @@ export const LoginForm = ({ onSubmit, isLoading, errorMessage }: LoginFormProps)
   };
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit}>
-      <label className={styles.field}>
+    <form className="form" onSubmit={handleSubmit}>
+      <label className="field">
         Correo electrónico
         <input
-          className={styles.input}
+          className="input"
           type="email"
           name="email"
           autoComplete="email"
@@ -30,10 +30,10 @@ export const LoginForm = ({ onSubmit, isLoading, errorMessage }: LoginFormProps)
           onChange={(event) => setEmail(event.target.value)}
         />
       </label>
-      <label className={styles.field}>
+      <label className="field">
         Contraseña
         <input
-          className={styles.input}
+          className="input"
           type="password"
           name="password"
           autoComplete="current-password"
@@ -43,11 +43,9 @@ export const LoginForm = ({ onSubmit, isLoading, errorMessage }: LoginFormProps)
         />
       </label>
       {errorMessage !== null && (
-        <p className={styles.error} role="alert">
-          {errorMessage}
-        </p>
+        <Alert tone="error">{errorMessage}</Alert>
       )}
-      <button className={styles.button} type="submit" disabled={isLoading}>
+      <button className="btn btn-primary btn-block" type="submit" disabled={isLoading}>
         {isLoading ? 'Ingresando...' : 'Iniciar sesión'}
       </button>
     </form>

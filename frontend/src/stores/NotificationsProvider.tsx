@@ -39,6 +39,9 @@ export const NotificationsProvider = ({ children }: NotificationsProviderProps) 
       <div className={styles.region} role="status" aria-live="polite">
         {notifications.map((notification) => (
           <div key={notification.id} className={styles.notification}>
+            <span className={`material-symbols-rounded ${styles.icon}`} aria-hidden="true">
+              notifications
+            </span>
             <span>{notification.message}</span>
             <button
               className={styles.close}
@@ -46,7 +49,9 @@ export const NotificationsProvider = ({ children }: NotificationsProviderProps) 
               aria-label="Cerrar aviso"
               onClick={() => dismiss(notification.id)}
             >
-              ×
+              <span className="material-symbols-rounded" aria-hidden="true">
+                close
+              </span>
             </button>
           </div>
         ))}

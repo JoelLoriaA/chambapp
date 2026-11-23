@@ -1,4 +1,6 @@
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Alert } from '@/components/Alert/Alert';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import {
   describeStatusUpdateError,
   ServiceActionButtons,
@@ -10,7 +12,6 @@ import {
 } from '@/features/services';
 import { getErrorMessage } from '@/services/apiError';
 import type { ServiceStatus } from '@/utils/serviceStatus';
-import styles from './ProviderServiceTrackingPage.module.css';
 
 const FINAL_STATUSES: ServiceStatus[] = ['COMPLETED', 'CANCELLED'];
 
@@ -21,15 +22,14 @@ export const ProviderServiceTrackingPage = () => {
   const updateStatus = useUpdateServiceStatus(id);
 
   return (
-    <main>
-      <h1>Seguimiento del servicio</h1>
-      <Link to="/service-provider/services">Volver a servicios contratados</Link>
-      {isPending && <p>Consultando el servicio...</p>}
-      {isError && (
-        <p className={styles.error} role="alert">
-          {getErrorMessage(error)}
-        </p>
-      )}
+    <main className="page">
+      <PageHeader
+        title="Seguimiento del servicio"
+        backTo="/service-provider/services"
+        backLabel="Volver a servicios contratados"
+      />
+      {isPending && <p className="muted">Consultando el servicio...</p>}
+      {isError && <Alert tone="error">{getErrorMessage(error)}</Alert>}
       {!isError && data && (
         <>
           <ServiceSummary service={data} />

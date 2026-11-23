@@ -1,6 +1,5 @@
 import type { FormEvent } from 'react';
 import type { RegisterClientAccountRequest } from '@/features/auth/types/auth.types';
-import styles from './RegisterForm.module.css';
 
 interface RegisterFormProps {
   values: RegisterClientAccountRequest;
@@ -56,16 +55,16 @@ export const RegisterForm = ({
   };
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
+    <form className="form" onSubmit={handleSubmit} noValidate>
       {FIELDS.map(({ field, label, type, autoComplete, maxLength }) => {
         const error = errors[field];
         const errorId = `register-${field}-error`;
 
         return (
-          <label key={field} className={styles.field}>
+          <label key={field} className="field">
             {label}
             <input
-              className={styles.input}
+              className="input"
               type={type}
               name={field}
               autoComplete={autoComplete}
@@ -77,18 +76,18 @@ export const RegisterForm = ({
               onChange={(event) => onChange(field, event.target.value)}
             />
             {error !== undefined && (
-              <span id={errorId} className={styles.fieldError} role="alert">
+              <span id={errorId} className="field-error" role="alert">
                 {error}
               </span>
             )}
           </label>
         );
       })}
-      <div className={styles.actions}>
-        <button className={styles.submitButton} type="submit" disabled={isSubmitting}>
+      <div className="actions">
+        <button className="btn btn-primary" type="submit" disabled={isSubmitting}>
           {isSubmitting ? 'Creando cuenta...' : 'Crear cuenta'}
         </button>
-        <button className={styles.cancelButton} type="button" onClick={onCancel}>
+        <button className="btn btn-secondary" type="button" onClick={onCancel}>
           Cancelar
         </button>
       </div>

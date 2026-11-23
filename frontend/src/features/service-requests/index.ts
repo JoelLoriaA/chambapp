@@ -7,6 +7,10 @@ export { useClientServiceRequests } from '@/features/service-requests/hooks/useC
 export { useCreateServiceRequest } from '@/features/service-requests/hooks/useCreateServiceRequest';
 export { useProvinces } from '@/features/service-requests/hooks/useProvinces';
 export {
+  REQUEST_STATUS_LABELS,
+  REQUEST_STATUS_TONES,
+} from '@/features/service-requests/serviceRequestStatusLabels';
+export {
   toCreateServiceRequestRequest,
   useServiceRequestForm,
   validateServiceRequest,

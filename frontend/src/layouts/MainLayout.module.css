@@ -1,27 +1,252 @@
+.shell {
+  min-height: 100vh;
+}
+
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background-color: var(--color-header);
+  color: var(--color-on-header);
+}
+
+/* From 720 px up everything fits in one row: brand, role menu, e-mail and "Cerrar sesión". */
+.bar {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid #ccc;
+  gap: var(--space-4);
+  max-width: var(--page-max-width);
+  min-height: var(--header-height);
+  margin: 0 auto;
+  padding: var(--space-2) var(--page-gutter);
 }
 
 .brand {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-small);
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 1.35rem;
+}
+
+.toggle {
+  display: none;
+}
+
+.panel {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.nav {
+  flex-shrink: 0;
+}
+
+.navList {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.125rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-pill);
+  color: var(--color-on-header-muted);
+  font-size: 0.9rem;
   font-weight: 700;
+  white-space: nowrap;
+}
+
+.navLink:hover {
+  background-color: var(--color-header-hover);
+  color: var(--color-on-header);
+  text-decoration: none;
+}
+
+.active,
+.active:hover {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.navLink:focus-visible,
+.toggle:focus-visible,
+.logout:focus-visible {
+  outline-color: var(--color-primary);
 }
 
 .user {
   display: flex;
+  flex: 0 1 auto;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
-.button {
-  padding: 0.4rem 0.8rem;
-  font: inherit;
+/* The e-mail is the only part of the bar that gives up space: it ends with an ellipsis. */
+.email {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--color-on-header-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.emailText {
+  overflow: hidden;
+  max-width: 16rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.logout,
+.toggle {
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: 0.5rem 0.875rem;
+  border: 1.5px solid var(--color-on-header-muted);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--color-on-header);
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
-  border: 1px solid #888;
-  border-radius: 4px;
-  background: transparent;
+}
+
+.logout {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.logout:hover,
+.toggle:hover {
+  background-color: var(--color-header-hover);
+}
+
+/* Medium screens: the link icons go away so the labels keep fitting in one row. */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .navIcon {
+    display: none;
+  }
+
+  .navLink {
+    padding: 0.45rem 0.65rem;
+  }
+}
+
+/*
+ * Narrow desktops: the e-mail stays as an icon with its full address in a tooltip
+ * (and for screen readers), "Cerrar sesión" becomes an icon with the same accessible name.
+ */
+@media (min-width: 721px) and (max-width: 900px) {
+  .bar {
+    gap: var(--space-3);
+  }
+
+  .brand {
+    font-size: 1.1rem;
+  }
+
+  .logo {
+    display: none;
+  }
+
+  .navLink {
+    padding: 0.45rem 0.55rem;
+    font-size: 0.85rem;
+  }
+
+  .emailText,
+  .logoutLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .logout {
+    padding: 0.45rem 0.6rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .bar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .toggle {
+    display: inline-flex;
+  }
+
+  .panel {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    padding: var(--space-2) 0 var(--space-3);
+  }
+
+  .open {
+    display: flex;
+  }
+
+  .navList {
+    flex-direction: column;
+  }
+
+  .navLink {
+    display: flex;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+  }
+
+  .user {
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-header-hover);
+  }
+
+  .emailText {
+    max-width: none;
+  }
+
+  .logout {
+    justify-content: center;
+  }
 }

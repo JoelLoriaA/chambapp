@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
+import { Alert } from '@/components/Alert/Alert';
+import { Card } from '@/components/Card/Card';
 import type {
   AvailableServiceRequest,
   ProviderReply,
@@ -38,55 +40,73 @@ export const ReplyForm = ({
   };
 
   return (
-    <section>
-      <dl className={styles.summary}>
-        <dt>Número</dt>
-        <dd>{request.requestNumber}</dd>
-        <dt>Categoría</dt>
-        <dd>{request.categoryName}</dd>
-        <dt>Zona</dt>
-        <dd>
-          {request.provinceName}, {request.cantonName}
-        </dd>
-        <dt>Descripción</dt>
-        <dd>{request.description}</dd>
-        <dt>Rango de tarifa</dt>
-        <dd>{formatFeeRange(request.minFee, request.maxFee)}</dd>
-      </dl>
+    <section className="stack">
+      <Card>
+        <dl className="data-list">
+          <dt>Número</dt>
+          <dd>{request.requestNumber}</dd>
+          <dt>Categoría</dt>
+          <dd>{request.categoryName}</dd>
+          <dt>Zona</dt>
+          <dd>
+            {request.provinceName}, {request.cantonName}
+          </dd>
+          <dt>Descripción</dt>
+          <dd>{request.description}</dd>
+        </dl>
+        <p className={styles.range}>
+          <span className="material-symbols-rounded" aria-hidden="true">
+            payments
+          </span>
+          <span>
+            Rango de tarifa:{' '}
+            <span className="amount">{formatFeeRange(request.minFee, request.maxFee)}</span>
+          </span>
+        </p>
+      </Card>
       {reply ? (
-        <p>Ya respondió con {formatColones(reply.proposedFee)}</p>
+        <Alert tone="success">Ya respondió con {formatColones(reply.proposedFee)}</Alert>
       ) : (
-        <form onSubmit={handleSubmit} noValidate>
-          <label className={styles.field}>
-            Tarifa propuesta (₡)
-            <input
-              className={styles.input}
-              type="text"
-              inputMode="numeric"
-              autoComplete="off"
-              value={fee}
-              onChange={handleChange}
-            />
-          </label>
-          {error && (
-            <p className={styles.error} role="alert">
-              {error}
-            </p>
-          )}
-          <div className={styles.actions}>
-            <button className={styles.primary} type="submit" disabled={isSubmitting}>
-              Enviar respuesta
-            </button>
-            <button
-              className={styles.secondary}
-              type="button"
-              disabled={isSubmitting}
-              onClick={onDismiss}
-            >
-              Descartar solicitud
-            </button>
-          </div>
-        </form>
+        <Card>
+          <form className="form" onSubmit={handleSubmit} noValidate>
+            <label className="field">
+              Tarifa propuesta (₡)
+              <span className={styles.money}>
+                <span className={styles.prefix} aria-hidden="true">
+                  ₡
+                </span>
+                <input
+                  className={`input ${styles.feeInput}`}
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={fee}
+                  onChange={handleChange}
+                />
+              </span>
+            </label>
+            {error && <Alert tone="error">{error}</Alert>}
+            <div className="actions">
+              <button className="btn btn-primary" type="submit" disabled={isSubmitting}>
+                <span className="material-symbols-rounded" aria-hidden="true">
+                  send
+                </span>
+                Enviar respuesta
+              </button>
+              <button
+                className="btn btn-secondary"
+                type="button"
+                disabled={isSubmitting}
+                onClick={onDismiss}
+              >
+                <span className="material-symbols-rounded" aria-hidden="true">
+                  close
+                </span>
+                Descartar solicitud
+              </button>
+            </div>
+          </form>
+        </Card>
       )}
     </section>
   );

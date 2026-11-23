@@ -1,5 +1,6 @@
+import { Badge } from '@/components/Badge/Badge';
 import type { ServiceCategoryResponse } from '@/features/service-categories/types/service-categories.types';
-import styles from './ServiceCategoryList.module.css';
+import { formatColonesWithDecimals } from '@/utils/formatColones';
 
 interface ServiceCategoryListProps {
   categories: ServiceCategoryResponse[];
@@ -7,11 +8,9 @@ interface ServiceCategoryListProps {
   isDeactivating: boolean;
 }
 
-const numberFormat = new Intl.NumberFormat('es-CR', { maximumFractionDigits: 2 });
+const percentageFormat = new Intl.NumberFormat('es-CR', { maximumFractionDigits: 2 });
 
-const formatColones = (amount: number): string => `₡${numberFormat.format(amount)}`;
-
-const formatPercentage = (value: number): string => `${numberFormat.format(value)} %`;
+const formatPercentage = (value: number): string => `${percentageFormat.format(value)} %`;
 
 export const ServiceCategoryList = ({
   categories,
@@ -19,44 +18,67 @@ export const ServiceCategoryList = ({
   isDeactivating,
 }: ServiceCategoryListProps) => {
   if (categories.length === 0) {
-    return <p>No hay categorías de servicio registradas.</p>;
+    return <p className="muted">No hay categorías de servicio registradas.</p>;
   }
 
   return (
-    <table className={styles.table}>
-      <thead>
-        <tr>
-          <th scope="col">Nombre</th>
-          <th scope="col">Tarifa mínima</th>
-          <th scope="col">Tarifa máxima</th>
-          <th scope="col">Comisión</th>
-          <th scope="col">Estado</th>
-          <th scope="col">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        {categories.map((category) => (
-          <tr key={category.id}>
-            <td>{category.name}</td>
-            <td className={styles.number}>{formatColones(category.minFee)}</td>
-            <td className={styles.number}>{formatColones(category.maxFee)}</td>
-            <td className={styles.number}>{formatPercentage(category.commissionPercentage)}</td>
-            <td>{category.active ? 'Activa' : 'Inactiva'}</td>
-            <td>
-              {category.active && (
-                <button
-                  className={styles.button}
-                  type="button"
-                  disabled={isDeactivating}
-                  onClick={() => onDeactivate(category)}
-                >
-                  Desactivar
-                </button>
-              )}
-            </td>
+    <div className="table-wrap">
+      <table className="table">
+        <thead>
+          <tr>
+            <th scope="col">Nombre</th>
+            <th scope="col" className="number">
+              Tarifa mínima
+            </th>
+            <th scope="col" className="number">
+              Tarifa máxima
+            </th>
+            <th scope="col" className="number">
+              Comisión
+            </th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acciones</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {categories.map((category) => (
+            <tr key={category.id}>
+              <td data-label="Nombre">
+                <strong>{category.name}</strong>
+              </td>
+              <td data-label="Tarifa mínima" className="number">
+                {formatColonesWithDecimals(category.minFee)}
+              </td>
+              <td data-label="Tarifa máxima" className="number">
+                {formatColonesWithDecimals(category.maxFee)}
+              </td>
+              <td data-label="Comisión" className="number">
+                {formatPercentage(category.commissionPercentage)}
+              </td>
+              <td data-label="Estado">
+                <Badge tone={category.active ? 'success' : 'neutral'}>
+                  {category.active ? 'Activa' : 'Inactiva'}
+                </Badge>
+              </td>
+              <td className="cell-actions">
+                {category.active && (
+                  <button
+                    className="btn btn-danger btn-small"
+                    type="button"
+                    disabled={isDeactivating}
+                    onClick={() => onDeactivate(category)}
+                  >
+                    <span className="material-symbols-rounded" aria-hidden="true">
+                      block
+                    </span>
+                    Desactivar
+                  </button>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 };

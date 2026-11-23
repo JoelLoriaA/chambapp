@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Alert } from '@/components/Alert/Alert';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { useClientServiceRequests } from '@/features/service-requests';
 import {
   HireSummary,
@@ -8,7 +10,6 @@ import {
   useServiceRequestReplies,
 } from '@/features/service-hiring';
 import { getErrorMessage } from '@/services/apiError';
-import styles from './ServiceRequestRepliesPage.module.css';
 
 export const ServiceRequestRepliesPage = () => {
   const { id = '' } = useParams<{ id: string }>();
@@ -43,21 +44,18 @@ export const ServiceRequestRepliesPage = () => {
   };
 
   return (
-    <main>
-      <h1>Respuestas de los prestadores</h1>
-      <Link to="/client/service-requests">Volver a mis solicitudes</Link>
-      {isPending && <p>Consultando las respuestas...</p>}
-      {isError && (
-        <p className={styles.error} role="alert">
-          {getErrorMessage(error)}
-        </p>
+    <main className="page">
+      <PageHeader
+        title="Respuestas de los prestadores"
+        backTo="/client/service-requests"
+        backLabel="Volver a mis solicitudes"
+      />
+      {isPending && <p className="muted">Consultando las respuestas...</p>}
+      {isError && <Alert tone="error">{getErrorMessage(error)}</Alert>}
+      {hireProvider.isError && <Alert tone="error">{getErrorMessage(hireProvider.error)}</Alert>}
+      {data && data.requestStatus !== 'PENDING' && (
+        <Alert tone="info">Esta solicitud ya no admite contratar prestadores.</Alert>
       )}
-      {hireProvider.isError && (
-        <p className={styles.error} role="alert">
-          {getErrorMessage(hireProvider.error)}
-        </p>
-      )}
-      {data && data.requestStatus !== 'PENDING' && <p>Esta solicitud ya no admite contratar prestadores.</p>}
       {data && data.requestStatus === 'PENDING' && selectedReply && (
         <HireSummary
           reply={selectedReply}

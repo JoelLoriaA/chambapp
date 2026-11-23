@@ -1,3 +1,4 @@
+import { Card } from '@/components/Card/Card';
 import type { ServiceRequestReply } from '@/features/service-hiring/types/service-hiring.types';
 import { formatColones } from '@/utils/formatColones';
 import styles from './HireSummary.module.css';
@@ -17,25 +18,32 @@ export const HireSummary = ({
   onConfirm,
   onBack,
 }: HireSummaryProps) => (
-  <section>
-    <h2>Resumen de la contratación</h2>
-    <dl className={styles.summary}>
+  <Card title="Resumen de la contratación" icon="handshake" highlighted>
+    <dl className="data-list">
       <dt>Prestador</dt>
       <dd>{reply.providerEmail}</dd>
       <dt>Categoría</dt>
       <dd>{categoryName}</dd>
-      <dt>Tarifa propuesta</dt>
-      <dd>{formatColones(reply.proposedFee)}</dd>
       <dt>Método de pago</dt>
       <dd>Efectivo</dd>
     </dl>
-    <div className={styles.actions}>
-      <button className={styles.primary} type="button" disabled={isSubmitting} onClick={onConfirm}>
+    <div className={styles.fee}>
+      <span className="eyebrow">Tarifa propuesta</span>
+      <span className={styles.amount}>{formatColones(reply.proposedFee)}</span>
+    </div>
+    <div className="actions">
+      <button className="btn btn-primary" type="button" disabled={isSubmitting} onClick={onConfirm}>
+        <span className="material-symbols-rounded" aria-hidden="true">
+          check_circle
+        </span>
         Confirmar contratación
       </button>
-      <button className={styles.secondary} type="button" onClick={onBack}>
+      <button className="btn btn-secondary" type="button" onClick={onBack}>
+        <span className="material-symbols-rounded" aria-hidden="true">
+          arrow_back
+        </span>
         Volver a la lista
       </button>
     </div>
-  </section>
+  </Card>
 );
