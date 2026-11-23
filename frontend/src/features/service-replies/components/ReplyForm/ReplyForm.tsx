@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { Alert } from '@/components/Alert/Alert';
 import { Card } from '@/components/Card/Card';
+import { RequestLocationMap } from '@/features/service-replies/components/RequestLocationMap/RequestLocationMap';
 import type {
   AvailableServiceRequest,
   ProviderReply,
@@ -63,6 +64,7 @@ export const ReplyForm = ({
             <span className="amount">{formatFeeRange(request.minFee, request.maxFee)}</span>
           </span>
         </p>
+        <RequestLocationMap provinceName={request.provinceName} cantonName={request.cantonName} />
       </Card>
       {reply ? (
         <Alert tone="success">Ya respondió con {formatColones(reply.proposedFee)}</Alert>
