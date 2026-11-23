@@ -50,6 +50,12 @@ export const AdminHomePage = () => {
           title="Categorías de servicio"
           description="Cree categorías con su rango de tarifa y comisión, o desactívelas"
         />
+        <ActionCard
+          to="/admin/provider-profiles"
+          icon="verified_user"
+          title="Perfiles pendientes de verificación"
+          description="Revise los perfiles de prestador y apruébelos o recházelos con un motivo"
+        />
       </div>
     </main>
   );

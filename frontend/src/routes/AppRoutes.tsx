@@ -9,6 +9,8 @@ import { HomePage } from '@/pages/HomePage/HomePage';
 import { LoginPage } from '@/pages/LoginPage/LoginPage';
 import { MyServiceRequestsPage } from '@/pages/MyServiceRequestsPage/MyServiceRequestsPage';
 import { MyServicesPage } from '@/pages/MyServicesPage/MyServicesPage';
+import { PendingProviderProfilesPage } from '@/pages/PendingProviderProfilesPage/PendingProviderProfilesPage';
+import { ProviderProfileReviewPage } from '@/pages/ProviderProfileReviewPage/ProviderProfileReviewPage';
 import { ProviderServicesPage } from '@/pages/ProviderServicesPage/ProviderServicesPage';
 import { ProviderServiceTrackingPage } from '@/pages/ProviderServiceTrackingPage/ProviderServiceTrackingPage';
 import { PublishServiceRequestPage } from '@/pages/PublishServiceRequestPage/PublishServiceRequestPage';
@@ -56,6 +58,8 @@ export const AppRoutes = () => (
           </Route>
           <Route element={<RequireRole allowedRole="ADMIN" />}>
             <Route path="/admin/service-categories" element={<ServiceCategoriesPage />} />
+            <Route path="/admin/provider-profiles" element={<PendingProviderProfilesPage />} />
+            <Route path="/admin/provider-profiles/:id" element={<ProviderProfileReviewPage />} />
             <Route path="/admin/*" element={<AdminHomePage />} />
           </Route>
           <Route path="/cancel-service/:id" element={<CancelServicePlaceholderPage />} />

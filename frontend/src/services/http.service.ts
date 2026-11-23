@@ -63,6 +63,11 @@ export const doPatch = async <T>(url: string, body?: unknown): Promise<T> => {
   return response.data;
 };
 
+export const doPut = async <T>(url: string, body?: unknown): Promise<T> => {
+  const response = await http.put<T>(url, body);
+  return response.data;
+};
+
 export const doPost = async <T>(url: string, body: unknown): Promise<T> => {
   const response = await http.post<T>(url, body);
   return response.data;

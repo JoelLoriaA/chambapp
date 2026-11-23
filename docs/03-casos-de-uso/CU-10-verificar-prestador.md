@@ -4,7 +4,9 @@
 CU-10 — Verificar prestador
 
 ## Descripción
-Permite al Administrador de la Plataforma revisar los perfiles de Prestador de Servicio que están pendientes de verificación, comparar los datos de identidad indicados con la fotografía del documento de identidad y con la fotografía de perfil, y aprobar o rechazar cada perfil. Solo un perfil aprobado queda activo y empieza a recibir solicitudes (CU-03).
+Permite al Administrador de la Plataforma revisar los perfiles de Prestador de Servicio que están pendientes de verificación, revisar los datos que el prestador declaró (nombre completo, número de identificación, correo, teléfono, categorías de servicio y cantones de cobertura) y aprobar o rechazar cada perfil. Solo un perfil aprobado queda activo y empieza a recibir solicitudes (CU-03).
+
+> **Cobertura provisional (brecha 12):** el registro del prestador (CU-02) no guarda la fotografía del documento de identidad ni la fotografía de perfil, así que la revisión se hace con los datos declarados y no hay imágenes que comparar. La comparación con el documento se agrega cuando existan las fotografías.
 
 Atiende el requerimiento funcional [RF-11](../02-requerimientos/funcionales/RF-11-verificar-prestador.md) (Verificar prestador, Problema 1).
 
@@ -21,13 +23,15 @@ Issue de construcción: [#20](https://github.com/JoelLoriaA/chambapp-if6100/issu
 ## Postcondiciones
 **Éxito (flujo principal):**
 - El perfil revisado queda en estado "Activo".
-- El Prestador de Servicio fue notificado de la aprobación.
-- El Prestador de Servicio empieza a recibir las solicitudes de su categoría y su zona de cobertura (CU-03).
+- Quedan registradas la fecha y hora de la decisión y la cuenta del Administrador de la Plataforma que la tomó.
+- El Prestador de Servicio ve "Activo" como el estado de su propio perfil (brecha 14: no hay notificación push ni por correo).
+- El Prestador de Servicio empieza a recibir las solicitudes de sus categorías y sus cantones de cobertura con la regla de coincidencia de RF-03 que aplica el CU-02 (CU-03).
 
 **Rechazo (FA-01):**
 - El perfil revisado queda en estado "Rechazado" con el motivo indicado.
-- El Prestador de Servicio fue notificado del rechazo y de su motivo.
-- El Prestador de Servicio no recibe solicitudes.
+- Quedan registradas la fecha y hora de la decisión y la cuenta del Administrador de la Plataforma que la tomó.
+- El Prestador de Servicio ve "Rechazado" y el motivo como el estado de su propio perfil (brecha 14).
+- El Prestador de Servicio no recibe solicitudes, porque la regla de coincidencia del CU-02 solo considera perfiles "Activos".
 
 **Sin decisión (FA-03 y FA-04):**
 - Los perfiles conservan el estado "Pendiente de verificación".
@@ -36,10 +40,10 @@ Issue de construcción: [#20](https://github.com/JoelLoriaA/chambapp-if6100/issu
 1. El **Administrador de la Plataforma** selecciona la opción de verificar prestadores.
 2. El sistema muestra la lista de perfiles en estado "Pendiente de verificación", ordenada del registro más antiguo al más reciente.
 3. El **Administrador de la Plataforma** selecciona un perfil de la lista.
-4. El sistema muestra el nombre completo, el número de identificación, la fotografía del documento de identidad y la fotografía de perfil del **Prestador de Servicio**.
-5. El **Administrador de la Plataforma** compara el nombre y el número de identificación con los que aparecen en la fotografía del documento, y la fotografía de perfil con la del documento.
+4. El sistema muestra el nombre completo, el número de identificación (con el formato "9-9999-9999"), el correo, el teléfono, las categorías de servicio y los cantones de cobertura del **Prestador de Servicio**, junto con el estado del perfil. No muestra la cuenta bancaria ni la contraseña.
+5. El **Administrador de la Plataforma** revisa los datos declarados (cobertura provisional, brecha 12).
 6. El **Administrador de la Plataforma** aprueba el perfil.
-7. El sistema cambia el estado del perfil a "Activo" y notifica la aprobación al **Prestador de Servicio**.
+7. El sistema comprueba que el perfil sigue en "Pendiente de verificación", cambia su estado a "Activo" y registra la fecha, la hora y el Administrador de la Plataforma que decidió. El **Prestador de Servicio** ve el resultado en su propio perfil (brecha 14).
 8. El sistema retira el perfil de la lista de pendientes.
 
 ## Flujos Alternativos
@@ -47,11 +51,11 @@ Issue de construcción: [#20](https://github.com/JoelLoriaA/chambapp-if6100/issu
 1. El **Administrador de la Plataforma** rechaza el perfil en lugar de aprobarlo (paso 6 del flujo principal).
 2. El sistema solicita el motivo del rechazo.
 3. El **Administrador de la Plataforma** indica el motivo y confirma el rechazo.
-4. El sistema cambia el estado del perfil a "Rechazado", guarda el motivo y notifica al **Prestador de Servicio** el rechazo junto con el motivo.
+4. El sistema comprueba que el perfil sigue en "Pendiente de verificación", cambia su estado a "Rechazado", guarda el motivo sin espacios al inicio ni al final y registra la fecha, la hora y el Administrador de la Plataforma que decidió. El **Prestador de Servicio** ve el rechazo y el motivo en su propio perfil (brecha 14).
 5. El caso de uso continúa en el paso 8 del flujo principal.
 
 ### FA-02: Rechazo sin motivo
-1. El **Administrador de la Plataforma** confirma el rechazo sin haber indicado el motivo (paso 3 de FA-01).
+1. El **Administrador de la Plataforma** confirma el rechazo sin haber indicado el motivo, o con un motivo que solo tiene espacios (paso 3 de FA-01).
 2. El sistema no registra el rechazo e informa que el motivo es obligatorio.
 3. El caso de uso continúa en el paso 3 de FA-01.
 
@@ -70,10 +74,14 @@ Pantallas del prototipo de baja fidelidad:
 ![Prototipo](prototipos/CU-10.png)
 
 ## Requerimientos Especiales
-- El sistema solo permite aprobar o rechazar perfiles en estado "Pendiente de verificación" (criterio de aceptación de RF-11).
-- El rechazo exige un motivo, y el sistema notifica al Prestador de Servicio el resultado, con el motivo cuando es un rechazo (criterios de aceptación de RF-11).
+- El sistema solo permite aprobar o rechazar perfiles en estado "Pendiente de verificación" (criterio de aceptación de RF-11). Si otro Administrador de la Plataforma ya decidió, o el perfil no existe, el sistema lo informa y no cambia nada.
+- La decisión es definitiva: no se puede volver un perfil "Activo" o "Rechazado" a "Pendiente de verificación" ni decidirlo de nuevo.
+- La regla anterior se comprueba otra vez justo antes de guardar, con el perfil bloqueado mientras se guarda la decisión, para que dos decisiones simultáneas sobre el mismo perfil no se registren las dos.
+- El rechazo exige un motivo (criterio de aceptación de RF-11). El motivo se guarda sin espacios al inicio ni al final y tiene como máximo 500 caracteres; un motivo vacío o de solo espacios se trata como FA-02.
+- Cada decisión registra la fecha y hora en que se tomó y la cuenta del Administrador de la Plataforma que la tomó.
+- El resultado llega al Prestador de Servicio como el estado de su propio perfil ("Activo", o "Rechazado" con el motivo), que ve al iniciar sesión (CU-09, FA-04) o al consultar su perfil (CU-02). No hay notificación push ni por correo (brecha 14, decisión "Diferida").
 - [RS-03](../02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md), punto 2: la verificación de prestadores está disponible solo para el Administrador de la Plataforma.
-- [RS-03](../02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md), implicaciones: la fotografía del documento de identidad solo la ve el Administrador de la Plataforma.
+- [RS-03](../02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md), implicaciones: la fotografía del documento de identidad solo la ve el Administrador de la Plataforma (diferida junto con las fotografías, brecha 12).
 - [RS-03](../02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md), punto 6: el nombre completo y la fotografía de perfil que el Administrador de la Plataforma aprueba son los que el Cliente ve antes de contratar (CU-04).
 
 ## Escenarios de Prueba
@@ -81,9 +89,9 @@ Detalle Gherkin en [`../04-pruebas/CU-10-verificar-prestador.feature`](../04-pru
 
 | Entrada | Salida Esperada |
 |---------|-----------------|
-| **Flujo Principal:** Laura Castro Mora, Administradora, revisa el perfil de Mario Solís Vega (identificación 1-0000-0002), cuyos datos coinciden con el documento, y lo aprueba. | El perfil pasa a "Activo", Mario recibe la notificación de aprobación y sale de la lista de pendientes. |
-| **FA-01:** Laura revisa el perfil de Daniela Rojas Brenes, cuya fotografía del documento no es legible, lo rechaza con el motivo "La fotografía del documento de identidad no es legible". | El perfil pasa a "Rechazado" y Daniela recibe la notificación con el motivo. |
-| **FA-02:** Laura rechaza el perfil de Daniela sin indicar motivo. | No se registra el rechazo, se informa que el motivo es obligatorio y el perfil sigue pendiente. |
+| **Flujo Principal:** Laura Castro Mora, Administradora, revisa los datos declarados de Mario Solís Vega (identificación 1-0000-0002, categoría "Flete") y aprueba el perfil. | El perfil pasa a "Activo", sale de la lista de pendientes y Mario ve "Activo" en su perfil. |
+| **FA-01:** Laura revisa el perfil de Daniela Rojas Brenes y lo rechaza con el motivo "El número de identificación no corresponde al nombre declarado". | El perfil pasa a "Rechazado" con ese motivo y Daniela lo ve en su perfil. |
+| **FA-02:** Laura rechaza el perfil de Daniela sin indicar motivo, o con un motivo de solo espacios. | No se registra el rechazo, se informa que el motivo es obligatorio y el perfil sigue pendiente. |
 | **FA-03:** Laura abre la verificación de prestadores sin perfiles pendientes. | Se informa que no hay perfiles pendientes de verificación. |
 | **FA-04:** Laura abre el perfil de Mario y sale sin decidir. | El perfil sigue en "Pendiente de verificación" y en la lista. |
 

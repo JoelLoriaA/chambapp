@@ -30,9 +30,9 @@ const PROVIDER_SERVICES_ITEM: NavItem = {
   icon: 'handshake',
 };
 
-// The verification of providers (CU-10) has no route yet, so the admin menu has home and categories.
 const ADMIN_NAV_ITEMS: NavItem[] = [
   { to: '/admin', label: 'Inicio', icon: 'home', end: true },
+  { to: '/admin/provider-profiles', label: 'Verificar prestadores', icon: 'verified_user' },
   { to: '/admin/service-categories', label: 'Categorías', icon: 'category' },
 ];
 
