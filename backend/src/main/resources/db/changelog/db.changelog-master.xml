@@ -63,6 +63,8 @@ http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
         <sqlFile path="db/changelog/015-02-create-service-status-history-table.sql"/>
     </changeSet>
 
+    <changeSet id="018-02" author="paolo1698">
+        <sqlFile path="db/changelog/018-02-add-client-profile-columns.sql"/>
     <changeSet id="013-01" author="earaya">
         <sqlFile path="db/changelog/013-01-create-service-request-dismissals-table.sql"/>
     </changeSet>

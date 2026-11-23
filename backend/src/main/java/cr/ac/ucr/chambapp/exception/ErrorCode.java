@@ -6,11 +6,17 @@ public enum ErrorCode {
     UNIDENTIFIED_ERROR(1001, "Error no identificado"),
     REQUIRED_FIELDS(1002, "Faltan campos obligatorios"),
     UNKNOWN_ERROR(1003, "Error desconocido"),
+    INVALID_PASSWORD_FORMAT(1004,
+            "La contraseña debe tener al menos 8 caracteres e incluir al menos una letra y un número"),
+    INVALID_PHONE_FORMAT(1005, "El número de teléfono debe tener 8 dígitos"),
+    INVALID_EMAIL_FORMAT(1006, "El correo electrónico no tiene un formato válido"),
 
     // Security 2000 - 2999
     UNAUTHORIZED(401, "No autorizado"),
     INVALID_CREDENTIALS(2001, "Correo electrónico o contraseña incorrectos"),
     ACCOUNT_LOCKED(2002, "Cuenta bloqueada. Puede intentarlo en {0} minutos"),
+    EMAIL_ALREADY_IN_USE(2003, "El correo electrónico ya está en uso"),
+    PHONE_ALREADY_IN_USE(2004, "El número de teléfono ya está en uso"),
 
     // Service categories 3000 - 3999
     DUPLICATE_SERVICE_CATEGORY(3001, "El nombre de la categoría ya está en uso"),
@@ -62,3 +68,4 @@ public enum ErrorCode {
         return message;
     }
 }
+

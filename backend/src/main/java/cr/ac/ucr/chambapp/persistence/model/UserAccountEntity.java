@@ -19,12 +19,21 @@ import java.util.UUID;
 @Table(name = "user_accounts")
 public class UserAccountEntity {
 
+    private static final int MAX_FULL_NAME_LENGTH = 150;
+    private static final int MAX_PHONE_LENGTH = 20;
+
     public static final int MAX_FAILED_ATTEMPTS = 5;
     public static final long LOCK_DURATION_MINUTES = 15;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+
+    @Column(name = "full_name", nullable = false, length = MAX_FULL_NAME_LENGTH)
+    private String fullName;
+
+    @Column(nullable = false, length = MAX_PHONE_LENGTH)
+    private String phone;
 
     @Column(nullable = false, unique = true)
     private String email;
@@ -55,6 +64,14 @@ public class UserAccountEntity {
         this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
+    }
+
+    public UserAccountEntity(String fullName, String phone, String email, String passwordHash) {
+        this.fullName = fullName;
+        this.phone = phone;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.role = UserRole.CLIENT;
     }
 
     @PrePersist
@@ -103,6 +120,14 @@ public class UserAccountEntity {
 
     public UUID getId() {
         return id;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public String getPhone() {
+        return phone;
     }
 
     public String getEmail() {

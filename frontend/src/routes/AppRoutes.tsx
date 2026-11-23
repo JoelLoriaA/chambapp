@@ -11,9 +11,10 @@ import { MyServicesPage } from '@/pages/MyServicesPage/MyServicesPage';
 import { ProviderServicesPage } from '@/pages/ProviderServicesPage/ProviderServicesPage';
 import { ProviderServiceTrackingPage } from '@/pages/ProviderServiceTrackingPage/ProviderServiceTrackingPage';
 import { PublishServiceRequestPage } from '@/pages/PublishServiceRequestPage/PublishServiceRequestPage';
+import { RegisterPage } from '@/pages/RegisterPage/RegisterPage';
 import { ServiceCategoriesPage } from '@/pages/ServiceCategoriesPage/ServiceCategoriesPage';
-import { ServiceProviderHomePage } from '@/pages/ServiceProviderHomePage/ServiceProviderHomePage';
 import { ServiceRequestRepliesPage } from '@/pages/ServiceRequestRepliesPage/ServiceRequestRepliesPage';
+import { ServiceProviderHomePage } from '@/pages/ServiceProviderHomePage/ServiceProviderHomePage';
 import { RequireRole } from '@/routes/RequireRole';
 import { RequireSession } from '@/routes/RequireSession';
 
@@ -23,6 +24,7 @@ export const AppRoutes = () => (
     <Routes>
       <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
       <Route element={<RequireSession />}>
         <Route element={<MainLayout />}>
           <Route element={<RequireRole allowedRole="CLIENT" />}>

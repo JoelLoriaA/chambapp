@@ -11,3 +11,7 @@ frontend/dist/
 .vscode/
 .DS_Store
 Thumbs.db
+# Java compiled output
+backend/bin/
+backend/out/
+*.class
