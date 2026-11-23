@@ -29,6 +29,10 @@ public class ProviderProfileEntity {
     private static final int STATUS_LENGTH = 30;
     private static final int REJECTION_REASON_LENGTH = 500;
     private static final int BANK_ACCOUNT_VISIBLE_DIGITS = 4;
+    private static final int IDENTIFICATION_FIRST_DIGITS = 1;
+    private static final int IDENTIFICATION_SECOND_DIGITS = 4;
+    private static final int IDENTIFICATION_THIRD_DIGITS = 4;
+
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -65,8 +69,14 @@ public class ProviderProfileEntity {
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
-    @Column(name = "updated_at", nullable = false)
+        @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
+
+    @Column(name = "decided_at")
+    private OffsetDateTime decidedAt;
+
+    @Column(name = "decided_by")
+    private UUID decidedBy;
 
     protected ProviderProfileEntity() {
     }
@@ -93,9 +103,41 @@ public class ProviderProfileEntity {
         updatedAt = OffsetDateTime.now();
     }
 
-    public String bankAccountLast4() {
+        public String bankAccountLast4() {
         return bankAccountIban.substring(bankAccountIban.length() - BANK_ACCOUNT_VISIBLE_DIGITS);
     }
+
+    public boolean isPendingVerification() {
+        return status == ProviderProfileStatus.PENDING_VERIFICATION;
+    }
+
+    public void approve(UUID administratorId) {
+        status = ProviderProfileStatus.ACTIVE;
+        rejectionReason = null;
+        registerDecision(administratorId);
+    }
+
+    public void reject(String reason, UUID administratorId) {
+        status = ProviderProfileStatus.REJECTED;
+        rejectionReason = reason;
+        registerDecision(administratorId);
+    }
+
+    private void registerDecision(UUID administratorId) {
+        decidedAt = OffsetDateTime.now();
+        decidedBy = administratorId;
+    }
+
+    public String formattedIdentificationNumber() {
+        return identificationNumber.substring(0, IDENTIFICATION_FIRST_DIGITS) + "-"
+                + identificationNumber.substring(IDENTIFICATION_FIRST_DIGITS,
+                        IDENTIFICATION_FIRST_DIGITS + IDENTIFICATION_SECOND_DIGITS) + "-"
+                + identificationNumber.substring(IDENTIFICATION_FIRST_DIGITS + IDENTIFICATION_SECOND_DIGITS,
+                        IDENTIFICATION_FIRST_DIGITS + IDENTIFICATION_SECOND_DIGITS
+                                + IDENTIFICATION_THIRD_DIGITS);
+    }
+
+
 
     public UUID getId() {
         return id;
@@ -133,7 +175,15 @@ public class ProviderProfileEntity {
         return createdAt;
     }
 
-    public OffsetDateTime getUpdatedAt() {
+        public OffsetDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public OffsetDateTime getDecidedAt() {
+        return decidedAt;
+    }
+
+    public UUID getDecidedBy() {
+        return decidedBy;
     }
 }

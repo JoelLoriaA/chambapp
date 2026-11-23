@@ -58,7 +58,12 @@ public enum ErrorCode {
     INVALID_IDENTIFICATION_FORMAT(7001, "El número de cédula debe tener 9 dígitos"),
     IDENTIFICATION_ALREADY_IN_USE(7002, "El número de identificación ya está registrado"),
     INVALID_IBAN_FORMAT(7003, "La cuenta IBAN debe iniciar con CR seguido de 20 dígitos"),
-    PROVIDER_PROFILE_NOT_FOUND(7004, "No tiene un perfil de prestador registrado");
+    PROVIDER_PROFILE_NOT_FOUND(7004, "No tiene un perfil de prestador registrado"),
+
+    // Provider verification 8000 - 8999
+    PROVIDER_PROFILE_NOT_PENDING(8001,
+            "El perfil ya fue verificado y no se puede aprobar ni rechazar de nuevo"),
+    REASON_TOO_LONG(8002, "El motivo no puede tener más de 500 caracteres");
 
     private final int code;
     private final String message;
