@@ -114,7 +114,7 @@ La restricción `uq_services_request_id` garantiza que una misma solicitud solo 
 | Un único perfil por cuenta de prestador | `uq_provider_profiles_account_id` | CU-02, CU-09 |
 | Una categoría asignada una sola vez por perfil | `uq_provider_categories_profile_id_category_id` | CU-02 |
 | Un cantón de cobertura asignado una sola vez por perfil | `uq_provider_coverage_cantons_profile_id_canton_id` | CU-02 |
-| Una única decisión de verificación por perfil (planificada) | `uq_provider_verification_notifications_profile_id` | CU-10 |
+| Una única decisión de verificación por perfil (planificada, brecha 14) | `uq_provider_verification_notifications_profile_id` | CU-10 |
 | Un servicio genera como máximo una comisión (planificada) | `uq_commissions_service_id` | RF-14, CU-07 |
 | Monto de comisión positivo (planificada) | `ck_commissions_amount` | RF-14 |
 
@@ -173,7 +173,7 @@ Para reflejar con exactitud la evolución del esquema en el repositorio, las tab
 
 | Tabla | Estado | Introducida por | Propósito |
 |-------|--------|-----------------|-----------|
-| `provider_verification_notifications` | Planificada | **CU-10** | Notificación interna en la plataforma con el veredicto de verificación (`APPROVED` o `REJECTED` con motivo), una por perfil de prestador (spec 020) |
+| `provider_verification_notifications` | Planificada (brecha 14, diferida: hoy el prestador ve el resultado en el estado de su perfil) | **CU-10** | Notificación interna en la plataforma con el veredicto de verificación (`APPROVED` o `REJECTED` con motivo), una por perfil de prestador (spec 020) |
 | `client_payment_cards` | Planificada | **CU-16** | Tarjetas de pago registradas por clientes: token del procesador, marca y últimos cuatro dígitos (RS-03 pto. 7) con borrado lógico |
 | `commissions` | Planificada | **CU-07** / **RF-14** | Registro contable de comisión deducida por servicio completado (retenida o saldo pendiente según método de pago) |
 

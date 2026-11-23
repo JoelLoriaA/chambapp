@@ -1,0 +1,9 @@
+Consulta: select * from service_status_history;  (22/11/2026, después de la prueba en navegador)
+
+from_status | to_status   | changed_by                           | created_at (UTC)
+CONFIRMED   | ON_THE_WAY  | abc7ae18-0eb7-4c01-913c-0a411a8cf6e9 | 2026-11-22 17:37:06
+ON_THE_WAY  | IN_PROGRESS | abc7ae18-0eb7-4c01-913c-0a411a8cf6e9 | 2026-11-22 17:39:35
+IN_PROGRESS | COMPLETED   | abc7ae18-0eb7-4c01-913c-0a411a8cf6e9 | 2026-11-22 17:41:23
+
+service_id: 2f853e41-34f2-4a08-a256-0d462acf8763 (SOL-0003)
+3 filas: el intento rechazado con 4012 no dejó registro.

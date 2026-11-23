@@ -3,7 +3,7 @@ flowchart LR
     classDef invisible fill:none,stroke:none;
 
 %% Subgrafo Izquierdo
-    subgraph Izquierda
+    subgraph Izquierda[" "]
         direction TB
         Cliente((Cliente))
         Tiempo((Tiempo))
@@ -13,7 +13,7 @@ flowchart LR
     Sistema[ChambApp]
 
 %% Subgrafo Derecho
-    subgraph Derecha
+    subgraph Derecha[" "]
         direction TB
         Prestador((Prestador<br>de Servicio))
         Admin((Administrador<br>de la Plataforma))
@@ -23,18 +23,18 @@ flowchart LR
 %% --- CONEXIONES (Solo Entradas y Salidas del Sistema) ---
 
 %% Cliente <-> Sistema
-    Cliente -- "Credenciales,<br>Solicitud,<br>Calificación" --> Sistema
+    Cliente -- "Solicitud,<br>Calificación" --> Sistema
     Sistema -- "Tarifa,<br>Notificación,<br>Comprobante" --> Cliente
 
 %% Tiempo -> Sistema
     Tiempo -- "Señal de liquidación<br>semanal" --> Sistema
 
 %% Prestador <-> Sistema
-    Prestador -- "Credenciales, Perfil,<br>Disponibilidad,<br>Tarifa, Estado del servicio" --> Sistema
+    Prestador -- "Perfil, Disponibilidad,<br>Tarifa, Estado del servicio" --> Sistema
     Sistema -- "Resultado de la verificación,<br>Solicitudes,<br>Liquidación" --> Prestador
 
 %% Admin <-> Sistema
-    Admin -- "Credenciales,<br>Resultado de la verificación,<br>Rango de fechas y categoría" --> Sistema
+    Admin -- "Resultado de la verificación,<br>Categorías,<br>Rango de fechas y categoría" --> Sistema
     Sistema -- "Pendientes,<br>Catálogo,<br>Comisiones" --> Admin
 
 %% Procesador <-> Sistema

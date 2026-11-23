@@ -38,6 +38,7 @@ Una comparación de los prestadores que respondieron a la solicitud, a partir de
 ## Criterios de Aceptación
 
 - El sistema muestra, por cada prestador que respondió a la solicitud, su nombre, su fotografía de perfil, su calificación promedio y su tarifa propuesta.
+- Al contratar, la tarifa final del servicio es la tarifa propuesta por el prestador elegido.
 - El sistema impide que el Cliente contrate a más de un prestador para la misma solicitud.
 - Al contratar, el servicio pasa a estado "Confirmado", el sistema notifica al prestador contratado y descarta las respuestas de los demás prestadores.
 

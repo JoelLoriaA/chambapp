@@ -107,24 +107,24 @@ erDiagram
     }
 
     %% ========================================================
-    %% TABLAS PLANIFICADAS (NO EXISTEN EN LIQUIBASE TODAVÍA)
+    %% PERFIL DEL PRESTADOR (CU-02) Y TABLAS PLANIFICADAS
     %% ========================================================
 
-    %% PLANIFICADA: CU-02 / CU-14 (spec 012)
+    %% EXISTENTE: changeset 012-01 (CU-02); decided_at y decided_by con el changeset 020-01 (CU-10)
     provider_profiles {
         uuid id PK "gen_random_uuid()"
         uuid account_id FK,UK "fk_..._account_id -> user_accounts(id); uq_..._account_id"
-        varchar(20) identification UK "uq_provider_profiles_identification (CU-02 FA-02)"
-        varchar(22) bank_account "IBAN de Costa Rica; se muestra solo ultimos 4"
+        varchar(9) identification_number UK "uq_provider_profiles_identification_number; cedula de 9 digitos (CU-02 FA-02)"
+        varchar(22) bank_account_iban "IBAN de Costa Rica (CR + 20 digitos); se muestra solo ultimos 4"
         varchar(30) status "enum ProviderStatus: PENDING_VERIFICATION, ACTIVE, REJECTED"
-        varchar(500) rejection_reason "obligatorio si status = REJECTED"
-        timestamptz decided_at
-        uuid decided_by FK "fk_provider_profiles_decided_by -> user_accounts(id)"
+        varchar(500) rejection_reason "lo registra el CU-10 al rechazar"
+        timestamptz decided_at "CU-10 (020-01)"
+        uuid decided_by FK "fk_provider_profiles_decided_by -> user_accounts(id); CU-10 (020-01)"
         timestamptz created_at
         timestamptz updated_at
     }
 
-    %% PLANIFICADA: CU-02 (spec 012)
+    %% EXISTENTE: changeset 012-01 (CU-02)
     provider_categories {
         uuid id PK "gen_random_uuid()"
         uuid profile_id FK "fk_provider_categories_profile_id -> provider_profiles(id); uq con category_id"
@@ -133,7 +133,7 @@ erDiagram
         timestamptz updated_at
     }
 
-    %% PLANIFICADA: CU-02 (spec 012)
+    %% EXISTENTE: changeset 012-01 (CU-02)
     provider_coverage_cantons {
         uuid id PK "gen_random_uuid()"
         uuid profile_id FK "fk_..._profile_id -> provider_profiles(id); uq con canton_id"
@@ -142,7 +142,7 @@ erDiagram
         timestamptz updated_at
     }
 
-    %% PLANIFICADA: CU-10 (spec 020)
+    %% PLANIFICADA: notificaciones de verificacion (brecha 14, diferida)
     provider_verification_notifications {
         uuid id PK "gen_random_uuid()"
         uuid profile_id FK,UK "fk_..._profile_id -> provider_profiles(id); uq_..._profile_id"

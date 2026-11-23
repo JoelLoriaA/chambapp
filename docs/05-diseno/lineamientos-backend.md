@@ -33,19 +33,21 @@ cr.ac.ucr.chambapp
 
 | Componente lógico | Carpeta en `handlers` | Casos de uso |
 |-------------------|-----------------------|--------------|
-| Acceso | `commands/access` | CU-09 |
-| Registro de clientes | `commands/clients` | CU-08 |
-| Perfiles de prestador | `commands/serviceproviders` | CU-02, CU-14 |
+| Acceso | `commands/auth` | CU-09 |
+| Registro de clientes | `commands/accounts` | CU-08 |
+| Perfiles de prestador | `commands/providers`, `queries/providers` | CU-02 (CU-14 planificado) |
 | Verificación de prestadores | `commands/verification`, `queries/verification` | CU-10 |
 | Catálogo de categorías | `commands/categories`, `queries/categories` | CU-11 |
+| Ubicaciones | `queries/locations` | CU-01, CU-02 |
 | Publicación de solicitudes | `commands/requests`, `queries/requests` | CU-01 |
-| Respuesta a solicitudes | `commands/replies`, `queries/replies` | CU-03 |
-| Contratación y seguimiento del servicio | `commands/services`, `queries/services` | CU-04, CU-05, CU-15 |
-| Calificación | `commands/ratings` | CU-06 |
-| Historial y comprobantes | `queries/history` | CU-12, CU-13 |
-| Pagos | `commands/payments` | CU-16 |
-| Comisiones | `commands/commissions`, `queries/commissions` | CU-07 |
-| Liquidación semanal | `commands/settlements`, `queries/settlements` | CU-17 |
+| Respuesta a solicitudes | `commands/replies`, `commands/dismissals`, `queries/availablerequests` | CU-03 |
+| Contratación y seguimiento del servicio | `queries/replies`, `commands/services`, `queries/services` | CU-04, CU-05 (CU-15 planificado) |
+| Salud del sistema | `queries/health` | — |
+| Calificación | Planificado: `commands/ratings` | CU-06 |
+| Historial y comprobantes | Planificado: `queries/history` | CU-12, CU-13 |
+| Pagos | Planificado: `commands/payments` | CU-16 |
+| Comisiones | Planificado: `commands/commissions`, `queries/commissions` | CU-07 |
+| Liquidación semanal | Planificado: `commands/settlements`, `queries/settlements` | CU-17 |
 
 **Justificación:** la capa arriba es la arquitectura de referencia del curso, y la verifica ArchUnit. El componente debajo responde a la idea de que la carpeta es arquitectura: al abrir `handlers/commands/` se ve qué hace ChambApp, y el issue de un caso de uso cae en una sola carpeta de componente.
 
@@ -181,7 +183,7 @@ public class HireServiceProviderHandlerImpl implements HireServiceProviderHandle
 - Constructor `protected` sin argumentos para JPA, y un constructor público o un *builder* (ver [Builder](#builder-crear-objetos-con-muchos-datos-en-un-estado-válido)) que deja la entidad en un estado válido.
 - Las reglas que solo dependen del estado de la entidad viven en la entidad, en métodos que nombran la acción del caso de uso, en lugar de *setters* públicos.
 
-**Ejemplo (CU-10, Verificar prestador):** RF-11 indica que solo se aprueban o rechazan perfiles en estado "Pendiente de verificación". `ServiceProviderEntity` expone `isPendingVerification()`, `approve()` y `reject(reason)`. Así, `VerifyServiceProviderHandlerImpl` devuelve `Result.ProfileAlreadyVerified` sin conocer el detalle de los estados.
+**Ejemplo real (CU-10, Verificar prestador):** RF-11 indica que solo se aprueban o rechazan perfiles en estado "Pendiente de verificación". `ProviderProfileEntity` expone `isPendingVerification()`, `approve(administratorId)` y `reject(reason, administratorId)`, que además registran quién decidió y cuándo (`decided_by`, `decided_at`). Así, `ApproveProviderProfileHandlerImpl` y `RejectProviderProfileHandlerImpl` devuelven `Result.ProfileNotPending` sin conocer el detalle de los estados.
 
 **Referencia real:** `ServiceCategoryEntity` tiene identificador UUID, constructor `protected` sin argumentos para JPA, un constructor público que deja `active = true` y solo *getters*.
 
@@ -243,11 +245,17 @@ public interface ServiceCategoryRepository extends JpaRepository<ServiceCategory
 
 | Rango | Uso |
 |-------|-----|
-| 1000 – 1999 | Validaciones generales (`REQUIRED_FIELDS`, `UNKNOWN_ERROR`) |
-| 2000 – 2999 | Acceso y cuentas (`EMAIL_IN_USE`, `INVALID_CREDENTIALS`, `ACCOUNT_LOCKED`) |
-| 3000 – 3999 | Prestadores y categorías (`PROFILE_ALREADY_VERIFIED`, `DUPLICATE_CATEGORY`) |
-| 4000 – 4999 | Solicitudes y servicios (`FEE_OUT_OF_RANGE`, `SERVICE_REQUEST_UNAVAILABLE`) |
-| 5000 – 5999 | Pagos y liquidaciones (`HOLD_REJECTED`, `CHARGE_FAILED`) |
+| 1000 – 1999 | Validaciones generales (`REQUIRED_FIELDS`, `INVALID_EMAIL_FORMAT`) |
+| 2000 – 2999 | Acceso y cuentas (`INVALID_CREDENTIALS`, `ACCOUNT_LOCKED`, `EMAIL_ALREADY_IN_USE`) |
+| 3000 – 3999 | Categorías de servicio (`DUPLICATE_SERVICE_CATEGORY`, `SERVICE_CATEGORY_ALREADY_INACTIVE`) |
+| 4000 – 4009 | Solicitudes de servicio (`SERVICE_CATEGORY_UNAVAILABLE`, `SERVICE_REQUEST_NOT_CANCELLABLE`) |
+| 4010 – 4019 | Seguimiento del servicio (`INVALID_SERVICE_STATUS_TRANSITION`, `SERVICE_NOT_FOUND`) |
+| 5000 – 5999 | Contratación (`SERVICE_REQUEST_ALREADY_HIRED`, `REPLY_NOT_AVAILABLE`) |
+| 6000 – 6999 | Respuestas a solicitudes (`FEE_OUT_OF_RANGE`, `REPLY_ALREADY_SENT`) |
+| 7000 – 7999 | Perfil del prestador (`IDENTIFICATION_ALREADY_IN_USE`, `INVALID_IBAN_FORMAT`) |
+| 8000 – 8999 | Verificación de prestadores (`PROVIDER_PROFILE_NOT_PENDING`, `REASON_TOO_LONG`) |
+
+Los pagos y las liquidaciones (CU-16, CU-17) tomarán el siguiente rango libre cuando se construyan.
 
 ## 7. Integraciones externas (`providers`)
 
@@ -358,21 +366,39 @@ ServiceRequestEntity serviceRequest = ServiceRequestEntity.builder()
 
 ### Matriz de permisos rol × ruta
 
-Rutas que ya existen en las ramas de desarrollo. **Sí** = acceso permitido; **No** = rechazado (`403 Forbidden` para otro rol con sesión, `401 Unauthorized` para quien no tiene sesión en una ruta privada). Los prefijos privados los valida `WebSecurityConfig`: `/api/private/client/**`, `/api/private/service-provider/**` y `/api/private/admin/**`.
+Rutas implementadas en `main`. **Sí** = acceso permitido; **No** = rechazado (`403 Forbidden` para otro rol con sesión, `401 Unauthorized` para quien no tiene sesión en una ruta privada). Los prefijos privados los valida `WebSecurityConfig`: `/api/private/client/**`, `/api/private/service-provider/**` y `/api/private/admin/**`.
 
 | Ruta | Método | CU | Sin sesión | Cliente | Prestador de Servicio | Administrador |
 |------|--------|----|-----------|---------|-----------------------|---------------|
 | `/api/public/health` | GET | — | Sí | Sí | Sí | Sí |
 | `/api/public/auth/login` | POST | CU-09 | Sí | Sí | Sí | Sí |
+| `/api/public/auth/register` | POST | CU-08 | Sí | Sí | Sí | Sí |
+| `/api/public/auth/register/service-provider` | POST | CU-02 | Sí | Sí | Sí | Sí |
+| `/api/public/service-categories` | GET | CU-02 | Sí | Sí | Sí | Sí |
 | `/api/public/provinces` | GET | CU-01 | Sí | Sí | Sí | Sí |
 | `/api/private/client/service-categories` | GET | CU-01 | No | Sí | No | No |
 | `/api/private/client/service-requests` | POST | CU-01 | No | Sí | No | No |
 | `/api/private/client/service-requests` | GET | CU-01 | No | Sí | No | No |
 | `/api/private/client/service-requests/{id}/cancel` | POST | CU-01 | No | Sí | No | No |
+| `/api/private/client/service-requests/{id}/replies` | GET | CU-04 | No | Sí | No | No |
+| `/api/private/client/service-requests/{id}/hire` | POST | CU-04 | No | Sí | No | No |
+| `/api/private/client/services` | GET | CU-04 | No | Sí | No | No |
+| `/api/private/client/services/{id}/tracking` | GET | CU-05 | No | Sí | No | No |
+| `/api/private/service-provider/profile` | GET | CU-02 | No | No | Sí | No |
+| `/api/private/service-provider/service-requests` | GET | CU-03 | No | No | Sí | No |
+| `/api/private/service-provider/service-requests/{id}` | GET | CU-03 | No | No | Sí | No |
+| `/api/private/service-provider/service-requests/{id}/replies` | POST | CU-03 | No | No | Sí | No |
+| `/api/private/service-provider/service-requests/{id}/dismissals` | POST | CU-03 | No | No | Sí | No |
+| `/api/private/service-provider/services` | GET | CU-04 | No | No | Sí | No |
+| `/api/private/service-provider/services/{id}/tracking` | GET | CU-05 | No | No | Sí | No |
+| `/api/private/service-provider/services/{id}/status` | PATCH | CU-05 | No | No | Sí | No |
 | `/api/private/admin/service-categories` | GET | CU-11 | No | No | No | Sí |
 | `/api/private/admin/service-categories` | POST | CU-11 | No | No | No | Sí |
-
-Todavía no hay rutas implementadas bajo `/api/private/service-provider/`; el prefijo ya exige el rol Prestador de Servicio.
+| `/api/private/admin/service-categories/{id}/deactivate` | PATCH | CU-11 | No | No | No | Sí |
+| `/api/private/admin/provider-profiles` | GET | CU-10 | No | No | No | Sí |
+| `/api/private/admin/provider-profiles/{id}` | GET | CU-10 | No | No | No | Sí |
+| `/api/private/admin/provider-profiles/{id}/approval` | PUT | CU-10 | No | No | No | Sí |
+| `/api/private/admin/provider-profiles/{id}/rejection` | PUT | CU-10 | No | No | No | Sí |
 
 **Esta tabla se actualiza con cada caso de uso:** quien agrega una ruta agrega su fila en el mismo PR, y la tabla debe coincidir con `WebSecurityConfig`.
 

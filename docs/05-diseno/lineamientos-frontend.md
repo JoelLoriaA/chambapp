@@ -12,20 +12,22 @@ El frontend usa React 19 con TypeScript estricto y Vite, Axios para las llamadas
 frontend/src/
 ├── main.tsx                      # Monta la app con el proveedor de React Query
 ├── App.tsx
-├── index.css
-├── components/                   # Globales y de presentación: Tarjeta, Boton, MensajeError
-├── hooks/                        # Hooks globales sin dominio: useDebounce
-├── layouts/                      # MainLayout (encabezado, menú según el rol)
+├── index.css                     # Variables de los dos temas y clases globales (.btn, .input, .table)
+├── components/                   # Globales y de presentación: Card, Alert, Badge, PageHeader,
+│                                 # ActionCard, HomeHero, SummaryCard, HowItWorks
+├── hooks/                        # Hooks globales sin dominio (se crea cuando haga falta)
+├── layouts/                      # MainLayout (encabezado y menú; recibe los elementos por props)
 ├── pages/                        # Una carpeta por pantalla; juntan features
-│   └── HomePage/HomePage.tsx
-├── routes/                       # AppRoutes y las guardas RequireSession y RequireRol
+│   └── ClientHomePage/ClientHomePage.tsx
+├── routes/                       # AppRoutes, RoleLayout (menú por rol), RequireSession y RequireRole
 ├── services/                     # Acceso al backend, compartido por todas las features
 │   ├── http.service.ts           # Única instancia de Axios
 │   ├── apiError.ts               # Traduce los errores del backend a un mensaje
 │   ├── api.types.ts              # ErrorResponse del backend
 │   └── queryClient.ts
 ├── stores/                       # Estado global con Context: sesión y notificaciones
-├── utils/                        # Funciones puras: formatearColones, formatearFecha
+├── utils/                        # Funciones puras y datos fijos: formatColones, formatDate,
+│                                 # decodeJwtPayload, provinceMapBounds, cantonCenters
 └── features/
     └── health/                   # Ya existe (configuración inicial)
         ├── index.ts              # API pública de la feature
@@ -41,18 +43,24 @@ Cada *feature* tiene las mismas subcarpetas: `api/`, `hooks/`, `types/`, `compon
 
 | *Feature* | Casos de uso | Ejemplos de lo que contiene |
 |-----------|--------------|-----------------------------|
-| `auth` | [CU-08](../03-casos-de-uso/CU-08-registrar-cuenta-de-cliente.md), [CU-09](../03-casos-de-uso/CU-09-iniciar-sesion.md) | `IniciarSesionForm`, `useIniciarSesion`, `auth.service.ts` |
-| `solicitudes` | [CU-01](../03-casos-de-uso/CU-01-publicar-solicitud-de-servicio.md), [CU-03](../03-casos-de-uso/CU-03-responder-a-solicitud-disponible.md), [CU-04](../03-casos-de-uso/CU-04-contratar-prestador.md) | `SolicitudForm`, `usePublicarSolicitud`, `ListaRespuestas`, `RespuestaCard` |
-| `servicios` | [CU-05](../03-casos-de-uso/CU-05-seguir-estado-del-servicio.md), [CU-06](../03-casos-de-uso/CU-06-calificar-servicio-recibido.md), [CU-12](../03-casos-de-uso/CU-12-consultar-historial-de-servicios.md), [CU-13](../03-casos-de-uso/CU-13-consultar-comprobante-del-servicio.md), [CU-15](../03-casos-de-uso/CU-15-cancelar-servicio.md) | `EstadoServicioBadge`, `useEstadoServicio`, `ComprobanteServicio` |
-| `prestadores` | [CU-02](../03-casos-de-uso/CU-02-registrar-perfil-de-prestador.md), [CU-10](../03-casos-de-uso/CU-10-verificar-prestador.md), [CU-14](../03-casos-de-uso/CU-14-editar-disponibilidad.md) | `PerfilPrestadorForm`, `useVerificarPrestador` |
-| `categorias` | [CU-11](../03-casos-de-uso/CU-11-mantener-categorias-de-servicio.md) | `useCategoriasActivas`, `CategoriaSelector` |
-| `comisiones` | [CU-07](../03-casos-de-uso/CU-07-consultar-comisiones.md), [CU-17](../03-casos-de-uso/CU-17-liquidar-ganancias-al-prestador.md) | `TablaComisiones`, `useComisiones` |
+| `auth` | [CU-08](../03-casos-de-uso/CU-08-registrar-cuenta-de-cliente.md), [CU-09](../03-casos-de-uso/CU-09-iniciar-sesion.md) | `LoginForm`, `RegisterForm`, `useLogin`, `useRegisterClientAccount` |
+| `provider-profile` | [CU-02](../03-casos-de-uso/CU-02-registrar-perfil-de-prestador.md) | `ProviderRegistrationForm`, `ProviderProfileStatus`, `useProviderProfile` |
+| `service-requests` | [CU-01](../03-casos-de-uso/CU-01-publicar-solicitud-de-servicio.md) | `ServiceRequestForm`, `ServiceRequestList`, `useCancelServiceRequest` |
+| `service-replies` | [CU-03](../03-casos-de-uso/CU-03-responder-a-solicitud-disponible.md) | `AvailableRequestList`, `ReplyForm`, `useDismissRequest` |
+| `service-hiring` | [CU-04](../03-casos-de-uso/CU-04-contratar-prestador.md) | `ReplyList`, `HireSummary`, `ServiceList`, `useHireProvider` |
+| `services` | [CU-05](../03-casos-de-uso/CU-05-seguir-estado-del-servicio.md) | `ServiceStatusBadge`, `ServiceProgressBar`, `useServiceTracking`, `useUpdateServiceStatus` |
+| `service-categories` | [CU-11](../03-casos-de-uso/CU-11-mantener-categorias-de-servicio.md) | `ServiceCategoryForm`, `ServiceCategoryList`, `useDeactivateServiceCategory` |
+| `provider-verification` | [CU-10](../03-casos-de-uso/CU-10-verificar-prestador.md) | `PendingProviderProfileList`, `ProviderProfileDetail`, `RejectionForm`, `useApproveProviderProfile`, `useRejectProviderProfile` |
+| `health` | — | `HealthStatus`, `useHealth` (configuración inicial) |
+
+Los casos de uso que no se construyeron (CU-06, CU-07, CU-12 a CU-17) tendrán su propia *feature* con el mismo patrón cuando se implementen.
 
 **Reglas de dependencia:**
 
 - Desde fuera de una *feature* solo se importa su `index.ts`. Lo demás es privado de la *feature*.
 - Una *feature* nunca importa de otra. Las páginas (`pages/`) las juntan.
 - Lo global (`components/`, `hooks/`, `services/`, `utils/`) nunca importa de una *feature*.
+- `pages/` y `routes/` son contenedores y sí pueden importar de una *feature*. Ejemplo: `RoleLayout` usa `useProviderProfile` para armar el menú del Prestador de Servicio y se lo pasa a `MainLayout` por *props*.
 
 **Ejemplo (CU-04, Contratar prestador):** `ContratarPrestadorPage` usa `features/solicitudes` para la lista de respuestas y `features/categorias` para el rango de tarifa de la categoría. Ninguna de las dos *features* sabe de la otra: si cambia cómo se muestra una categoría, `solicitudes` no se toca.
 
@@ -162,7 +170,7 @@ export const useHealth = () =>
 Componente  →  hook (React Query)  →  <feature>.service.ts  →  services/http.service.ts (Axios)  →  backend
 ```
 
-- `services/http.service.ts` tiene la única instancia de Axios, con `baseURL` leída de `VITE_API_URL`, y las funciones genéricas `doGet`, `doPost`, `doPatch` y `doDelete`. No conoce React.
+- `services/http.service.ts` tiene la única instancia de Axios, con `baseURL` leída de `VITE_API_URL`, y las funciones genéricas `doGet`, `doPost` y `doPatch`. No conoce React. Se agrega `doPut` o `doDelete` cuando un caso de uso lo necesite, no antes.
 - Cada *feature* tiene su `api/<feature>.service.ts`, con una función por *endpoint*.
 
 **Ejemplo real:** `HomePage` → `useHealth` → `getHealth` → `doGet('/api/public/health')`.
@@ -194,23 +202,20 @@ Se aplican solo donde resuelven un problema concreto del proyecto.
 
 **Problema:** varias pantallas muestran información dentro de una tarjeta con el mismo borde, espaciado y título. Copiar ese marco en cada componente duplicaría estilos, y heredar de un componente base no existe en React.
 
-**Solución:** un componente global `Tarjeta` recibe `children` y cada pantalla decide qué va adentro.
+**Solución:** el componente global `Card` (`components/Card/Card.tsx`) recibe `children` y cada pantalla decide qué va adentro. Las *props* opcionales cubren las variaciones sin heredar: un título con icono, algo a la derecha del título (por ejemplo, una insignia de estado) y la variante `outlined` o `filled`.
 
 ```tsx
-interface TarjetaProps {
-  titulo: string;
+interface CardProps {
+  title?: string;
+  icon?: string;
+  aside?: ReactNode;
+  highlighted?: boolean;
+  variant?: CardVariant;
   children: ReactNode;
 }
-
-export const Tarjeta = ({ titulo, children }: TarjetaProps) => (
-  <section className={styles.tarjeta}>
-    <h2>{titulo}</h2>
-    {children}
-  </section>
-);
 ```
 
-Lo reutilizan `RespuestaCard` (CU-04), con los datos del prestador, y `ComprobanteServicio` (CU-13), con el detalle del servicio. Cambiar el aspecto de las tarjetas es un cambio en un solo archivo (Abierto/Cerrado).
+Lo reutilizan, entre otros, `ReplyForm` (CU-03), con el detalle de la solicitud, `HireSummary` (CU-04) y `SummaryCard`, el resumen de los inicios. Cambiar el aspecto de las tarjetas es un cambio en un solo archivo (Abierto/Cerrado).
 
 ### Observer: suscripción al estado del servidor (CU-05)
 
@@ -268,7 +273,11 @@ El `Record` obliga a TypeScript a exigir una sección por cada valor de `MetodoP
 
 - **Exportaciones nombradas**, nunca `export default`. La única excepción es `vite.config.ts`, porque Vite lo exige.
 - **TypeScript estricto** (`"strict": true` escrito en `tsconfig.app.json`) y **sin `any`**. Lo que llega de afuera se tipa como `unknown` y se revisa, como hace `getErrorMessage`. Hasta las variables de ambiente están tipadas en `src/vite-env.d.ts`.
-- **Estilos con CSS Modules**, un `.module.css` por componente. Así las clases no chocan entre componentes.
+- **Colores solo en `index.css`**, como variables CSS (`--color-text`, `--color-primary`, `--color-input-bg` y las demás). Ningún `.module.css` escribe un color a mano.
+- **Clases globales para lo común:** botones (`.btn`, `.btn-primary`, `.btn-secondary`, `.btn-danger`), campos (`.form`, `.field`, `.input`), tablas (`.table`, `.table-wrap`) y la página (`.page`) están en `index.css`.
+- **CSS Modules para lo propio de un componente**, en un `.module.css` junto a él, solo cuando lo necesita. Así las clases propias no chocan entre componentes.
+- **Dos temas, claro y oscuro**, que siguen al sistema operativo con `prefers-color-scheme`; no hay selector. El acento amarillo `#F5B31A` se usa solo como fondo con texto oscuro, porque como texto sobre blanco no cumple contraste. Todo par de texto y fondo cumple AA (4.5:1 para texto, 3:1 para bordes de controles y foco).
+- **Fuentes e iconos:** DM Sans y Material Symbols se cargan desde Google Fonts en `index.html`, sin dependencias de npm. Un icono se escribe como `<span className="material-symbols-rounded" aria-hidden="true">home</span>`.
 - **Orden dentro de un componente:** imports, *props*, hooks, refs, efectos, retornos tempranos y JSX.
 - **Datos del servidor con React Query**, nunca con `useEffect` y `useState` a mano.
 - **Puerto fijo:** Vite corre siempre en `5173` con `strictPort`. El backend solo acepta ese origen por CORS (`FRONTEND_URL`), así que si el puerto está ocupado, Vite se detiene en lugar de pasarse a otro puerto y fallar por CORS.
@@ -282,3 +291,11 @@ npm run lint
 ```
 
 `npm run dev` no revisa los tipos; `npm run build` sí, porque corre `tsc -b` antes de compilar.
+
+## 9. Dependencias
+
+**Regla:** no se agregan dependencias de npm sin una decisión del grupo registrada en las [decisiones de diseño](../07-construccion/decisiones-de-diseno.md). Las dependencias del proyecto son React, React Router, Axios y TanStack React Query, más las de desarrollo (Vite, TypeScript, ESLint).
+
+**Única excepción:** `maplibre-gl`, para el mapa de la zona aproximada en el detalle de una solicitud disponible (`RequestLocationMap`, dentro de `service-replies`). Se carga con `lazy()` solo en esa pantalla, así que no aumenta lo que descarga el resto de la aplicación. Si el mapa no carga (sin WebGL, sin internet o si falla el servidor de mapas), se muestra un `iframe` de OpenStreetMap y, en último caso, solo el texto de la ubicación.
+
+Después de un `git pull` que cambie `package.json`, hay que correr `npm install` en `frontend/` antes de levantar la aplicación.

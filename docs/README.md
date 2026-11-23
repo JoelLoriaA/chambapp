@@ -6,8 +6,9 @@ conecta los artefactos es:
 > proceso actual (BPMN) → problema → requerimiento funcional → caso de uso →
 > escenario de prueba → issue → código
 
-Los cambios hechos a los artefactos del PC1 a partir de las observaciones
-recibidas están en [cambios-pc1-pc2.md](cambios-pc1-pc2.md).
+Los cambios hechos a los artefactos a partir de las observaciones recibidas
+están en [cambios-pc1-pc2.md](cambios-pc1-pc2.md) (PC1) y
+[cambios-pc2-pc3.md](cambios-pc2-pc3.md) (PC2).
 
 ## 01. Inicio
 
@@ -119,4 +120,14 @@ de su documento.
 
 ## 07. Construcción
 
+- [Estado de implementación](07-construccion/estado-de-implementacion.md)
 - [Brechas de requerimientos](07-construccion/brechas-de-requerimientos.md)
+- [Decisiones de diseño](07-construccion/decisiones-de-diseno.md)
+
+## 08. Resultados de pruebas
+
+- [Resultados de la ejecución de los escenarios](08-resultados-de-pruebas/resultados-pruebas.md)
+
+## 09. Uso de IA
+
+- [Herramientas, configuración y usos de IA](09-uso-de-ia/uso-de-ia.md)

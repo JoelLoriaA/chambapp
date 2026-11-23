@@ -83,10 +83,15 @@ El resto de valores puede quedar igual:
 | `DB_USER` | `chambapp` | Usuario de la base de datos |
 | `DB_PASSWORD` | `cambie-esta-clave` | Contraseña del usuario |
 | `JWT_SECRET` | (vacío) | Secreto para firmar los JWT de las rutas `/api/private/**` |
+| `ADMIN_PASSWORD_HASH` | Hash BCrypt de la contraseña de demostración `Admin2026!` | Contraseña de la cuenta de administrador que crea Liquibase la primera vez |
+| `JWT_EXPIRATION` | `18000000` (5 horas), comentada | Duración de la sesión en milisegundos; solo se descomenta para cambiarla |
+| `LIQUIBASE_CONTEXTS` | `default,demo`, comentada | Qué datos iniciales se cargan. Con `default` se omiten las cuentas y solicitudes de demostración del paso 8 |
 | `BACKEND_PORT` | `8080` | Puerto del backend |
 | `FRONTEND_URL` | `http://localhost:5173` | Origen del frontend que el backend acepta (CORS) |
 
 El mismo `.env` lo leen Docker Compose y el backend, así que los datos de conexión se definen en un solo lugar.
+
+`ADMIN_PASSWORD_HASH` se deja tal cual, sin comillas. Como el hash tiene signos `$`, Docker Compose muestra avisos como `The "m7XTG..." variable is not set`. Son inofensivos: el contenedor de la base no usa esa variable, y el backend lee el valor completo. No se deben agregar comillas ni duplicar los `$`, porque el backend leería el hash con esos caracteres y el inicio de sesión del administrador fallaría.
 
 ### Paso 3, opción A: Levantar la base de datos con Docker
 
@@ -121,7 +126,7 @@ No se crean tablas a mano: las crea Liquibase cuando arranca el backend.
 
 ### Paso 4: Levantar el backend
 
-El backend aplica los *changesets* de Liquibase al arrancar. La primera vez crea la tabla `service_categories` con las tres categorías iniciales.
+El backend aplica los *changesets* de Liquibase al arrancar. La primera vez crea todas las tablas y carga los datos iniciales: las tres categorías, las provincias y cantones, la cuenta de administrador y los datos de demostración del paso 8.
 
 **Desde IntelliJ IDEA:**
 
@@ -144,7 +149,7 @@ cd backend
 ./gradlew bootRun
 ```
 
-En ambos casos el backend toma los valores del `.env` de la raíz del repositorio. En la consola deben aparecer los tres *changesets* de Liquibase ejecutados y, al final, `Started ChambAppApplication`.
+En ambos casos el backend toma los valores del `.env` de la raíz del repositorio. En la consola deben aparecer los *changesets* de Liquibase ejecutados, el resumen `UPDATE SUMMARY` con `Previously run: 0` la primera vez y, al final, `Started ChambAppApplication`.
 
 ### Paso 5: Verificar el backend
 
@@ -222,6 +227,33 @@ cd backend
 
 Este comando corre Checkstyle, las pruebas unitarias de los *handlers* y las pruebas de arquitectura con ArchUnit. Debe terminar con `BUILD SUCCESSFUL`, y es la condición para fusionar cualquier PR.
 
+### Paso 8: Probar con las cuentas de demostración
+
+Los *changesets* crean estas cuentas, que existen solo para la demostración:
+
+| Rol | Correo | Contraseña |
+|-----|--------|------------|
+| Cliente | `andrea.chaves@correo.cr` | `Cliente2026!` |
+| Prestador de servicio | `jorge.brenes@correo.cr` | `Jorge3244Chamba!` |
+| Administrador | `admin@chambapp.cr` | `Admin2026!` |
+
+También crean una solicitud pendiente de Andrea en Paraíso, con una respuesta de Jorge, para probar el flujo de punta a punta:
+
+1. Inicie sesión como Andrea en [http://localhost:5173/login](http://localhost:5173/login), abra "Mis solicitudes", entre a "Ver respuestas" y contrate a Jorge.
+2. En otro navegador, o en una ventana privada, inicie sesión como Jorge y abra el seguimiento del servicio.
+3. Jorge registra «En camino», «En ejecución» y «Completado». La pantalla de Andrea se actualiza en menos de 5 segundos y muestra un aviso con cada cambio.
+
+Se usan dos navegadores porque la sesión se guarda en el navegador: dos cuentas en la misma ventana se reemplazan entre sí.
+
+Para volver a los datos iniciales de la demostración se borra el volumen y se reinicia el backend:
+
+```powershell
+docker compose down -v
+docker compose up -d
+```
+
+Después hay que cerrar sesión e iniciarla de nuevo, porque las cuentas se crean otra vez con identificadores nuevos.
+
 ## Problemas frecuentes
 
 | Síntoma | Causa | Solución |
@@ -238,6 +270,8 @@ Este comando corre Checkstyle, las pruebas unitarias de los *handlers* y las pru
 | `Cannot find a Java installation matching languageVersion=26` | No hay un JDK 26 instalado | Instale el JDK 26 (por ejemplo, desde `File` > `Project Structure` > `SDKs` > `Download JDK` en IntelliJ) y configúrelo en `Project Structure` |
 | `Failed to clean up stale outputs` o `Unable to delete directory ...\build` | La carpeta del repositorio está dentro de OneDrive, que bloquea los archivos de `build/` mientras se sincronizan | Ejecute `.\gradlew.bat --stop`, borre `backend/build/` y vuelva a compilar. La solución definitiva es clonar el repositorio fuera de OneDrive, por ejemplo en `C:\dev\` |
 | El navegador muestra un error de CORS al llamar al backend desde el frontend | El frontend corre en un origen distinto de `FRONTEND_URL` | Ajuste `FRONTEND_URL` en `.env` al origen exacto del frontend y reinicie el backend |
+| Avisos `The "..." variable is not set. Defaulting to a blank string` al ejecutar `docker compose` | Docker Compose interpreta los `$` del hash de `ADMIN_PASSWORD_HASH` | Son inofensivos. No agregue comillas ni duplique los `$`: el backend dejaría de leer bien el hash |
+| Después de `docker compose down -v`, las pantallas privadas muestran errores o "El servicio no existe o no tiene acceso a él" | La sesión del navegador tiene el identificador de una cuenta que ya no existe | Use "Cerrar sesión" e inicie sesión de nuevo |
 | La página muestra "No se pudo conectar con el servidor" | El backend no está corriendo o `VITE_API_URL` apunta a otro puerto | Levante el backend (paso 4) y revise `VITE_API_URL` en `frontend/.env.local`; después reinicie `npm run dev` |
 | `npm run dev` falla con `Port 5173 is already in use` | Otro proceso, por ejemplo otro `npm run dev`, ya usa el puerto | Cierre ese proceso. No cambie el puerto: el backend solo acepta `http://localhost:5173` por CORS |
 | `npm run dev` o `npm install` fallan con un error sobre la versión de Node | La versión de Node.js es anterior a la requerida por Vite | Instale Node.js 22.12 o superior y ejecute de nuevo `npm install` |

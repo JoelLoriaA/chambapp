@@ -22,6 +22,7 @@ Issue de construcción: [#14](https://github.com/JoelLoriaA/chambapp-if6100/issu
 ## Postcondiciones
 **Éxito (flujo principal):**
 - El servicio queda en estado "Confirmado" con un único Prestador de Servicio contratado.
+- La tarifa final del servicio es la tarifa propuesta por el Prestador de Servicio contratado; es la que se cobra o se paga en efectivo al completarse ([CU-05](CU-05-seguir-estado-del-servicio.md)).
 - El Prestador de Servicio contratado fue notificado de la contratación.
 - Las respuestas de los demás prestadores quedan descartadas.
 - El Cliente y el Prestador de Servicio contratado pueden ver el teléfono y la ubicación exacta del otro.

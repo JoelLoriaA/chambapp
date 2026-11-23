@@ -72,6 +72,7 @@ Pantallas del prototipo de baja fidelidad:
 - Después de iniciar sesión, las solicitudes, respuestas y calificaciones que el usuario registre quedan asociadas a su cuenta (criterio de aceptación de RF-10).
 - [RS-03](../02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md), puntos 1 y 2: toda función distinta del registro y del inicio de sesión exige una sesión iniciada, y cada función está disponible solo para su rol.
 - [RS-03](../02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md), punto 4: después de 5 intentos fallidos consecutivos, la cuenta queda bloqueada durante 15 minutos.
+- La sesión dura 5 horas desde que se inicia. Al vencer, la siguiente acción lleva al usuario a iniciar sesión de nuevo. La duración es un parámetro de configuración (`JWT_EXPIRATION`, en milisegundos; ver [ambiente-de-desarrollo.md](../06-configuracion/ambiente-de-desarrollo.md)).
 - La recuperación de contraseña queda fuera del alcance de este entregable.
 
 ## Escenarios de Prueba

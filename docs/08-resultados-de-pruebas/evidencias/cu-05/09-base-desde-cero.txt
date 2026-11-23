@@ -1,0 +1,10 @@
+T010: base armada desde cero (docker compose down -v, up -d, bootRun), 22/11/2026 11:46
+
+Changesets aplicados en orden: 1, 2, 3, 4, 5, 011-01, 011-02, 011-03, 011-04, 014-01, 014-02, 014-03, 014-04, 015-01, 015-02
+
+UPDATE SUMMARY
+Run:                         15
+Previously run:               0
+Filtered out:                 0
+Total change sets:           15
+Liquibase: Update has been successful. Rows affected: 99

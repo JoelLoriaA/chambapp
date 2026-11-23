@@ -25,7 +25,7 @@ En los tres procesos modelados, el cliente detecta la necesidad en los eventos d
 
 ## Solución Propuesta
 
-Una publicación de solicitud que capture categoría, ubicación y descripción, la asocie a la cuenta del Cliente (RF-09) y la registre con estado "Pendiente". Las categorías que se ofrecen son las que mantiene el Administrador de la Plataforma (RF-12).
+Una publicación de solicitud que capture categoría, ubicación y descripción, la asocie a la cuenta del Cliente (RF-09) y la registre con estado "Pendiente". La solicitud tiene tres estados: "Pendiente" (publicada y sin prestador contratado), "Cancelada" (el Cliente la retiró antes de contratar) y "Contratada" (el Cliente contrató a un prestador, RF-05). Las categorías que se ofrecen son las que mantiene el Administrador de la Plataforma (RF-12).
 
 ## Documentos de Referencia
 
@@ -46,6 +46,7 @@ Una publicación de solicitud que capture categoría, ubicación y descripción,
 - La solicitud publicada queda asociada a la cuenta del Cliente que la publicó.
 - El sistema no permite confirmar la solicitud sin un método de pago elegido: una tarjeta registrada o efectivo (RF-16).
 - La solicitud queda visible para los prestadores en un plazo no mayor a 30 segundos después de confirmarse.
+- El Cliente puede cancelar una solicitud solo mientras está "Pendiente"; una solicitud "Cancelada" o "Contratada" deja de estar visible para los prestadores.
 
 ## Referencias
 

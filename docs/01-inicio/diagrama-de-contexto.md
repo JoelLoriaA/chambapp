@@ -15,14 +15,12 @@ La siguiente tabla detalla los flujos de información que entran y salen de **Ch
 
 | Origen | Destino | Flujo (Dato) | Caso de Uso asociado |
 |---|---|---|---|
-| Cliente | ChambApp | Credenciales | CU-08, CU-09 |
 | Cliente | ChambApp | Solicitud | CU-01 |
 | Cliente | ChambApp | Calificación | CU-06 |
 | ChambApp | Cliente | Tarifa | CU-01 |
 | ChambApp | Cliente | Notificación | CU-05 |
 | ChambApp | Cliente | Comprobante | CU-13 |
 | Tiempo | ChambApp | Señal de liquidación semanal | CU-17 |
-| Prestador de Servicio | ChambApp | Credenciales | CU-02, CU-09 |
 | Prestador de Servicio | ChambApp | Perfil | CU-02 |
 | Prestador de Servicio | ChambApp | Disponibilidad | CU-14 |
 | Prestador de Servicio | ChambApp | Tarifa | CU-03 |
@@ -30,7 +28,6 @@ La siguiente tabla detalla los flujos de información que entran y salen de **Ch
 | ChambApp | Prestador de Servicio | Resultado de la verificación | CU-10 |
 | ChambApp | Prestador de Servicio | Solicitudes | CU-03 |
 | ChambApp | Prestador de Servicio | Liquidación | CU-17 |
-| Administrador de la Plataforma | ChambApp | Credenciales | CU-09 |
 | Administrador de la Plataforma | ChambApp | Resultado de la verificación | CU-10 |
 | Administrador de la Plataforma | ChambApp | Categorías | CU-11 |
 | Administrador de la Plataforma | ChambApp | Rango de fechas y categoría | CU-07 |
