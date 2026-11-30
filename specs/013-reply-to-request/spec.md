@@ -6,7 +6,7 @@
 
 **Estado**: Borrador
 
-**Issue**: [#13](https://github.com/JoelLoriaA/chambapp-if6100/issues/13)
+**Issue**: #13
 
 **Responsable**: Emanuel
 

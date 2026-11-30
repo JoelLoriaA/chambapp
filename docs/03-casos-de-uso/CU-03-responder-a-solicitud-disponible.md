@@ -8,7 +8,7 @@ Permite al Prestador de Servicio con perfil activo recibir la notificación de u
 
 Atiende los requerimientos funcionales [RF-03](../02-requerimientos/funcionales/RF-03-notificar-solicitudes-a-prestadores-disponibles.md) (Notificar solicitudes a prestadores disponibles, Problema 1), [RF-04](../02-requerimientos/funcionales/RF-04-mostrar-tarifa-estimada.md) (Mostrar tarifa estimada, Problema 2) y [RF-15](../02-requerimientos/funcionales/RF-15-responder-a-solicitud-de-servicio.md) (Responder a solicitud de servicio, Problema 1 y Problema 2).
 
-Issue de construcción: [#13](https://github.com/JoelLoriaA/chambapp-if6100/issues/13).
+Issue de construcción: #13.
 
 ## Actores
 - **Primarios**: Prestador de Servicio
@@ -89,9 +89,9 @@ Pantallas del prototipo de baja fidelidad:
 - [RS-02](../02-requerimientos/suplementarios/RS-02-privacidad-y-retencion-de-contacto-hasta-confirmacion.md): el Prestador de Servicio ve solo la zona aproximada de la solicitud; la ubicación exacta y el teléfono del Cliente permanecen enmascarados hasta que el servicio cambie a estado "Confirmado" ([CU-04](CU-04-contratar-prestador.md)).
 
 ## Decisiones de construcción (provisionales)
-- **Disponibilidad:** el prestador ve las solicitudes "Pendiente" que no ha respondido ni descartado y que cumplen la regla de coincidencia de [RF-03](../02-requerimientos/funcionales/RF-03-notificar-solicitudes-a-prestadores-disponibles.md): perfil "Activo" ([CU-02](CU-02-registrar-perfil-de-prestador.md)), categoría y cantón de la solicitud entre los de su perfil (brecha 6, cubierta con [#45](https://github.com/JoelLoriaA/chambapp-if6100/issues/45)). La regla también se aplica al abrir, responder y descartar: si no se cumple, el sistema informa que la solicitud no está disponible. Una respuesta ya enviada se sigue mostrando aunque el perfil deje de coincidir (FA-04).
+- **Disponibilidad:** el prestador ve las solicitudes "Pendiente" que no ha respondido ni descartado y que cumplen la regla de coincidencia de [RF-03](../02-requerimientos/funcionales/RF-03-notificar-solicitudes-a-prestadores-disponibles.md): perfil "Activo" ([CU-02](CU-02-registrar-perfil-de-prestador.md)), categoría y cantón de la solicitud entre los de su perfil (brecha 6, cubierta con #45). La regla también se aplica al abrir, responder y descartar: si no se cumple, el sistema informa que la solicitud no está disponible. Una respuesta ya enviada se sigue mostrando aunque el perfil deje de coincidir (FA-04).
 - **Saldo pendiente:** la regla de ₡30 000 se difiere a [CU-17](CU-17-liquidar-ganancias-al-prestador.md).
-- **Aviso al prestador:** en lugar de una notificación, la lista de solicitudes disponibles se refresca sola cada 5 segundos (decisión 4e de [#34](https://github.com/JoelLoriaA/chambapp-if6100/issues/34)); el aviso push o por correo queda fuera del núcleo.
+- **Aviso al prestador:** en lugar de una notificación, la lista de solicitudes disponibles se refresca sola cada 5 segundos (decisión 4e de #34); el aviso push o por correo queda fuera del núcleo.
 - **Identificación:** el prestador y el cliente se identifican por la cuenta de la sesión; el perfil del prestador ([CU-02](CU-02-registrar-perfil-de-prestador.md)) se enlaza a esa cuenta.
 - **Tarifa:** solo se aceptan montos enteros en colones.
 

@@ -38,8 +38,8 @@ Los comandos de esta guía están escritos para PowerShell en Windows. Cuando un
 ### Paso 1: Clonar el proyecto
 
 ```powershell
-git clone https://github.com/<usuario>/chambapp-if6100.git
-cd chambapp-if6100
+git clone https://github.com/JoelLoriaA/chambapp.git
+cd chambapp
 ```
 
 ### Paso 2: Crear el archivo de variables de ambiente
@@ -81,7 +81,7 @@ El resto de valores puede quedar igual:
 | `DB_PORT` | `5432` | Puerto de PostgreSQL en la computadora |
 | `DB_NAME` | `chambapp` | Nombre de la base de datos |
 | `DB_USER` | `chambapp` | Usuario de la base de datos |
-| `DB_PASSWORD` | `cambie-esta-clave` | Contraseña del usuario |
+| `DB_PASSWORD` | `change-me-local-only` | Contraseña del usuario |
 | `JWT_SECRET` | (vacío) | Secreto para firmar los JWT de las rutas `/api/private/**` |
 | `ADMIN_PASSWORD_HASH` | Hash BCrypt de la contraseña de demostración `Admin2026!` | Contraseña de la cuenta de administrador que crea Liquibase la primera vez |
 | `JWT_EXPIRATION` | `18000000` (5 horas), comentada | Duración de la sesión en milisegundos; solo se descomenta para cambiarla |
@@ -118,7 +118,7 @@ Para detener la base de datos se usa `docker compose stop`, y para volver a leva
 2. Abra **SQL Shell (psql)** o una terminal con `psql`, conéctese como `postgres` y cree el usuario y la base de datos con los valores de su `.env`:
 
    ```sql
-   CREATE USER chambapp WITH PASSWORD 'cambie-esta-clave';
+   CREATE USER chambapp WITH PASSWORD 'change-me-local-only';
    CREATE DATABASE chambapp OWNER chambapp;
    ```
 

@@ -8,7 +8,7 @@ Permite a una persona registrar un perfil de Prestador de Servicio con sus datos
 
 Atiende el requerimiento funcional [RF-02](../02-requerimientos/funcionales/RF-02-registrar-perfil-de-prestador.md) (Registrar perfil de prestador, Problema 1).
 
-Issue de construcción: [#12](https://github.com/JoelLoriaA/chambapp-if6100/issues/12).
+Issue de construcción: #12.
 
 ## Actores
 - **Primarios**: Prestador de Servicio

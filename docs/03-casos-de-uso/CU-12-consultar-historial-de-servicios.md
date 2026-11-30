@@ -10,7 +10,7 @@ En este documento, **el usuario** designa a cualquiera de los dos actores primar
 
 Atiende el requerimiento funcional [RF-13](../02-requerimientos/funcionales/RF-13-consultar-historial-de-servicios.md) (Consultar historial de servicios, Problema 2).
 
-Issue de construcción: [#22](https://github.com/JoelLoriaA/chambapp-if6100/issues/22).
+Issue de construcción: #22.
 
 ## Actores
 - **Primarios**: Cliente, Prestador de Servicio

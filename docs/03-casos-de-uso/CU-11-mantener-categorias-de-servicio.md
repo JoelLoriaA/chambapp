@@ -10,7 +10,7 @@ El flujo principal describe la creación de una categoría; la modificación y l
 
 Atiende el requerimiento funcional [RF-12](../02-requerimientos/funcionales/RF-12-mantener-categorias-de-servicio.md) (Mantener categorías de servicio, Problema 2).
 
-Issue de construcción: [#21](https://github.com/JoelLoriaA/chambapp-if6100/issues/21).
+Issue de construcción: #21.
 
 ## Actores
 - **Primarios**: Administrador de la Plataforma

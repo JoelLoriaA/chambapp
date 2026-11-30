@@ -10,7 +10,7 @@ Permite al Cliente publicar una solicitud de servicio indicando la categoría, e
 
 Atiende los requerimientos funcionales [RF-01](../02-requerimientos/funcionales/RF-01-publicar-solicitud-de-servicio.md) (Publicar solicitud de servicio, Problema 1) y [RF-04](../02-requerimientos/funcionales/RF-04-mostrar-tarifa-estimada.md) (Mostrar tarifa estimada, Problema 2).
 
-Issue de construcción: [#11](https://github.com/JoelLoriaA/chambapp-if6100/issues/11).
+Issue de construcción: #11.
 
 ## Actores
 - **Primarios**: Cliente

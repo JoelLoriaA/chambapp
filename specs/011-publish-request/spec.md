@@ -6,7 +6,7 @@
 
 **Estado**: Borrador
 
-**Issue**: [#11](https://github.com/JoelLoriaA/chambapp-if6100/issues/11)
+**Issue**: #11
 
 **Fuentes**: [CU-01](../../docs/03-casos-de-uso/CU-01-publicar-solicitud-de-servicio.md) · [RF-01](../../docs/02-requerimientos/funcionales/RF-01-publicar-solicitud-de-servicio.md) · [RF-04](../../docs/02-requerimientos/funcionales/RF-04-mostrar-tarifa-estimada.md) · [escenarios](../../docs/04-pruebas/CU-01-publicar-solicitud-de-servicio.feature) · decisiones del issue #34 (puntos 4a y 4b y pago solo en efectivo)
 

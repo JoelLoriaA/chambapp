@@ -8,7 +8,7 @@ Permite al Prestador de Servicio registrar el avance del servicio contratado y a
 
 Atiende el requerimiento funcional [RF-06](../02-requerimientos/funcionales/RF-06-registrar-y-mostrar-estado-del-servicio.md) (Registrar y mostrar estado del servicio, Problema 2).
 
-Issue de construcción: [#15](https://github.com/JoelLoriaA/chambapp-if6100/issues/15).
+Issue de construcción: #15.
 
 ## Actores
 - **Primarios**: Cliente, Prestador de Servicio

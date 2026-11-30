@@ -10,7 +10,7 @@ Este caso de uso se ejecuta en dos momentos: la elección del método y la reser
 
 Atiende el requerimiento funcional [RF-16](../02-requerimientos/funcionales/RF-16-pagar-servicio.md) (Pagar servicio, Problema 2 y Problema 4).
 
-Issue de construcción: [#26](https://github.com/JoelLoriaA/chambapp-if6100/issues/26).
+Issue de construcción: #26.
 
 ## Actores
 - **Primarios**: Cliente

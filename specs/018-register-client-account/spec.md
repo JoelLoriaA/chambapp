@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Issue**: [#18](https://github.com/JoelLoriaA/chambapp-if6100/issues/18)
+**Issue**: #18
 
 **Input**: CU-08, RF-09 y `.feature` de CU-08 — una persona crea su cuenta de Cliente con nombre completo, teléfono, correo electrónico y contraseña.
 

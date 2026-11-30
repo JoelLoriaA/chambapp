@@ -6,7 +6,7 @@
 
 **Estado**: Aprobada
 
-**Issue**: [#15](https://github.com/JoelLoriaA/chambapp-if6100/issues/15)
+**Issue**: #15
 
 **Responsable**: Jorge Paolo
 

@@ -8,7 +8,7 @@ Permite al Administrador de la Plataforma consultar las comisiones de la platafo
 
 Atiende el requerimiento funcional [RF-14](../02-requerimientos/funcionales/RF-14-calcular-comision-de-la-plataforma.md) (Calcular comisión de la plataforma, Problema 4).
 
-Issue de construcción: [#17](https://github.com/JoelLoriaA/chambapp-if6100/issues/17).
+Issue de construcción: #17.
 
 ## Actores
 - **Primarios**: Administrador de la Plataforma

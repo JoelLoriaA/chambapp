@@ -6,7 +6,7 @@
 
 **Estado**: Borrador
 
-**Issue**: [#20](https://github.com/JoelLoriaA/chambapp-if6100/issues/20)
+**Issue**: #20
 
 **Fuentes**: [CU-10](../../docs/03-casos-de-uso/CU-10-verificar-prestador.md) · [RF-11](../../docs/02-requerimientos/funcionales/RF-11-verificar-prestador.md) · [RS-03](../../docs/02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md), puntos 2, 5 y 6 · [escenarios](../../docs/04-pruebas/CU-10-verificar-prestador.feature) · modelo del perfil de prestador del [CU-02](../../docs/03-casos-de-uso/CU-02-registrar-perfil-de-prestador.md), rama `origin/feature/CU-02-register-provider` (`specs/012-register-provider/data-model.md`, `spec.md`) · [brechas](../../docs/07-construccion/brechas-de-requerimientos.md) 12 y 14
 

@@ -8,7 +8,7 @@
 
 **Ampliada**: 2026-11-22, rama `feature/CU-11-deactivate-category`: FA-02 (desactivar) y la cancelación de la desactivación (FA-05)
 
-**Issue**: [#21](https://github.com/JoelLoriaA/chambapp-if6100/issues/21)
+**Issue**: #21
 
 **Fuentes**: [CU-11](../../docs/03-casos-de-uso/CU-11-mantener-categorias-de-servicio.md) · [RF-12](../../docs/02-requerimientos/funcionales/RF-12-mantener-categorias-de-servicio.md) · [escenarios](../../docs/04-pruebas/CU-11-mantener-categorias-de-servicio.feature) · [RS-03](../../docs/02-requerimientos/suplementarios/RS-03-identificacion-y-autenticacion.md), punto 2 · decisiones aprobadas por el equipo en la especificación de la investigación (`docs/specs/CU-11-categorias.md`, rama `origin/investigacion/corrida-b-con-contexto`)
 

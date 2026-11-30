@@ -15,3 +15,12 @@ Thumbs.db
 backend/bin/
 backend/out/
 *.class
+
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+target/
+*.log

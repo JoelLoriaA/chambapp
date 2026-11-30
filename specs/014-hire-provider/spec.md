@@ -6,7 +6,7 @@
 
 **Estado**: Borrador
 
-**Issue**: [#14](https://github.com/JoelLoriaA/chambapp-if6100/issues/14)
+**Issue**: #14
 
 **Fuentes**: [CU-04](../../docs/03-casos-de-uso/CU-04-contratar-prestador.md) · [RF-05](../../docs/02-requerimientos/funcionales/RF-05-contratar-prestador.md) · [RF-04](../../docs/02-requerimientos/funcionales/RF-04-mostrar-tarifa-estimada.md) · [RS-02](../../docs/02-requerimientos/suplementarios/RS-02-privacidad-y-retencion-de-contacto-hasta-confirmacion.md) · [escenarios](../../docs/04-pruebas/CU-04-contratar-prestador.feature) · decisiones del issue #34 (el precio final es la tarifa propuesta por el prestador, 4c, y pago solo en efectivo)
 

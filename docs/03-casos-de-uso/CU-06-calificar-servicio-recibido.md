@@ -8,7 +8,7 @@ Permite al Cliente calificar al Prestador de Servicio con una puntuación de 1 a
 
 Atiende el requerimiento funcional [RF-07](../02-requerimientos/funcionales/RF-07-calificar-al-prestador.md) (Calificar al prestador, Problema 1).
 
-Issue de construcción: [#16](https://github.com/JoelLoriaA/chambapp-if6100/issues/16).
+Issue de construcción: #16.
 
 ## Actores
 - **Primarios**: Cliente
